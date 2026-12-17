@@ -1,5 +1,5 @@
-import type { Vector, PathCommand } from '@shopify/react-native-skia';
-import { PathVerb, vec } from '@shopify/react-native-skia';
+import { PathVerb } from './PathCommand';
+import type { PathCommand, Point } from './PathCommand';
 
 // code from William Candillon
 
@@ -102,10 +102,10 @@ const cubicBezier = (
 
 export const cubicBezierYForX = (
   x: number,
-  a: Vector,
-  b: Vector,
-  c: Vector,
-  d: Vector,
+  a: Point,
+  b: Point,
+  c: Point,
+  d: Point,
   precision = 2
 ): number => {
   'worklet';
@@ -123,10 +123,10 @@ export const cubicBezierYForX = (
 };
 
 interface Cubic {
-  from: Vector;
-  c1: Vector;
-  c2: Vector;
-  to: Vector;
+  from: Point;
+  c1: Point;
+  c2: Point;
+  to: Point;
 }
 
 export const selectCurve = (
@@ -135,16 +135,16 @@ export const selectCurve = (
 ): Cubic | undefined => {
   'worklet';
 
-  let from: Vector = vec(0, 0);
+  let from: Point = { x: 0, y: 0 };
   for (let i = 0; i < cmds.length; i++) {
     const cmd = cmds[i];
     if (cmd == null) return undefined;
     if (cmd[0] === PathVerb.Move) {
-      from = vec(cmd[1], cmd[2]);
+      from = { x: cmd[1] ?? 0, y: cmd[2] ?? 0 };
     } else if (cmd[0] === PathVerb.Cubic) {
-      const c1 = vec(cmd[1], cmd[2]);
-      const c2 = vec(cmd[3], cmd[4]);
-      const to = vec(cmd[5], cmd[6]);
+      const c1 = { x: cmd[1] ?? 0, y: cmd[2] ?? 0 };
+      const c2 = { x: cmd[3] ?? 0, y: cmd[4] ?? 0 };
+      const to = { x: cmd[5] ?? 0, y: cmd[6] ?? 0 };
       if (x >= from.x && x <= to.x) {
         return {
           from,

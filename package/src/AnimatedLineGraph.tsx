@@ -31,24 +31,26 @@ import {
   Circle,
   Shadow,
 } from '@shopify/react-native-skia';
-import type { SkPath, PathCommand } from '@shopify/react-native-skia';
+import type { SkPath } from '@shopify/react-native-skia';
 
 import type { AnimatedLineGraphProps } from './LineGraphProps';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
 import {
   createGraphPath,
   createGraphPathWithGradient,
-  makePathBuilder,
   getGraphPathRange,
   getXInRange,
   getPointsInRange,
-} from './CreateGraphPath';
-import type { GraphPathRange } from './CreateGraphPath';
-import { getSixDigitHex } from './utils/getSixDigitHex';
+} from './core/CreateGraphPath';
+import type { GraphPathRange } from './core/CreateGraphPath';
+import { PathVerb } from './core/PathCommand';
+import type { PathCommand } from './core/PathCommand';
+import { getSixDigitHex } from './core/utils/getSixDigitHex';
 import { usePanGesture } from './hooks/usePanGesture';
-import { getYForX } from './GetYForX';
-import { hexToRgba } from './utils/hexToRgba';
-import { getClosestPointIndex } from './utils/getClosestPointIndex';
+import { getYForX } from './core/GetYForX';
+import { hexToRgba } from './core/utils/hexToRgba';
+import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
+import { toSkPath } from './utils/toSkPath';
 
 const INDICATOR_RADIUS = 7;
 const INDICATOR_BORDER_MULTIPLIER = 1.3;
@@ -137,15 +139,13 @@ export function AnimatedLineGraph({
   );
 
   const straightLine = useMemo(() => {
-    const builder = makePathBuilder();
-    builder.moveTo(0, height / 2);
-    for (let i = 0; i < width - 1; i += 2) {
-      const x = i;
-      const y = height / 2;
-      builder.cubicTo(x, y, x, y, x, y);
+    const y = height / 2;
+    const commands: PathCommand[] = [[PathVerb.Move, 0, y]];
+    for (let x = 0; x < width - 1; x += 2) {
+      commands.push([PathVerb.Cubic, x, y, x, y, x, y]);
     }
 
-    return builder.build();
+    return toSkPath(commands);
   }, [height, width]);
 
   const paths = useSharedValue<{ from?: SkPath; to?: SkPath }>({});
@@ -198,7 +198,7 @@ export function AnimatedLineGraph({
       return;
     }
 
-    let path;
+    let pathCommands;
     let gradientPath;
 
     const createGraphPathProps = {
@@ -215,13 +215,14 @@ export function AnimatedLineGraph({
       const { path: pathNew, gradientPath: gradientPathNew } =
         createGraphPathWithGradient(createGraphPathProps);
 
-      path = pathNew;
-      gradientPath = gradientPathNew;
+      pathCommands = pathNew;
+      gradientPath = toSkPath(gradientPathNew);
     } else {
-      path = createGraphPath(createGraphPathProps);
+      pathCommands = createGraphPath(createGraphPathProps);
     }
 
-    commands.value = path.toCmds();
+    const path = toSkPath(pathCommands);
+    commands.value = pathCommands;
 
     if (gradientPath != null) {
       const previous = gradientPaths.value;

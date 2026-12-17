@@ -8,8 +8,15 @@ We want this community to be friendly and respectful to each other. Please follo
 
 This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/install/workspaces). It contains the following packages:
 
-- The library package in the `package/` directory.
+- The platform-independent core in the `core/` directory. It holds the path and point math that doesn't depend on React Native or Skia.
+- The React Native library package in the `package/` directory.
 - An example app in the `example/` directory.
+
+The core isn't published on its own. `bun install` and the package build copy `core/src` into `package/src/core`, which Git ignores. Edit the files in `core/src`, never the copy. To keep the copy in sync while the example app runs, start the watcher:
+
+```sh
+bun graph sync-core --watch
+```
 
 To get started, install Bun 1.3.1 and the version of [Node.js](https://nodejs.org/) specified in [`.nvmrc`](./.nvmrc).
 

@@ -77,3 +77,6 @@ android/generated
 
 # React Native Nitro Modules
 nitrogen/
+
+# Copied from core/src by package/scripts/sync-core.mjs
+package/src/core/

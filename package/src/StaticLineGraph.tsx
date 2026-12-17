@@ -1,5 +1,5 @@
 import { Canvas, LinearGradient, Path, vec } from '@shopify/react-native-skia';
-import { getSixDigitHex } from './utils/getSixDigitHex';
+import { getSixDigitHex } from './core/utils/getSixDigitHex';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
@@ -7,8 +7,9 @@ import {
   createGraphPath,
   getGraphPathRange,
   getPointsInRange,
-} from './CreateGraphPath';
-import type { GraphPathRange } from './CreateGraphPath';
+} from './core/CreateGraphPath';
+import type { GraphPathRange } from './core/CreateGraphPath';
+import { toSkPath } from './utils/toSkPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 
 export function StaticLineGraph({
@@ -44,15 +45,17 @@ export function StaticLineGraph({
 
   const path = useMemo(
     () =>
-      createGraphPath({
-        pointsInRange: pointsInRange,
-        range: pathRange,
-        canvasHeight: height,
-        canvasWidth: width,
-        horizontalPadding: lineThickness,
-        verticalPadding: lineThickness,
-        checkExactPoints,
-      }),
+      toSkPath(
+        createGraphPath({
+          pointsInRange: pointsInRange,
+          range: pathRange,
+          canvasHeight: height,
+          canvasWidth: width,
+          horizontalPadding: lineThickness,
+          verticalPadding: lineThickness,
+          checkExactPoints,
+        })
+      ),
     [checkExactPoints, height, lineThickness, pathRange, pointsInRange, width]
   );
 

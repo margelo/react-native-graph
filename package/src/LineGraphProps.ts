@@ -1,15 +1,10 @@
 import type React from 'react';
 import type { ViewProps } from 'react-native';
-import type { GraphPathRange } from './CreateGraphPath';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Color } from '@shopify/react-native-skia';
+import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
 
-export interface GraphPoint {
-  value: number;
-  date: Date;
-}
-
-export type GraphRange = Partial<GraphPathRange>;
+export type { GraphPoint, GraphRange };
 
 export interface SelectionDotProps {
   isActive: SharedValue<boolean>;

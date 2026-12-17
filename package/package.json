@@ -22,7 +22,8 @@
   ],
   "scripts": {
     "clean": "del-cli lib",
-    "prepare": "../node_modules/.bin/bob build",
+    "prepare": "node scripts/sync-core.mjs && ../node_modules/.bin/bob build",
+    "sync-core": "node scripts/sync-core.mjs",
     "release": "release-it --only-version",
     "test": "jest",
     "lint": "eslint \"**/*.{js,ts,tsx}\""

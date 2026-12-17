@@ -6,6 +6,7 @@
     "build:android": {
       "env": ["ANDROID_HOME", "ORG_GRADLE_PROJECT_newArchEnabled"],
       "inputs": [
+        "core/src/**/*.ts",
         "package/package.json",
         "package/src/**/*.ts",
         "package/src/**/*.tsx",
@@ -25,6 +26,7 @@
         "RCT_USE_PREBUILT_RNCORE"
       ],
       "inputs": [
+        "core/src/**/*.ts",
         "package/package.json",
         "package/src/**/*.ts",
         "package/src/**/*.tsx",

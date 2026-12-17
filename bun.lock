@@ -34,6 +34,9 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
       },
     },
+    "core": {
+      "name": "react-native-graph-core",
+    },
     "example": {
       "name": "react-native-graph-example",
       "version": "1.0.0",
@@ -1912,6 +1915,8 @@
     "react-native-gesture-handler": ["react-native-gesture-handler@2.32.0", "", { "dependencies": { "@egjs/hammerjs": "^2.0.17", "@types/react-test-renderer": "^19.1.0", "hoist-non-react-statics": "^3.3.0", "invariant": "^2.2.4" }, "peerDependencies": { "react": "*", "react-native": "*" } }, "sha512-uYIMOKlKENORq2SABE+jIjbPU+h5I/sQKcq2v16zRq848nwEp1fWRVwML4QWqijc8UcXJC25o54S8GQd4Mf2OA=="],
 
     "react-native-graph": ["react-native-graph@workspace:package"],
+
+    "react-native-graph-core": ["react-native-graph-core@workspace:core"],
 
     "react-native-graph-example": ["react-native-graph-example@workspace:example"],
 

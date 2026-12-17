@@ -1,4 +1,4 @@
-import type { GraphPoint } from '../LineGraphProps';
+import type { GraphPoint } from '../CreateGraphPath';
 
 /** Finds the closest timestamp in points ordered from oldest to newest. */
 export function getClosestPointIndex(

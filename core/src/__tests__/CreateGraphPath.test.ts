@@ -1,26 +1,22 @@
-const mockPath = {
-  copy: jest.fn(),
-  cubicTo: jest.fn(),
-  lineTo: jest.fn(),
-  moveTo: jest.fn(),
-};
-
-jest.mock('@shopify/react-native-skia', () => ({
-  Skia: {
-    Path: {
-      Make: () => mockPath,
-    },
-  },
-}));
-
 import {
   createGraphPath,
   createGraphPathWithGradient,
   getGraphPathRange,
   getPointsInRange,
 } from '../CreateGraphPath';
+import { PathVerb } from '../PathCommand';
+import type { PathCommand } from '../PathCommand';
 
-beforeEach(() => jest.clearAllMocks());
+function getArguments(commands: PathCommand[], verb: number): number[][] {
+  return commands
+    .filter((command) => command[0] === verb)
+    .map((command) => command.slice(1));
+}
+
+const getMoves = (commands: PathCommand[]) =>
+  getArguments(commands, PathVerb.Move);
+const getCubics = (commands: PathCommand[]) =>
+  getArguments(commands, PathVerb.Cubic);
 
 it('creates a finite path when every graph point maps to the same pixel', () => {
   const points = [
@@ -28,8 +24,9 @@ it('creates a finite path when every graph point maps to the same pixel', () => 
     { date: new Date(2024, 2, 1), value: 100 },
   ];
 
-  expect(() =>
-    createGraphPath({
+  let path: PathCommand[] = [];
+  expect(() => {
+    path = createGraphPath({
       pointsInRange: points,
       range: {
         x: {
@@ -42,11 +39,11 @@ it('creates a finite path when every graph point maps to the same pixel', () => 
       verticalPadding: 0,
       canvasHeight: 200,
       canvasWidth: 300,
-    })
-  ).not.toThrow();
+    });
+  }).not.toThrow();
 
-  expect(mockPath.moveTo).toHaveBeenCalledTimes(1);
-  expect(mockPath.moveTo.mock.calls[0]?.every(Number.isFinite)).toBe(true);
+  expect(getMoves(path)).toHaveLength(1);
+  expect(getMoves(path)[0]?.every(Number.isFinite)).toBe(true);
 });
 
 it('creates a visible path when graph points share the same date', () => {
@@ -58,7 +55,7 @@ it('creates a visible path when graph points share the same date', () => {
   const range = getGraphPathRange(points);
   const pointsInRange = getPointsInRange(points, range);
 
-  createGraphPath({
+  const path = createGraphPath({
     pointsInRange,
     range,
     horizontalPadding: 0,
@@ -68,13 +65,9 @@ it('creates a visible path when graph points share the same date', () => {
   });
 
   expect(pointsInRange).toEqual(points);
-  expect(mockPath.moveTo).toHaveBeenCalledTimes(1);
-  expect(mockPath.cubicTo).toHaveBeenCalled();
-  expect(
-    [...mockPath.moveTo.mock.calls, ...mockPath.cubicTo.mock.calls]
-      .flat()
-      .every(Number.isFinite)
-  ).toBe(true);
+  expect(getMoves(path)).toHaveLength(1);
+  expect(getCubics(path).length).toBeGreaterThan(0);
+  expect(path.flat().every(Number.isFinite)).toBe(true);
 });
 
 it('keeps a large same-date path bounded without losing its value range', () => {
@@ -85,7 +78,7 @@ it('keeps a large same-date path bounded without losing its value range', () => 
   }));
   const range = getGraphPathRange(points);
 
-  createGraphPath({
+  const path = createGraphPath({
     pointsInRange: getPointsInRange(points, range),
     range,
     horizontalPadding: 0,
@@ -94,32 +87,15 @@ it('keeps a large same-date path bounded without losing its value range', () => 
     canvasWidth: 300,
   });
 
-  expect(mockPath.moveTo).toHaveBeenCalledWith(150, 100);
-  expect(mockPath.cubicTo).toHaveBeenCalledTimes(3);
-  expect(mockPath.cubicTo).toHaveBeenNthCalledWith(
-    1,
-    150,
-    200,
-    150,
-    200,
-    150,
-    200
-  );
-  expect(mockPath.cubicTo).toHaveBeenNthCalledWith(2, 150, 0, 150, 0, 150, 0);
-  expect(mockPath.cubicTo).toHaveBeenNthCalledWith(
-    3,
-    150,
-    100,
-    150,
-    100,
-    150,
-    100
-  );
+  expect(getMoves(path)).toEqual([[150, 100]]);
+  expect(getCubics(path)).toEqual([
+    [150, 200, 150, 200, 150, 200],
+    [150, 0, 150, 0, 150, 0],
+    [150, 100, 150, 100, 150, 100],
+  ]);
 });
 
-it('copies the line path for the gradient when Skia.PathBuilder is missing', () => {
-  const gradientCopy = { lineTo: jest.fn() };
-  mockPath.copy.mockReturnValueOnce(gradientCopy);
+it('builds the gradient path from the line path without changing it', () => {
   const points = [
     { date: new Date('2024-01-01'), value: 10 },
     { date: new Date('2024-01-02'), value: 20 },
@@ -135,11 +111,12 @@ it('copies the line path for the gradient when Skia.PathBuilder is missing', () 
     canvasWidth: 300,
   });
 
-  expect(path).toBe(mockPath);
-  expect(mockPath.lineTo).not.toHaveBeenCalled();
-  expect(gradientPath).toBe(gradientCopy);
-  expect(gradientCopy.lineTo).toHaveBeenNthCalledWith(1, 300, 200);
-  expect(gradientCopy.lineTo).toHaveBeenNthCalledWith(2, 0, 200);
+  expect(path.some((command) => command[0] === PathVerb.Line)).toBe(false);
+  expect(gradientPath).toEqual([
+    ...path,
+    [PathVerb.Line, 300, 200],
+    [PathVerb.Line, 0, 200],
+  ]);
 });
 
 it('filters different dates from a zero-duration range', () => {
@@ -165,7 +142,7 @@ it('uses date-derived positions for every point when sampling is disabled', () =
     { date: new Date(10), value: 0 },
   ];
 
-  createGraphPath({
+  const path = createGraphPath({
     pointsInRange: points,
     range: getGraphPathRange(points),
     horizontalPadding: 5,
@@ -175,25 +152,11 @@ it('uses date-derived positions for every point when sampling is disabled', () =
     checkExactPoints: false,
   });
 
-  expect(mockPath.moveTo).toHaveBeenCalledWith(5, 205);
-  expect(mockPath.cubicTo).toHaveBeenCalledTimes(3);
-  expect(mockPath.cubicTo).toHaveBeenNthCalledWith(
-    2,
-    35,
-    415 / 3,
-    65,
-    215 / 3,
-    490 / 6,
-    430 / 6
-  );
-  expect(mockPath.cubicTo).toHaveBeenLastCalledWith(
-    105,
-    205,
-    105,
-    205,
-    105,
-    205
-  );
+  const cubics = getCubics(path);
+  expect(getMoves(path)).toEqual([[5, 205]]);
+  expect(cubics).toHaveLength(3);
+  expect(cubics[1]).toEqual([35, 415 / 3, 65, 215 / 3, 490 / 6, 430 / 6]);
+  expect(cubics[2]).toEqual([105, 205, 105, 205, 105, 205]);
 });
 
 it('preserves a dense spike that the default sampling skips', () => {
@@ -210,8 +173,7 @@ it('preserves a dense spike that the default sampling skips', () => {
     canvasWidth: 4,
   };
 
-  createGraphPath(config);
-  const defaultCalls = [...mockPath.cubicTo.mock.calls];
+  const defaultCalls = getCubics(createGraphPath(config));
   expect(defaultCalls).toHaveLength(3);
   expect(
     defaultCalls.every(
@@ -219,16 +181,18 @@ it('preserves a dense spike that the default sampling skips', () => {
     )
   ).toBe(true);
 
-  jest.clearAllMocks();
-  createGraphPath({ ...config, checkExactPoints: true });
-  expect(mockPath.cubicTo.mock.calls).toEqual(defaultCalls);
-
-  jest.clearAllMocks();
-  createGraphPath({ ...config, checkExactPoints: false });
-  expect(mockPath.cubicTo).toHaveBeenCalledTimes(points.length);
   expect(
-    mockPath.cubicTo.mock.calls.some(
-      (call) => call[1] < 100 || call[3] < 100 || call[5] < 100
+    getCubics(createGraphPath({ ...config, checkExactPoints: true }))
+  ).toEqual(defaultCalls);
+
+  const fullPointCalls = getCubics(
+    createGraphPath({ ...config, checkExactPoints: false })
+  );
+  expect(fullPointCalls).toHaveLength(points.length);
+  expect(
+    fullPointCalls.some(
+      // Odd argument indices hold the y coordinates.
+      (call) => call.some((value, index) => index % 2 === 1 && value < 100)
     )
   ).toBe(true);
 });
@@ -239,8 +203,6 @@ it('fills the same full-point path when a gradient is requested', () => {
     { date: new Date(1), value: 100 },
     { date: new Date(10), value: 0 },
   ];
-  const gradientPath = { lineTo: jest.fn() };
-  mockPath.copy.mockReturnValue(gradientPath);
   const config = {
     pointsInRange: points,
     range: getGraphPathRange(points),
@@ -251,16 +213,15 @@ it('fills the same full-point path when a gradient is requested', () => {
     checkExactPoints: false,
   };
 
-  createGraphPath(config);
-  const lineCalls = [...mockPath.cubicTo.mock.calls];
-  jest.clearAllMocks();
+  const linePath = createGraphPath(config);
+  const { path, gradientPath } = createGraphPathWithGradient(config);
 
-  const result = createGraphPathWithGradient(config);
-  expect(result).toEqual({ path: mockPath, gradientPath });
-  expect(mockPath.cubicTo.mock.calls).toEqual(lineCalls);
-  expect(mockPath.copy).toHaveBeenCalledTimes(1);
-  expect(gradientPath.lineTo).toHaveBeenNthCalledWith(1, 105, 215);
-  expect(gradientPath.lineTo).toHaveBeenNthCalledWith(2, 5, 215);
+  expect(path).toEqual(linePath);
+  expect(gradientPath).toEqual([
+    ...linePath,
+    [PathVerb.Line, 105, 215],
+    [PathVerb.Line, 5, 215],
+  ]);
 });
 
 it('uses every same-date point only when sampling is explicitly disabled', () => {
@@ -269,7 +230,7 @@ it('uses every same-date point only when sampling is explicitly disabled', () =>
     value: index % 3,
   }));
 
-  createGraphPath({
+  const path = createGraphPath({
     pointsInRange: points,
     range: getGraphPathRange(points),
     horizontalPadding: 0,
@@ -279,10 +240,11 @@ it('uses every same-date point only when sampling is explicitly disabled', () =>
     checkExactPoints: false,
   });
 
-  expect(mockPath.moveTo).toHaveBeenCalledWith(50, 100);
-  expect(mockPath.cubicTo).toHaveBeenCalledTimes(points.length - 1);
+  const cubics = getCubics(path);
+  expect(getMoves(path)).toEqual([[50, 100]]);
+  expect(cubics).toHaveLength(points.length - 1);
   expect(
-    mockPath.cubicTo.mock.calls.every(
+    cubics.every(
       (call) =>
         call[0] === 50 &&
         call[2] === 50 &&
@@ -290,4 +252,21 @@ it('uses every same-date point only when sampling is explicitly disabled', () =>
         call.every(Number.isFinite)
     )
   ).toBe(true);
+});
+
+it('returns empty paths when no point is in range', () => {
+  const config = {
+    pointsInRange: [],
+    range: getGraphPathRange([]),
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+  };
+
+  expect(createGraphPath(config)).toEqual([]);
+  expect(createGraphPathWithGradient(config)).toEqual({
+    path: [],
+    gradientPath: [],
+  });
 });
