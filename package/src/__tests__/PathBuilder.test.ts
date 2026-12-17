@@ -98,3 +98,38 @@ it('returns an empty built path when there are no points', () => {
   expect(mockBuilders[0]!.moveTo).not.toHaveBeenCalled();
   expect(path).toBe(mockBuiltPaths[0]);
 });
+
+it('closes the gradient at the first plotted x including padding', () => {
+  createGraphPathWithGradient({
+    pointsInRange: [
+      { date: new Date(3), value: 9 },
+      { date: new Date(9), value: 5 },
+    ],
+    range: {
+      x: { min: new Date(0), max: new Date(10) },
+      y: { min: 0, max: 10 },
+    },
+    horizontalPadding: 5,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 110,
+  });
+
+  const gradientBuilder = mockBuilders[1]!;
+  expect(gradientBuilder.lineTo).toHaveBeenNthCalledWith(1, 95, 100);
+  expect(gradientBuilder.lineTo).toHaveBeenNthCalledWith(2, 35, 100);
+});
+
+it('returns empty line and gradient paths when there are no points', () => {
+  const result = createGraphPathWithGradient({ ...config, pointsInRange: [] });
+
+  expect(mockBuilders).toHaveLength(2);
+  expect(
+    mockBuilders.every((builder) => !builder.moveTo.mock.calls.length)
+  ).toBe(true);
+  expect(result).toEqual({
+    path: mockBuiltPaths[0],
+    gradientPath: mockBuiltPaths[1],
+  });
+  expect(result.gradientPath).not.toBe(result.path);
+});
