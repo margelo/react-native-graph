@@ -17,7 +17,7 @@
     "prepare": "bun graph prepare",
     "typecheck": "tsc --build",
     "release": "bun graph release",
-    "test": "bun core test && bun graph test",
+    "test": "bun core test && bun graph test && bun --cwd packages/nitro-ui-graph run test",
     "test:release": "node --test scripts/*.test.ts",
     "typecheck:release": "tsc -p tsconfig.release.json",
     "check:lockfile": "bun scripts/check-bun-lockfile.ts",

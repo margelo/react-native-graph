@@ -24,7 +24,8 @@
   ],
   "scripts": {
     "materialize": "node ../react-native-graph-core/scripts/sync-core.mjs",
-    "prepack": "node ../react-native-graph-core/scripts/sync-core.mjs"
+    "prepack": "node ../react-native-graph-core/scripts/sync-core.mjs",
+    "test": "node --test src/__tests__/*.test.ts"
   },
   "peerDependencies": {
     "nitro-ui-core": ">=0.6.1",
