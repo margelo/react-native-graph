@@ -90,4 +90,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build example for Web
-        run: bun example expo export --platform web
+        run: bun example export:web
+
+      - name: Start example on Web
+        run: bun example test:web

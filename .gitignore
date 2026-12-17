@@ -77,3 +77,7 @@ android/generated
 
 # React Native Nitro Modules
 nitrogen/
+
+# Copied from canvaskit-wasm by setup-skia-web
+example/public/canvaskit.wasm
+example/dist/
