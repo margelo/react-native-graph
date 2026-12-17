@@ -84,6 +84,7 @@ function App() {
 | `enableFadeInMask`        | `boolean`                                  | `false`                                            | Always            | Fades in the start of the graph line.                                                                                                  |
 | `enablePanGesture`        | `boolean`                                  | `false`                                            | `animated={true}` | Lets the user press and scrub through graph points.                                                                                    |
 | `panGestureDelay`         | `number`                                   | `300`                                              | `animated={true}` | Time in milliseconds that a press must be held before scrubbing starts. Set it to `0` to start immediately.                            |
+| `panGestureHorizontalSlop` | `number`                                 | `undefined`. Scrubbing starts after `panGestureDelay`. | `animated={true}` | Starts scrubbing once the finger moves this many points sideways, and gives the touch to a parent vertical scroll view when it moves this far vertically first. Replaces `panGestureDelay` when set. |
 | `onGestureStart`          | `() => void`                               | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing starts.                                                                                                          |
 | `onPointSelected`         | `(point: GraphPoint) => void`              | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing reaches a different point.                                                                                       |
 | `onGestureEnd`            | `() => void`                               | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing ends.                                                                                                            |
@@ -149,6 +150,8 @@ There are three events fired when the user interacts with the graph:
 The pan gesture can be configured using these props:
 
 - `panGestureDelay` controls how long the user must hold before the gesture activates. It defaults to `300` milliseconds. Set it to `0` to start immediately.
+
+- `panGestureHorizontalSlop` starts the gesture as soon as the finger moves this many points sideways, without a hold. If the finger moves this far vertically first, the gesture fails so a parent vertical `ScrollView` can scroll. When set, `panGestureDelay` is ignored.
 
 Example:
 

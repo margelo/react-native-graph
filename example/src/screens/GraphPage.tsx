@@ -24,6 +24,7 @@ export function GraphPage() {
   const [isAnimated, setIsAnimated] = useState(true);
   const [drawEveryPoint, setDrawEveryPoint] = useState(false);
   const [enablePanGesture, setEnablePanGesture] = useState(true);
+  const [enableHorizontalPan, setEnableHorizontalPan] = useState(false);
   const [enableFadeInEffect, setEnableFadeInEffect] = useState(false);
   const [enableCustomSelectionDot, setEnableCustomSelectionDot] =
     useState(false);
@@ -95,6 +96,7 @@ export function GraphPage() {
         checkExactPoints={!drawEveryPoint}
         gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
         enablePanGesture={enablePanGesture}
+        panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
         enableFadeInMask={enableFadeInEffect}
         onGestureStart={hapticFeedback}
         SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
@@ -124,6 +126,11 @@ export function GraphPage() {
           title="Enable Gesture:"
           isEnabled={enablePanGesture}
           setIsEnabled={setEnablePanGesture}
+        />
+        <Toggle
+          title="Horizontal Pan:"
+          isEnabled={enableHorizontalPan}
+          setIsEnabled={setEnableHorizontalPan}
         />
         <Toggle
           title="Enable Fade-in effect:"

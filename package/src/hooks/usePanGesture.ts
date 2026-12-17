@@ -7,6 +7,7 @@ import type { SharedValue } from 'react-native-reanimated';
 interface Config {
   enabled: boolean;
   holdDuration: number;
+  horizontalSlop?: number;
 }
 
 interface Result {
@@ -16,34 +17,42 @@ interface Result {
   gesture: PanGesture;
 }
 
-export function usePanGesture({ enabled, holdDuration = 300 }: Config): Result {
+export function usePanGesture({
+  enabled,
+  holdDuration = 300,
+  horizontalSlop,
+}: Config): Result {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const isPanGestureActive = useSharedValue(false);
 
   const panGesture = useMemo(
     () =>
-      Gesture.Pan()
-        .enabled(enabled)
-        .activateAfterLongPress(holdDuration)
-        .onChange((e) => {
-          x.value = e.x;
-          y.value = e.y;
-        })
-        .onStart(() => {
-          isPanGestureActive.value = true;
-        })
-        .onEnd(() => {
-          isPanGestureActive.value = false;
-        })
-        // `onEnd` does not fire when the gesture is cancelled or interrupted
-        // (e.g. a parent ScrollView/FlatList takes over the pan). `onFinalize`
-        // always runs, so reset here too — otherwise `isActive` stays `true` and
-        // the selection dot / scrub stays stuck visible after the finger lifts.
-        .onFinalize(() => {
-          isPanGestureActive.value = false;
-        }),
-    [enabled, holdDuration, isPanGestureActive, x, y]
+      activatePanGesture(
+        // Keep the callbacks chained on Gesture.Pan() so the worklets Babel
+        // plugin turns them into UI-thread worklets.
+        Gesture.Pan()
+          .enabled(enabled)
+          .onChange((e) => {
+            x.value = e.x;
+            y.value = e.y;
+          })
+          .onStart(() => {
+            isPanGestureActive.value = true;
+          })
+          .onEnd(() => {
+            isPanGestureActive.value = false;
+          })
+          // `onEnd` does not fire when the gesture is cancelled or interrupted
+          // (e.g. a parent ScrollView/FlatList takes over the pan). `onFinalize`
+          // always runs, so reset here too — otherwise `isActive` stays `true` and
+          // the selection dot / scrub stays stuck visible after the finger lifts.
+          .onFinalize(() => {
+            isPanGestureActive.value = false;
+          }),
+        { holdDuration, horizontalSlop }
+      ),
+    [enabled, holdDuration, horizontalSlop, isPanGestureActive, x, y]
   );
 
   return useMemo(
@@ -55,4 +64,17 @@ export function usePanGesture({ enabled, holdDuration = 300 }: Config): Result {
     }),
     [isPanGestureActive, panGesture, x, y]
   );
+}
+
+export function activatePanGesture(
+  gesture: PanGesture,
+  { holdDuration, horizontalSlop }: Omit<Config, 'enabled'>
+): PanGesture {
+  if (horizontalSlop == null)
+    return gesture.activateAfterLongPress(holdDuration);
+
+  // Failing on vertical movement first lets a parent vertical ScrollView take over.
+  return gesture
+    .activeOffsetX([-horizontalSlop, horizontalSlop])
+    .failOffsetY([-horizontalSlop, horizontalSlop]);
 }
