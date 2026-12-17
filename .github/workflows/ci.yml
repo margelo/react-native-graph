@@ -90,4 +90,4 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build example for Web
-        run: bun example expo export --platform web
+        run: bun example:react-native expo export --platform web

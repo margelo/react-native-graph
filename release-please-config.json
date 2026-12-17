@@ -18,7 +18,7 @@
         { "type": "docs", "section": "📚 Documentation" }
       ],
       "extra-files": [
-        { "type": "json", "path": "package/package.json", "jsonpath": "$.version" }
+        { "type": "json", "path": "packages/react-native-graph/package.json", "jsonpath": "$.version" }
       ]
     }
   }

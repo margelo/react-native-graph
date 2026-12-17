@@ -8,11 +8,11 @@ We want this community to be friendly and respectful to each other. Please follo
 
 This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/install/workspaces). It contains the following packages:
 
-- The platform-independent core in the `core/` directory. It holds the path and point math that doesn't depend on React Native or Skia.
-- The React Native library package in the `package/` directory.
-- An example app in the `example/` directory.
+- `packages/react-native-graph-core`: the platform-independent core. It holds the path and point math that doesn't depend on React Native or Skia.
+- `packages/react-native-graph`: the React Native library, rendered with Skia.
+- `examples/react-native`: the React Native example app.
 
-The core isn't published on its own. `bun install` and the package build copy `core/src` into `package/src/core`, which Git ignores. Edit the files in `core/src`, never the copy. To keep the copy in sync while the example app runs, start the watcher:
+The core isn't published on its own. The React Native library copies `packages/react-native-graph-core/src` into its own `src/core`, which Git ignores. Edit the files in the core package, never the copy. To keep the React Native library's copy in sync while the example app runs, start the watcher:
 
 ```sh
 bun graph sync-core --watch
@@ -26,7 +26,7 @@ Run `bun install` in the root directory to install the required dependencies for
 bun install
 ```
 
-The [example app](/example/) demonstrates usage of the library. You need to run it to test any changes you make.
+The [React Native example app](/examples/react-native/) demonstrates usage of the library. You need to run it to test any changes you make.
 
 It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
 
@@ -35,19 +35,19 @@ You can use various commands from the root directory to work with the project.
 To start the packager:
 
 ```sh
-bun example start
+bun example:react-native start
 ```
 
 To run the example app on Android:
 
 ```sh
-bun example android
+bun example:react-native android
 ```
 
 To run the example app on iOS:
 
 ```sh
-bun example ios
+bun example:react-native ios
 ```
 
 To confirm that the app is running with the new architecture, you can check the Metro logs for a message like this:
@@ -61,7 +61,7 @@ Note the `"fabric":true` and `"concurrentRoot":true` properties.
 To run the example app on Web:
 
 ```sh
-bun example web
+bun example:react-native web
 ```
 
 Make sure your code passes TypeScript:
@@ -110,9 +110,9 @@ The `package.json` file contains various scripts for common tasks:
 - `bun typecheck`: type-check files with TypeScript.
 - `bun lint`: lint files with [ESLint](https://eslint.org/).
 - `bun run test`: run unit tests with [Jest](https://jestjs.io/).
-- `bun example start`: start the Metro server for the example app.
-- `bun example android`: run the example app on Android.
-- `bun example ios`: run the example app on iOS.
+- `bun example:react-native start`: start the Metro server for the example app.
+- `bun example:react-native android`: run the example app on Android.
+- `bun example:react-native ios`: run the example app on iOS.
 
 ### Sending a pull request
 

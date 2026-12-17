@@ -41,7 +41,7 @@ yarn add <b>react-native-graph</b>
 
 ### Expo
 
-The [Expo example](./example/) runs in Expo Go with Expo SDK 57. Install `react-native-graph` alongside the Expo SDK's compatible versions of Skia, Reanimated, Worklets, and Gesture Handler. Start the example from its `example` directory and open it in Expo Go to try the graph without building a custom development client.
+The [Expo example](./examples/react-native/) runs in Expo Go with Expo SDK 57. Install `react-native-graph` alongside the Expo SDK's compatible versions of Skia, Reanimated, Worklets, and Gesture Handler. Start the example from its `examples/react-native` directory and open it in Expo Go to try the graph without building a custom development client.
 
 ## Usage
 
@@ -265,7 +265,7 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](./example/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](./examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Sponsor
 

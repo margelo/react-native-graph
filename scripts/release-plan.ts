@@ -74,7 +74,10 @@ export function releasePlan(increment: string) {
  */
 export function validateReleaseVersions(version: string): void {
   parseVersion(version);
-  for (const path of ['package.json', 'package/package.json']) {
+  for (const path of [
+    'package.json',
+    'packages/react-native-graph/package.json',
+  ]) {
     const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
     const actual =
       manifest && typeof manifest === 'object' && 'version' in manifest

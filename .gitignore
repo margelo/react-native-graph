@@ -43,10 +43,10 @@ android.iml
 
 # Cocoapods
 #
-example/ios/Pods
+examples/react-native/ios/Pods
 
 # Ruby
-example/vendor/
+examples/react-native/vendor/
 
 # node.js
 #
@@ -78,5 +78,5 @@ android/generated
 # React Native Nitro Modules
 nitrogen/
 
-# Copied from core/src by package/scripts/sync-core.mjs
-package/src/core/
+# Copied from packages/react-native-graph-core/src by each host package's sync-core script
+packages/*/src/core/

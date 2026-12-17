@@ -2,9 +2,9 @@ import { cpSync, rmSync, watch } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const packageDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const coreSource = resolve(packageDirectory, '../core/src');
-const coreCopy = resolve(packageDirectory, 'src/core');
+// Run from a host package: copies the core sources into its src/core.
+const coreSource = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
+const coreCopy = resolve('src/core');
 
 function syncCore() {
   rmSync(coreCopy, { recursive: true, force: true });

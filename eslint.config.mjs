@@ -24,6 +24,12 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['node_modules/', 'lib/', 'package/lib/', 'package/src/core/', '.tsbuild/'],
+    ignores: [
+      'node_modules/',
+      'lib/',
+      'packages/*/lib/',
+      'packages/*/src/core/',
+      '.tsbuild/',
+    ],
   },
 ]);

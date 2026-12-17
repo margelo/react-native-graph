@@ -261,7 +261,7 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](https://github.com/margelo/react-native-graph/blob/main/example/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](https://github.com/margelo/react-native-graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Sponsor
 
