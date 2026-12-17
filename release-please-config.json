@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "include-component-in-tag": false,
+      "draft": true,
+      "force-tag-creation": true,
+      "pull-request-title-pattern": "chore: release ${version}",
+      "pull-request-header": "This release updates the workspace and library versions together and records the changes below.",
+      "changelog-sections": [
+        { "type": "chore", "section": "🛠️ Dependency Upgrades", "scope": "deps" },
+        { "type": "feat", "section": "✨ Features" },
+        { "type": "perf", "section": "💨 Performance Improvements" },
+        { "type": "fix", "section": "🐛 Bug Fixes" },
+        { "type": "refactor", "section": "🔄 Code Refactoring" },
+        { "type": "chore", "section": "🏗️ Project configuration and build flow" },
+        { "type": "docs", "section": "📚 Documentation" }
+      ],
+      "extra-files": [
+        { "type": "json", "path": "package/package.json", "jsonpath": "$.version" }
+      ]
+    }
+  }
+}

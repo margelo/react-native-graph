@@ -85,13 +85,14 @@ bun run test
 
 ### Publishing to npm
 
-We use [release-it](https://github.com/release-it/release-it) to make it easier to publish new versions. It handles common tasks like bumping version based on semver, creating tags and releases etc.
+The [Release workflow](.github/workflows/release.yml) publishes new versions with [Release Please](https://github.com/googleapis/release-please). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), which decide the next version and the changelog.
 
-To publish new versions, run the following:
+- Every push to `main` opens or refreshes a release pull request that bumps the versions and updates `CHANGELOG.md`. Merging it starts the release.
+- To release on demand, run the Release workflow manually with `patch`, `minor`, `major`, `prerelease`, or an exact version such as `2.0.0-beta.0`. It creates the release pull request and merges it once its checks pass. The optional announcement appears above the generated changelog.
 
-```sh
-bun release
-```
+After the release checks pass on the merge commit, the workflow tags it, creates a draft GitHub release and stages the package on npm with trusted publishing. A maintainer approves the staged version with two-factor authentication in the Staged Packages tab on npmjs.com. The workflow then publishes the GitHub release with the changelog and new contributors.
+
+If a run stops after the tag exists, for example because nobody approved the staged version in time, run the Release workflow again with `release_tag` set to that tag.
 
 
 ### Scripts
