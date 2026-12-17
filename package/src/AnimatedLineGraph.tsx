@@ -44,10 +44,9 @@ import {
   getPointsInRange,
 } from './CreateGraphPath';
 import type { GraphPathRange } from './CreateGraphPath';
-import { getSixDigitHex } from './utils/getSixDigitHex';
+import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getYForX } from './GetYForX';
-import { hexToRgba } from './utils/hexToRgba';
 import { getClosestPointIndex } from './utils/getClosestPointIndex';
 
 const INDICATOR_RADIUS = 7;
@@ -184,7 +183,10 @@ export function AnimatedLineGraph({
     () => getYForX(commands.value, indicatorX.value) || 0
   );
 
-  const indicatorPulseColor = useMemo(() => hexToRgba(color, 0.4), [color]);
+  const indicatorPulseColor = useMemo(
+    () => getColorWithAlpha(color, 0.4),
+    [color]
+  );
 
   const shouldFillGradient = gradientFillColors != null;
 
@@ -292,19 +294,19 @@ export function AnimatedLineGraph({
   const gradientColors = useMemo(() => {
     if (enableFadeInMask) {
       return [
-        `${getSixDigitHex(color)}00`,
-        `${getSixDigitHex(color)}ff`,
-        `${getSixDigitHex(color)}ff`,
-        `${getSixDigitHex(color)}33`,
-        `${getSixDigitHex(color)}33`,
+        getColorWithAlpha(color, 0),
+        getColorWithAlpha(color, 1),
+        getColorWithAlpha(color, 1),
+        getColorWithAlpha(color, 0.2),
+        getColorWithAlpha(color, 0.2),
       ];
     }
     return [
       color,
       color,
       color,
-      `${getSixDigitHex(color)}33`,
-      `${getSixDigitHex(color)}33`,
+      getColorWithAlpha(color, 0.2),
+      getColorWithAlpha(color, 0.2),
     ];
   }, [color, enableFadeInMask]);
 
