@@ -11,13 +11,20 @@ import type { GraphProps } from './core/GraphProps';
 import { createPathMorph } from './core/MorphPaths';
 import type { PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
+import { getCanvasLayout } from './getCanvasLayout';
 
 export interface LineGraphProps
   extends GraphProps,
-    Pick<CanvasProps, 'layout' | 'style' | 'composite'> {
+    Pick<CanvasProps, 'style' | 'composite'> {
+  /**
+   * Layout of the canvas. Numeric `width` and `height` here override the props, and numeric min
+   * and max sizes clamp them. Sizes NitroUI would compute, such as percentages, `flex`, and
+   * `aspectRatio`, are ignored until NitroUI can report a view's measured size.
+   */
+  layout?: CanvasProps['layout'];
   /**
    * Width of the graph in points. NitroUI has no layout callback yet, so the
-   * graph can't measure itself.
+   * graph can't measure itself. The path is rebuilt only when the width or height changes.
    */
   width: number;
   /** Height of the graph in points. */
@@ -47,20 +54,28 @@ export function LineGraph({
   layout,
   style,
 }: LineGraphProps): React.ReactElement {
+  const canvas = getCanvasLayout(layout, width, height);
   const { lineCommands, fillCommands } = useMemo(() => {
     const pathRange = getGraphPathRange(points, range);
     const config = {
       pointsInRange: getPointsInRange(points, pathRange),
       range: pathRange,
-      canvasWidth: width,
-      canvasHeight: height,
+      canvasWidth: canvas.width,
+      canvasHeight: canvas.height,
       horizontalPadding: lineThickness,
       verticalPadding: lineThickness,
       checkExactPoints,
     };
     const { path, gradientPath } = createGraphPathWithGradient(config);
     return { lineCommands: path, fillCommands: gradientPath };
-  }, [points, range, width, height, lineThickness, checkExactPoints]);
+  }, [
+    points,
+    range,
+    canvas.width,
+    canvas.height,
+    lineThickness,
+    checkExactPoints,
+  ]);
   const linePath = useMemo(() => toSvgPath(lineCommands), [lineCommands]);
   const fillPath = useMemo(() => toSvgPath(fillCommands), [fillCommands]);
   const shouldFillGradient = gradientFillColors != null;
@@ -91,11 +106,7 @@ export function LineGraph({
   }, [animated, lineCommands, fillCommands, shouldFillGradient]);
 
   return (
-    <Canvas
-      layout={{ width, height, ...layout }}
-      style={style}
-      composite={composite}
-    >
+    <Canvas layout={canvas.layout} style={style} composite={composite}>
       <Path
         ref={animated ? lineNode : undefined}
         path={linePath}
@@ -109,7 +120,7 @@ export function LineGraph({
         <Path ref={animated ? fillNode : undefined} path={fillPath}>
           <LinearGradient
             start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: height }}
+            end={{ x: 0, y: canvas.height }}
             colors={gradientFillColors}
           />
         </Path>

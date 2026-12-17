@@ -21,7 +21,7 @@
     "prepare": "bun skia prepare && bun tgfx prepare && bun graph prepare",
     "typecheck": "tsc --build",
     "typecheck:compat": "bun install --cwd compat --frozen-lockfile --ignore-scripts && tsc -p compat",
-    "test": "bun core test && bun skia test && bun tgfx test",
+    "test": "bun core test && bun skia test && bun tgfx test && bun --cwd packages/nitro-ui-graph run test",
     "test:release": "node --test scripts/*.test.ts",
     "typecheck:release": "tsc -p tsconfig.release.json",
     "check:lockfile": "bun scripts/check-bun-lockfile.ts",
