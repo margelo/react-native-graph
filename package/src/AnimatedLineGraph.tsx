@@ -49,6 +49,7 @@ import { usePanGesture } from './hooks/usePanGesture';
 import { getYForX } from './GetYForX';
 import { hexToRgba } from './utils/hexToRgba';
 import { getClosestPointIndex } from './utils/getClosestPointIndex';
+import { isGestureTransition } from './utils/isGestureTransition';
 
 const INDICATOR_RADIUS = 7;
 const INDICATOR_BORDER_MULTIPLIER = 1.3;
@@ -187,6 +188,9 @@ export function AnimatedLineGraph({
   const indicatorPulseColor = useMemo(() => hexToRgba(color, 0.4), [color]);
 
   const shouldFillGradient = gradientFillColors != null;
+  const indicatorVisible = enableIndicator && commandsChanged > 0;
+  const shouldPulsate =
+    indicatorVisible && indicatorPulsating && pointsInRange.length > 0;
 
   useEffect(() => {
     if (height < 1 || width < 1) {
@@ -430,7 +434,7 @@ export function AnimatedLineGraph({
         onGestureEnd?.();
         pointSelectedIndex.current = undefined;
         pathEnd.value = 1;
-        startPulsating();
+        if (shouldPulsate) startPulsating();
       }
     },
     [
@@ -438,6 +442,7 @@ export function AnimatedLineGraph({
       onGestureEnd,
       onGestureStart,
       pathEnd,
+      shouldPulsate,
       startPulsating,
       stopPulsating,
     ]
@@ -456,7 +461,8 @@ export function AnimatedLineGraph({
 
   useAnimatedReaction(
     () => isActive.value,
-    (active) => {
+    (active, previous) => {
+      if (!isGestureTransition(active, previous)) return;
       runOnJS(setIsActive)(active);
     },
     [isActive, setIsActive]
@@ -468,18 +474,15 @@ export function AnimatedLineGraph({
   }, [commands, pathEnd, pointsInRange.length]);
 
   useEffect(() => {
-    if (indicatorPulsating) {
-      startPulsating();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indicatorPulsating]);
+    // A gesture in progress restarts the pulse from setIsActive when it ends.
+    if (shouldPulsate && !isActive.value) startPulsating();
+    return stopPulsating;
+  }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
   const axisLabelContainerStyle = {
     paddingTop: TopAxisLabel != null ? 20 : 0,
     paddingBottom: BottomAxisLabel != null ? 20 : 0,
   };
-
-  const indicatorVisible = enableIndicator && commandsChanged > 0;
 
   return (
     <View {...props}>
