@@ -3,6 +3,7 @@ import type { ViewProps } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Color } from '@shopify/react-native-skia';
 import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
+import type { GraphProps } from './core/GraphProps';
 
 export type { GraphPoint, GraphRange };
 
@@ -14,41 +15,15 @@ export interface SelectionDotProps {
   circleY: SharedValue<number>;
 }
 
-interface BaseLineGraphProps extends ViewProps {
-  /**
-   * All points to be marked in the graph. Coordinate system will adjust to scale automatically.
-   */
-  points: GraphPoint[];
-  /**
-   * Range of the graph's x and y-axis. The range must be greater
-   * than the range given by the points.
-   */
-  range?: GraphRange;
-  /**
-   * Color of the graph line (path)
-   */
-  color: string;
+interface BaseLineGraphProps extends ViewProps, GraphProps {
   /**
    * (Optional) Colors for the fill gradient below the graph line
    */
   gradientFillColors?: Color[];
   /**
-   * The width of the graph line (path)
-   *
-   * @default 3
-   */
-  lineThickness?: number;
-  /**
    * Enable the Fade-In Gradient Effect at the beginning of the Graph
    */
   enableFadeInMask?: boolean;
-  /**
-   * Sample points to limit path density. Set to false to use every point at its
-   * date-derived horizontal position. Large datasets create larger paths.
-   *
-   * @default true
-   */
-  checkExactPoints?: boolean;
 }
 
 export type StaticLineGraphProps = BaseLineGraphProps & {

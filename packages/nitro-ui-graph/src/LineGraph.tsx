@@ -6,13 +6,12 @@ import {
   getGraphPathRange,
   getPointsInRange,
 } from './core/CreateGraphPath';
-import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
+import type { GraphProps } from './core/GraphProps';
 import { toSvgPath } from './core/ToSvgPath';
 
 export interface LineGraphProps
-  extends Pick<CanvasProps, 'layout' | 'style' | 'composite'> {
-  /** All points to draw. The graph scales to fit them. */
-  points: GraphPoint[];
+  extends GraphProps,
+    Pick<CanvasProps, 'layout' | 'style' | 'composite'> {
   /**
    * Width of the graph in points. NitroUI has no layout callback yet, so the
    * graph can't measure itself.
@@ -20,24 +19,8 @@ export interface LineGraphProps
   width: number;
   /** Height of the graph in points. */
   height: number;
-  /** Color of the graph line. */
-  color: string;
-  /** Range of the x and y axes. It must cover every point. */
-  range?: GraphRange;
   /** Colors of the fill gradient below the line, from top to bottom. */
   gradientFillColors?: string[];
-  /**
-   * Width of the graph line.
-   *
-   * @default 3
-   */
-  lineThickness?: number;
-  /**
-   * Sample points to limit path density. Set to false to draw every point.
-   *
-   * @default true
-   */
-  checkExactPoints?: boolean;
 }
 
 export function LineGraph({
