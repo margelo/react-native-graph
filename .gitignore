@@ -81,3 +81,5 @@ nitrogen/
 # Copied from canvaskit-wasm by setup-skia-web
 example/public/canvaskit.wasm
 example/dist/
+# Copied from core/src by package/scripts/sync-core.mjs
+package/src/core/

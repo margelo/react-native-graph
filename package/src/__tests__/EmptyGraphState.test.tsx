@@ -65,21 +65,12 @@ jest.mock('@shopify/react-native-skia', () => {
       return this;
     },
   });
-  const makeBuilder = () => {
-    let hasPoints = false;
-    const builder = {
-      moveTo: () => {
-        hasPoints = true;
-        return builder;
-      },
-      lineTo: () => builder,
-      cubicTo: () => builder,
-      build: () => makePath(hasPoints),
-    };
-    return builder;
-  };
   return {
-    Skia: { PathBuilder: { Make: makeBuilder, MakeFromPath: makeBuilder } },
+    Skia: {
+      Path: {
+        MakeFromCmds: (commands: unknown[]) => makePath(commands.length > 0),
+      },
+    },
     PathVerb: { Move: 0, Line: 1, Quad: 2, Conic: 3, Cubic: 4, Close: 5 },
     vec: (x: number, y: number) => ({ x, y }),
     mix: (value: number, from: number, to: number) =>

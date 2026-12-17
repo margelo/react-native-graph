@@ -1,58 +1,14 @@
-import { Skia } from '@shopify/react-native-skia';
-import type { SkPath, SkPoint } from '@shopify/react-native-skia';
-import type { GraphPoint, GraphRange } from './LineGraphProps';
+import { PathVerb } from './PathCommand';
+import type { PathCommand, Point } from './PathCommand';
 
 const PIXEL_RATIO = 2;
 
-interface GraphPathBuilder {
-  moveTo(x: number, y: number): unknown;
-  lineTo(x: number, y: number): unknown;
-  cubicTo(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-    x3: number,
-    y3: number
-  ): unknown;
-  build(): SkPath;
+export interface GraphPoint {
+  value: number;
+  date: Date;
 }
 
-// SkPath before Skia v3, where paths are mutated in place.
-type MutableSkPath = SkPath & Omit<GraphPathBuilder, 'build'>;
-
-// The Skia type has no PathBuilder before @shopify/react-native-skia 2.6.0,
-// so it is declared optional here. Path keeps this from being a weak type.
-type SkiaPathFactories = Pick<typeof Skia, 'Path'> & {
-  readonly PathBuilder?: {
-    Make(): GraphPathBuilder;
-    MakeFromPath(path: SkPath): GraphPathBuilder;
-  };
-};
-
-/**
- * Creates a path builder, optionally starting from an existing path.
- *
- * Skia v3 made SkPath immutable, so paths have to be built with
- * Skia.PathBuilder. @shopify/react-native-skia before 2.6.0 has no
- * Skia.PathBuilder, so we fall back to the mutable SkPath API there.
- */
-export function makePathBuilder(from?: SkPath): GraphPathBuilder {
-  const skia: SkiaPathFactories = Skia;
-  if (skia.PathBuilder != null) {
-    return from == null
-      ? skia.PathBuilder.Make()
-      : skia.PathBuilder.MakeFromPath(from);
-  }
-
-  const path = (from == null ? skia.Path.Make() : from.copy()) as MutableSkPath;
-  return {
-    moveTo: (x, y) => path.moveTo(x, y),
-    lineTo: (x, y) => path.lineTo(x, y),
-    cubicTo: (x1, y1, x2, y2, x3, y3) => path.cubicTo(x1, y1, x2, y2, x3, y3),
-    build: () => path,
-  };
-}
+export type GraphRange = Partial<GraphPathRange>;
 
 export interface GraphXRange {
   min: Date;
@@ -201,12 +157,17 @@ export const getPointsInRange = (
   });
 };
 
-type GraphPathWithGradient = { path: SkPath; gradientPath: SkPath };
+type GraphPathWithGradient = {
+  path: PathCommand[];
+  gradientPath: PathCommand[];
+};
 
 function createGraphPathBase(
   props: GraphPathConfigWithGradient
 ): GraphPathWithGradient;
-function createGraphPathBase(props: GraphPathConfigWithoutGradient): SkPath;
+function createGraphPathBase(
+  props: GraphPathConfigWithoutGradient
+): PathCommand[];
 
 function createGraphPathBase({
   pointsInRange: graphData,
@@ -218,22 +179,19 @@ function createGraphPathBase({
   shouldFillGradient,
   checkExactPoints = true,
 }: GraphPathConfigWithGradient | GraphPathConfigWithoutGradient):
-  | SkPath
+  | PathCommand[]
   | GraphPathWithGradient {
-  const builder = makePathBuilder();
+  const path: PathCommand[] = [];
 
   // Canvas width substracted by the horizontal padding => Actual drawing width
   const drawingWidth = width - 2 * horizontalPadding;
   // Canvas height substracted by the vertical padding => Actual drawing height
   const drawingHeight = height - 2 * verticalPadding;
 
-  if (graphData[0] == null) {
-    const emptyPath = builder.build();
-    if (!shouldFillGradient) return emptyPath;
-    return { path: emptyPath, gradientPath: makePathBuilder().build() };
-  }
+  if (graphData[0] == null)
+    return shouldFillGradient ? { path, gradientPath: [] } : path;
 
-  const points: SkPoint[] = [];
+  const points: Point[] = [];
 
   const startX =
     getXInRange(drawingWidth, graphData[0]!.date, range.x) + horizontalPadding;
@@ -314,15 +272,14 @@ function createGraphPathBase({
 
     // first point needs to start the path
     if (i === 0) {
-      builder.moveTo(point.x, point.y);
+      path.push([PathVerb.Move, point.x, point.y]);
       // A lone moveTo strokes nothing; a zero-length segment draws a round-capped dot.
-      if (points.length === 1)
-        builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
+      if (points.length === 1) path.push(createCubicTo(point));
       continue;
     }
 
     if (allPointsShareDate) {
-      builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
+      path.push(createCubicTo(point));
       continue;
     }
 
@@ -340,25 +297,25 @@ function createGraphPathBase({
     const cp3x = (p0.x + 4 * p1.x + point.x) / 6;
     const cp3y = (p0.y + 4 * p1.y + point.y) / 6;
 
-    builder.cubicTo(cp1x, cp1y, cp2x, cp2y, cp3x, cp3y);
+    path.push([PathVerb.Cubic, cp1x, cp1y, cp2x, cp2y, cp3x, cp3y]);
 
     if (i === points.length - 1) {
-      builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
+      path.push(createCubicTo(point));
     }
   }
 
-  const path = builder.build();
   if (!shouldFillGradient) return path;
 
-  const gradientBuilder = makePathBuilder(path);
-  gradientBuilder.lineTo(endX, height + verticalPadding);
-  gradientBuilder.lineTo(startX, height + verticalPadding);
-  const gradientPath = gradientBuilder.build();
+  const gradientPath: PathCommand[] = [
+    ...path,
+    [PathVerb.Line, endX, height + verticalPadding],
+    [PathVerb.Line, startX, height + verticalPadding],
+  ];
 
   return { path: path, gradientPath: gradientPath };
 }
 
-export function createGraphPath(props: GraphPathConfig): SkPath {
+export function createGraphPath(props: GraphPathConfig): PathCommand[] {
   return createGraphPathBase({ ...props, shouldFillGradient: false });
 }
 
@@ -369,4 +326,8 @@ export function createGraphPathWithGradient(
     ...props,
     shouldFillGradient: true,
   });
+}
+
+function createCubicTo({ x, y }: Point): PathCommand {
+  return [PathVerb.Cubic, x, y, x, y, x, y];
 }

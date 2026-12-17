@@ -1,6 +1,5 @@
 import { getXInRange } from '../CreateGraphPath';
-import type { GraphXRange } from '../CreateGraphPath';
-import type { GraphPoint } from '../LineGraphProps';
+import type { GraphPoint, GraphXRange } from '../CreateGraphPath';
 
 /** Binary search by the same date-based pixel positions as the rendered path. */
 export function getClosestPointIndex(

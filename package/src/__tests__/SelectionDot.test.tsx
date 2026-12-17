@@ -48,7 +48,10 @@ jest.mock('../hooks/usePanGesture', () => ({
     x: { value: 0 },
   }),
 }));
-jest.mock('../CreateGraphPath', () => ({
+jest.mock('../utils/toSkPath', () => ({
+  toSkPath: (path: unknown) => (Array.isArray(path) ? 'straightLine' : path),
+}));
+jest.mock('../core/CreateGraphPath', () => ({
   createGraphPath: () => 'linePath',
   createGraphPathWithGradient: () => ({
     path: 'linePath',
@@ -58,11 +61,6 @@ jest.mock('../CreateGraphPath', () => ({
   getPointsInRange: (points: unknown) => points,
   getXInRange: () => 0,
   hasDrawableArea: () => true,
-  makePathBuilder: () => ({
-    moveTo: jest.fn(),
-    cubicTo: jest.fn(),
-    build: () => 'straightLine',
-  }),
 }));
 
 import { AnimatedLineGraph } from '../AnimatedLineGraph';

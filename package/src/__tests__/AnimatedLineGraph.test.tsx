@@ -83,13 +83,13 @@ jest.mock('../hooks/usePanGesture', () => ({
   }),
 }));
 
-jest.mock('../CreateGraphPath', () => ({
-  ...jest.requireActual('../CreateGraphPath'),
-  makePathBuilder: () => ({
-    moveTo: () => {},
-    cubicTo: () => {},
-    build: () => mockStraightLine,
-  }),
+// The straight line is the only path built from real commands.
+jest.mock('../utils/toSkPath', () => ({
+  toSkPath: (path: unknown) => (Array.isArray(path) ? mockStraightLine : path),
+}));
+
+jest.mock('../core/CreateGraphPath', () => ({
+  ...jest.requireActual('../core/CreateGraphPath'),
   createGraphPath: ({ pointsInRange }: { pointsInRange: GraphPoint[] }) =>
     mockMakePath('line', pointsInRange.length),
   createGraphPathWithGradient: ({
