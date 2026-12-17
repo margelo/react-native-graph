@@ -36,8 +36,9 @@ export function interpolatePath(
     const command: PathCommand = new Array(toCommand.length);
     command[0] = toCommand[0] ?? 0;
     for (let j = 1; j < toCommand.length; j++) {
-      const start = fromCommand[j] ?? 0;
-      command[j] = start + ((toCommand[j] ?? 0) - start) * progress;
+      // Weighting both ends, unlike start + delta * progress, returns each endpoint exactly.
+      command[j] =
+        (fromCommand[j] ?? 0) * (1 - progress) + (toCommand[j] ?? 0) * progress;
     }
     result[i] = command;
   }
