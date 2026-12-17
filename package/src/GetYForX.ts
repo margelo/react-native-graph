@@ -138,9 +138,9 @@ export const selectCurve = (
 ): Cubic | undefined => {
   'worklet';
 
-  // The last matching curve wins, so a vertical run of same-x points resolves
-  // to its latest point. Adjacent curves share their endpoint, so elsewhere it
-  // makes no difference.
+  // The last curve of the first matching run wins, so a vertical run of
+  // same-x points resolves to its latest point. Adjacent curves share their
+  // endpoint, so elsewhere it makes no difference, and the scan stops there.
   let from: Vector = vec(0, 0);
   let curve: Cubic | undefined;
   for (let i = 0; i < cmds.length; i++) {
@@ -157,6 +157,8 @@ export const selectCurve = (
           c2: vec(cmd[3], cmd[4]),
           to,
         };
+      } else if (curve != null) {
+        break;
       }
       from = to;
     }
