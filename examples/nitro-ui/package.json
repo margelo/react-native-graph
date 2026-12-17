@@ -1,0 +1,27 @@
+{
+  "name": "nitro-ui-graph-example",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "postinstall": "node scripts/prepare-packages.mjs && bun scripts/setup-native.mjs && nitro-ui prepare",
+    "prepare:native": "node scripts/prepare-packages.mjs && bun scripts/setup-native.mjs && nitro-ui prepare",
+    "start": "node scripts/prepare-packages.mjs && nitro-ui start",
+    "ios": "nitro-ui ios",
+    "android": "nitro-ui android",
+    "typecheck": "node scripts/prepare-packages.mjs && tsc --noEmit"
+  },
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-cli": "0.6.1",
+    "nitro-ui-core": "0.6.1",
+    "nitro-ui-graph": "file:../../packages/nitro-ui-graph",
+    "nitro-ui-renderer": "0.6.1",
+    "nitro-ui-tgfx": "0.4.0",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}
