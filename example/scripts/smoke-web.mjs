@@ -44,9 +44,9 @@ process.on('unhandledRejection', (error) =>
 );
 
 const { port } = server.address();
+const surfaceSizes = [];
 const dom = await JSDOM.fromURL(`http://127.0.0.1:${port}/`, {
-  // Browser APIs jsdom lacks: CanvasKit fetches its WASM, React Native Web reads the color scheme
-  // and observes layout. They are stubbed as inert, since jsdom does no layout.
+  // Browser APIs jsdom lacks: CanvasKit fetches its WASM and React Native Web reads the color scheme.
   beforeParse: (window) => {
     window.fetch = (input, init) =>
       fetch(new URL(input, window.location.href), init);
@@ -58,11 +58,8 @@ const dom = await JSDOM.fromURL(`http://127.0.0.1:${port}/`, {
       addListener: () => {},
       removeListener: () => {},
     });
-    window.ResizeObserver = class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    };
+    simulateLayout(window);
+    rasterizeWithoutWebGL(window, surfaceSizes);
   },
   pretendToBeVisual: true,
   resources: 'usable',
@@ -70,7 +67,8 @@ const dom = await JSDOM.fromURL(`http://127.0.0.1:${port}/`, {
   virtualConsole,
 });
 
-// The graph renders into a Skia <canvas>; the settle time catches errors thrown by its effects.
+// The graphs mount their Skia <canvas> only after a non-zero layout, and Skia creates a surface
+// on the canvas layout. The settle time catches errors thrown by their effects.
 const findCanvas = () => dom.window.document.querySelector('#root canvas');
 const deadline = Date.now() + timeoutMs;
 while (findCanvas() == null && errors.length === 0 && Date.now() < deadline) {
@@ -92,4 +90,63 @@ if (!hasCanvas) {
   );
   process.exit(1);
 }
-console.log('Web app started and rendered the graph canvas.');
+if (!surfaceSizes.some(({ width, height }) => width > 0 && height > 0)) {
+  console.error('Skia created no non-empty surface for the graph canvas.');
+  process.exit(1);
+}
+console.log(
+  `Web app started, mounted the graph canvas, and created ${surfaceSizes.length} CanvasKit raster surfaces.`
+);
+
+// jsdom does no layout, so React Native Web's onLayout would never fire and the graphs would never
+// mount their canvas. Every element gets the viewport size, which React Native Web's UIManager reads
+// from offsetWidth and offsetHeight, and Skia from clientWidth, clientHeight and contentRect.
+function simulateLayout(window) {
+  const { HTMLElement } = window;
+  for (const [property, dimension] of [
+    ['offsetWidth', 'innerWidth'],
+    ['offsetHeight', 'innerHeight'],
+    ['clientWidth', 'innerWidth'],
+    ['clientHeight', 'innerHeight'],
+  ]) {
+    Object.defineProperty(HTMLElement.prototype, property, {
+      configurable: true,
+      get: () => window[dimension],
+    });
+  }
+  window.ResizeObserver = class {
+    constructor(callback) {
+      this.callback = callback;
+    }
+    observe(target) {
+      // Like a browser, report the first size of every observed element asynchronously.
+      const contentRect = new window.DOMRectReadOnly(
+        0,
+        0,
+        window.innerWidth,
+        window.innerHeight
+      );
+      window.setTimeout(() => this.callback([{ target, contentRect }], this));
+    }
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
+// jsdom has no WebGL, so Skia's WebGL surface would fail. Skia gets a raster surface of the
+// canvas size from the real CanvasKit instead. It draws into memory, not into the <canvas>.
+function rasterizeWithoutWebGL(window, sizes) {
+  window.HTMLCanvasElement.prototype.getContext = () => null;
+  let canvasKit;
+  Object.defineProperty(window, 'CanvasKit', {
+    configurable: true,
+    get: () => canvasKit,
+    set: (value) => {
+      canvasKit = value;
+      canvasKit.MakeWebGLCanvasSurface = (canvas) => {
+        sizes.push({ width: canvas.width, height: canvas.height });
+        return canvasKit.MakeSurface(canvas.width, canvas.height);
+      };
+    },
+  });
+}
