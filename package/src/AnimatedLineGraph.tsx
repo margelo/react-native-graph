@@ -480,6 +480,9 @@ export function AnimatedLineGraph({
   };
 
   const indicatorVisible = enableIndicator && commandsChanged > 0;
+  // Older react-native-skia versions on iOS log "Could not retrieve drawable
+  // from CAMetalLayer" for every frame of a zero-sized Canvas (#120).
+  const hasDrawableSize = width > 0 && height > 0;
 
   return (
     <View {...props}>
@@ -494,74 +497,76 @@ export function AnimatedLineGraph({
 
           {/* Actual Skia Graph */}
           <View style={styles.container} onLayout={onLayout}>
-            <Canvas style={styles.svg}>
-              <Group>
-                <Path
-                  path={path}
-                  strokeWidth={lineThickness}
-                  style="stroke"
-                  strokeJoin="round"
-                  strokeCap="round"
-                >
-                  <LinearGradient
-                    start={vec(0, 0)}
-                    end={vec(width, 0)}
-                    colors={gradientColors}
-                    positions={positions}
-                  />
-                </Path>
-
-                {shouldFillGradient && (
-                  <Path path={gradientPath}>
+            {hasDrawableSize && (
+              <Canvas style={styles.svg}>
+                <Group>
+                  <Path
+                    path={path}
+                    strokeWidth={lineThickness}
+                    style="stroke"
+                    strokeJoin="round"
+                    strokeCap="round"
+                  >
                     <LinearGradient
                       start={vec(0, 0)}
-                      end={vec(0, height)}
-                      colors={gradientFillColors}
+                      end={vec(width, 0)}
+                      colors={gradientColors}
+                      positions={positions}
                     />
                   </Path>
+
+                  {shouldFillGradient && (
+                    <Path path={gradientPath}>
+                      <LinearGradient
+                        start={vec(0, 0)}
+                        end={vec(0, height)}
+                        colors={gradientFillColors}
+                      />
+                    </Path>
+                  )}
+                </Group>
+
+                {SelectionDot != null && (
+                  <SelectionDot
+                    isActive={isActive}
+                    color={color}
+                    lineThickness={lineThickness}
+                    circleX={circleX}
+                    circleY={circleY}
+                  />
                 )}
-              </Group>
 
-              {SelectionDot != null && (
-                <SelectionDot
-                  isActive={isActive}
-                  color={color}
-                  lineThickness={lineThickness}
-                  circleX={circleX}
-                  circleY={circleY}
-                />
-              )}
+                {indicatorVisible && (
+                  <Group>
+                    {indicatorPulsating && (
+                      <Circle
+                        cx={indicatorX}
+                        cy={indicatorY}
+                        r={indicatorPulseRadius}
+                        opacity={indicatorPulseOpacity}
+                        color={indicatorPulseColor}
+                        style="fill"
+                      />
+                    )}
 
-              {indicatorVisible && (
-                <Group>
-                  {indicatorPulsating && (
                     <Circle
                       cx={indicatorX}
                       cy={indicatorY}
-                      r={indicatorPulseRadius}
-                      opacity={indicatorPulseOpacity}
-                      color={indicatorPulseColor}
-                      style="fill"
+                      r={indicatorBorderRadius}
+                      color="#ffffff"
+                    >
+                      <Shadow dx={2} dy={2} color="rgba(0,0,0,0.2)" blur={4} />
+                    </Circle>
+                    <Circle
+                      cx={indicatorX}
+                      cy={indicatorY}
+                      r={indicatorRadius}
+                      color={color}
                     />
-                  )}
-
-                  <Circle
-                    cx={indicatorX}
-                    cy={indicatorY}
-                    r={indicatorBorderRadius}
-                    color="#ffffff"
-                  >
-                    <Shadow dx={2} dy={2} color="rgba(0,0,0,0.2)" blur={4} />
-                  </Circle>
-                  <Circle
-                    cx={indicatorX}
-                    cy={indicatorY}
-                    r={indicatorRadius}
-                    color={color}
-                  />
-                </Group>
-              )}
-            </Canvas>
+                  </Group>
+                )}
+              </Canvas>
+            )}
           </View>
 
           {/* Bottom Label (min price) */}

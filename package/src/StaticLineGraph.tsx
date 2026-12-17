@@ -62,27 +62,32 @@ export function StaticLineGraph({
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
+  // Older react-native-skia versions on iOS log "Could not retrieve drawable
+  // from CAMetalLayer" for every frame of a zero-sized Canvas (#120).
+  const hasDrawableSize = width > 0 && height > 0;
 
   return (
     <View {...props} style={style} onLayout={onLayout}>
-      <Canvas style={styles.svg}>
-        <Path
-          path={path}
-          strokeWidth={lineThickness}
-          color={enableFadeInMask ? undefined : color}
-          style="stroke"
-          strokeJoin="round"
-          strokeCap="round"
-        >
-          {enableFadeInMask && (
-            <LinearGradient
-              start={gradientFrom}
-              end={gradientTo}
-              colors={gradientColors}
-            />
-          )}
-        </Path>
-      </Canvas>
+      {hasDrawableSize && (
+        <Canvas style={styles.svg}>
+          <Path
+            path={path}
+            strokeWidth={lineThickness}
+            color={enableFadeInMask ? undefined : color}
+            style="stroke"
+            strokeJoin="round"
+            strokeCap="round"
+          >
+            {enableFadeInMask && (
+              <LinearGradient
+                start={gradientFrom}
+                end={gradientTo}
+                colors={gradientColors}
+              />
+            )}
+          </Path>
+        </Canvas>
+      )}
     </View>
   );
 }
