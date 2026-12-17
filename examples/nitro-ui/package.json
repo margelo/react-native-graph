@@ -9,7 +9,8 @@
     "start": "node scripts/prepare-packages.mjs && nitro-ui start",
     "ios": "nitro-ui ios",
     "android": "nitro-ui android",
-    "typecheck": "node scripts/prepare-packages.mjs && tsc --noEmit"
+    "typecheck": "node scripts/prepare-packages.mjs && tsc --noEmit",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
