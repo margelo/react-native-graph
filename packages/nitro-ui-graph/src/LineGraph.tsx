@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
-import { Canvas, LinearGradient, Path } from 'nitro-ui-tgfx';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { AnimationFrameScheduler } from 'nitro-ui-core';
+import { Canvas, LinearGradient, Path, useNode } from 'nitro-ui-tgfx';
 import type { CanvasProps } from 'nitro-ui-tgfx';
 import {
   createGraphPathWithGradient,
@@ -7,6 +8,8 @@ import {
   getPointsInRange,
 } from './core/CreateGraphPath';
 import type { GraphProps } from './core/GraphProps';
+import { createPathMorph } from './core/MorphPaths';
+import type { PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
 
 export interface LineGraphProps
@@ -19,6 +22,12 @@ export interface LineGraphProps
   width: number;
   /** Height of the graph in points. */
   height: number;
+  /**
+   * Morph the line and the gradient fill to new points with a spring.
+   *
+   * @default false
+   */
+  animated?: boolean;
   /** Colors of the fill gradient below the line, from top to bottom. */
   gradientFillColors?: string[];
 }
@@ -29,6 +38,7 @@ export function LineGraph({
   height,
   color,
   range,
+  animated = false,
   gradientFillColors,
   lineThickness = 3,
   checkExactPoints = true,
@@ -37,7 +47,7 @@ export function LineGraph({
   layout,
   style,
 }: LineGraphProps): React.ReactElement {
-  const { linePath, fillPath } = useMemo(() => {
+  const { lineCommands, fillCommands } = useMemo(() => {
     const pathRange = getGraphPathRange(points, range);
     const config = {
       pointsInRange: getPointsInRange(points, pathRange),
@@ -49,8 +59,36 @@ export function LineGraph({
       checkExactPoints,
     };
     const { path, gradientPath } = createGraphPathWithGradient(config);
-    return { linePath: toSvgPath(path), fillPath: toSvgPath(gradientPath) };
+    return { lineCommands: path, fillCommands: gradientPath };
   }, [points, range, width, height, lineThickness, checkExactPoints]);
+  const linePath = useMemo(() => toSvgPath(lineCommands), [lineCommands]);
+  const fillPath = useMemo(() => toSvgPath(fillCommands), [fillCommands]);
+  const shouldFillGradient = gradientFillColors != null;
+
+  const lineNode = useNode();
+  const fillNode = useNode();
+  const morph = useRef<PathMorph | null>(null);
+  useLayoutEffect(() => {
+    if (!animated) return;
+    const pathMorph = createPathMorph(
+      new AnimationFrameScheduler(),
+      ([line, fill]) => {
+        if (line != null) lineNode.set({ path: toSvgPath(line) });
+        if (fill != null) fillNode.set({ path: toSvgPath(fill) });
+      }
+    );
+    morph.current = pathMorph;
+    return () => {
+      pathMorph.stop();
+      morph.current = null;
+    };
+  }, [animated, lineNode, fillNode]);
+  // A layout effect writes the morph's first frame in the same task as the commit that shows the new paths.
+  useLayoutEffect(() => {
+    morph.current?.start(
+      shouldFillGradient ? [lineCommands, fillCommands] : [lineCommands]
+    );
+  }, [animated, lineCommands, fillCommands, shouldFillGradient]);
 
   return (
     <Canvas
@@ -59,6 +97,7 @@ export function LineGraph({
       composite={composite}
     >
       <Path
+        ref={animated ? lineNode : undefined}
         path={linePath}
         color={color}
         style="stroke"
@@ -67,7 +106,7 @@ export function LineGraph({
         strokeCap="round"
       />
       {gradientFillColors != null && (
-        <Path path={fillPath}>
+        <Path ref={animated ? fillNode : undefined} path={fillPath}>
           <LinearGradient
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: height }}
