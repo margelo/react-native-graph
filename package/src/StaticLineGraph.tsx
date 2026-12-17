@@ -5,6 +5,7 @@ import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import {
   createGraphPath,
+  createGraphPathWithGradient,
   getGraphPathRange,
   getPointsInRange,
 } from './CreateGraphPath';
@@ -15,21 +16,24 @@ export function StaticLineGraph({
   points: allPoints,
   range,
   color,
+  gradientFillColors,
   lineThickness = 3,
   enableFadeInMask,
   style,
   checkExactPoints = true,
+  onLayout,
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
 
-  const onLayout = useCallback(
-    ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-      setWidth(Math.round(layout.width));
-      setHeight(Math.round(layout.height));
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      setWidth(Math.round(event.nativeEvent.layout.width));
+      setHeight(Math.round(event.nativeEvent.layout.height));
+      onLayout?.(event);
     },
-    []
+    [onLayout]
   );
 
   const pathRange: GraphPathRange = useMemo(
@@ -42,19 +46,31 @@ export function StaticLineGraph({
     [allPoints, pathRange]
   );
 
-  const path = useMemo(
-    () =>
-      createGraphPath({
-        pointsInRange: pointsInRange,
-        range: pathRange,
-        canvasHeight: height,
-        canvasWidth: width,
-        horizontalPadding: lineThickness,
-        verticalPadding: lineThickness,
-        checkExactPoints,
-      }),
-    [checkExactPoints, height, lineThickness, pathRange, pointsInRange, width]
-  );
+  // Without points, createGraphPathWithGradient returns a bare path.
+  const shouldFillGradient =
+    gradientFillColors != null && pointsInRange.length > 0;
+
+  const { path, gradientPath } = useMemo(() => {
+    const config = {
+      pointsInRange: pointsInRange,
+      range: pathRange,
+      canvasHeight: height,
+      canvasWidth: width,
+      horizontalPadding: lineThickness,
+      verticalPadding: lineThickness,
+      checkExactPoints,
+    };
+    if (shouldFillGradient) return createGraphPathWithGradient(config);
+    return { path: createGraphPath(config), gradientPath: undefined };
+  }, [
+    checkExactPoints,
+    height,
+    lineThickness,
+    pathRange,
+    pointsInRange,
+    shouldFillGradient,
+    width,
+  ]);
 
   const gradientColors = useMemo(
     () => [`${getSixDigitHex(color)}00`, `${getSixDigitHex(color)}ff`],
@@ -62,10 +78,20 @@ export function StaticLineGraph({
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
+  const fillGradientTo = useMemo(() => vec(0, height), [height]);
 
   return (
-    <View {...props} style={style} onLayout={onLayout}>
+    <View {...props} style={style} onLayout={handleLayout}>
       <Canvas style={styles.svg}>
+        {gradientPath != null && gradientFillColors != null && (
+          <Path path={gradientPath}>
+            <LinearGradient
+              start={gradientFrom}
+              end={fillGradientTo}
+              colors={gradientFillColors}
+            />
+          </Path>
+        )}
         <Path
           path={path}
           strokeWidth={lineThickness}

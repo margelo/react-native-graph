@@ -17,6 +17,7 @@ export function SelectionDot({
   color,
   circleX,
   circleY,
+  shadowColor = '#333333',
 }: SelectionDotProps): React.ReactElement {
   const circleRadius = useSharedValue(0);
   const circleStrokeRadius = useDerivedValue(
@@ -51,7 +52,7 @@ export function SelectionDot({
         cx={circleX}
         cy={circleY}
         r={circleStrokeRadius}
-        color="#333333"
+        color={shadowColor}
       />
       <Circle cx={circleX} cy={circleY} r={circleRadius} color={color}>
         <Shadow dx={0} dy={0} color="rgba(0,0,0,0.5)" blur={4} />
