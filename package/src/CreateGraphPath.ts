@@ -144,6 +144,16 @@ export const getXInRange = (
   return Math.floor(width * getXPositionInRange(date, xRange));
 };
 
+/** Inverse of getXInRange: the timestamp at x on a graph of the given width. */
+export const getTimestampInRange = (
+  width: number,
+  x: number,
+  xRange: GraphXRange
+): number => {
+  const minTime = xRange.min.getTime();
+  return minTime + (x / width) * (xRange.max.getTime() - minTime);
+};
+
 export const getYPositionInRange = (
   value: number,
   yRange: GraphYRange
@@ -208,19 +218,6 @@ function createGraphPathBase({
     getXInRange(drawingWidth, graphData[graphData.length - 1]!.date, range.x) +
     horizontalPadding;
 
-  const getGraphDataIndex = (pixel: number) =>
-    endX === startX
-      ? 0
-      : Math.round(
-          ((pixel - startX) / (endX - startX)) * (graphData.length - 1)
-        );
-
-  const getNextPixelValue = (pixel: number) => {
-    if (pixel === endX || pixel + PIXEL_RATIO < endX)
-      return pixel + PIXEL_RATIO;
-    return endX;
-  };
-
   const addPoint = (index: number, x: number) => {
     const value = graphData[index]!.value;
     const y =
@@ -230,6 +227,13 @@ function createGraphPathBase({
 
     points.push({ x, y });
   };
+
+  const addPointAtDate = (index: number) =>
+    addPoint(
+      index,
+      getXInRange(drawingWidth, graphData[index]!.date, range.x) +
+        horizontalPadding
+    );
 
   let allPointsShareDate = false;
   let minValueIndex = 0;
@@ -260,48 +264,26 @@ function createGraphPathBase({
   }
 
   if (!checkExactPoints) {
-    graphData.forEach((point, index) =>
-      addPoint(
-        index,
-        getXInRange(drawingWidth, point.date, range.x) + horizontalPadding
-      )
-    );
+    graphData.forEach((_point, index) => addPointAtDate(index));
   } else if (allPointsShareDate) {
     const indices = [
       ...new Set([0, minValueIndex, maxValueIndex, graphData.length - 1]),
     ].sort((a, b) => a - b);
     indices.forEach((index) => addPoint(index, startX));
   } else {
-    for (
-      let pixel = startX;
-      startX <= pixel && pixel <= endX;
-      pixel = getNextPixelValue(pixel)
-    ) {
-      const index = getGraphDataIndex(pixel);
+    // Sample by each date's position on the whole canvas, so graphs with the
+    // same width keep the same points whatever their padding.
+    // Adapted from huytdps13400's time-based sampling in #135.
+    let lastSampledX = Number.NEGATIVE_INFINITY;
+    const lastIndex = graphData.length - 1;
+    graphData.forEach((point, index) => {
+      const sampledX = getXPositionInRange(point.date, range.x) * width;
+      const isBoundaryPoint = index === 0 || index === lastIndex;
+      if (!isBoundaryPoint && sampledX - lastSampledX < PIXEL_RATIO) return;
 
-      // Draw first point only on the very first pixel
-      if (index === 0 && pixel !== startX) continue;
-      // Draw last point only on the very last pixel
-
-      if (index === graphData.length - 1 && pixel !== endX) continue;
-
-      if (index !== 0 && index !== graphData.length - 1) {
-        // Only draw point, when the point is exact
-        const exactPointX =
-          getXInRange(drawingWidth, graphData[index]!.date, range.x) +
-          horizontalPadding;
-
-        const isExactPointInsidePixelRatio = Array(PIXEL_RATIO)
-          .fill(0)
-          .some((_value, additionalPixel) => {
-            return pixel + additionalPixel === exactPointX;
-          });
-
-        if (!isExactPointInsidePixelRatio) continue;
-      }
-
-      addPoint(index, pixel);
-    }
+      lastSampledX = sampledX;
+      addPointAtDate(index);
+    });
   }
 
   for (let i = 0; i < points.length; i++) {
