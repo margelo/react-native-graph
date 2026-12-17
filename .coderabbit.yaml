@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: chill
+  in_progress_fortune: false
+  auto_review:
+    # Stacked PRs target the preceding branch, which can have any name.
+    base_branches: ['.*']
+    # release-please PRs only bump versions and changelogs.
+    ignore_title_keywords: ['chore: release']
+  path_instructions:
+    - path: 'package/src/**'
+      instructions: >
+        Code that runs in worklets or derived values runs on the UI thread.
+        Check that it only calls worklet functions, reaches JavaScript callbacks
+        through runOnJS, and doesn't read React state captured in a stale closure.
+        For path or range changes, compare AnimatedLineGraph and StaticLineGraph
+        and check empty, single-point, and equal-value data.

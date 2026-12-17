@@ -118,3 +118,14 @@ When you're sending a pull request:
 - Review the documentation to make sure it looks good.
 - Follow the pull request template when opening a pull request.
 - For pull requests that change the API or implementation, discuss with maintainers first by opening an issue.
+
+### CodeRabbit reviews
+
+CodeRabbit gives ready pull requests a first review, including PRs in a stack.
+Link the issue in the PR description so the reviewer can check the change against
+the reported behavior. Check each finding against the code and tests. If the
+behavior is intentional, explain why in the review thread.
+
+Comment `@coderabbitai review` to request an incremental review after a push or
+to start a review on an existing PR. The repository's
+[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to react-native-graph.
