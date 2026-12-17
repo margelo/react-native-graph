@@ -8,7 +8,7 @@ reviews:
     # release-please PRs only bump versions and changelogs.
     ignore_title_keywords: ['chore: release']
   path_instructions:
-    - path: 'package/src/**'
+    - path: 'packages/*/src/**'
       instructions: >
         Code that runs in worklets or derived values runs on the UI thread.
         Check that it only calls worklet functions, reaches JavaScript callbacks

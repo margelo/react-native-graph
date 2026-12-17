@@ -1,8 +1,8 @@
 {
   "files": [],
   "references": [
-    { "path": "./core" },
-    { "path": "./package" },
-    { "path": "./example" }
+    { "path": "./packages/react-native-graph-core" },
+    { "path": "./packages/react-native-graph" },
+    { "path": "./examples/react-native" }
   ]
 }

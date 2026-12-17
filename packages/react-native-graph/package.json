@@ -22,8 +22,8 @@
   ],
   "scripts": {
     "clean": "del-cli lib",
-    "prepare": "node scripts/sync-core.mjs && ../node_modules/.bin/bob build",
-    "sync-core": "node scripts/sync-core.mjs",
+    "prepare": "node ../react-native-graph-core/scripts/sync-core.mjs && ../../node_modules/.bin/bob build",
+    "sync-core": "node ../react-native-graph-core/scripts/sync-core.mjs",
     "release": "release-it --only-version",
     "test": "jest",
     "lint": "eslint \"**/*.{js,ts,tsx}\""
@@ -53,7 +53,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/margelo/react-native-graph.git",
-    "directory": "package"
+    "directory": "packages/react-native-graph"
   },
   "author": "Marc Rousavy <me@mrousavy.com> (https://github.com/mrousavy)",
   "license": "MIT",
@@ -84,7 +84,7 @@
       [
         "typescript",
         {
-          "tsc": "../node_modules/.bin/tsc",
+          "tsc": "../../node_modules/.bin/tsc",
           "project": "tsconfig.build.json"
         }
       ]
@@ -116,7 +116,7 @@
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "<rootDir>/../.tsbuild/"
+      "<rootDir>/../../.tsbuild/"
     ]
   },
   "create-react-native-library": {

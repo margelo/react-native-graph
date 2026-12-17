@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "references": [{ "path": "../../packages/react-native-graph" }],
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "../../.tsbuild/example/tsconfig.tsbuildinfo",
+    "paths": {
+      "react-native-graph": ["../../packages/react-native-graph/src/index"]
+    },
+    "types": ["node"]
+  }
+}
