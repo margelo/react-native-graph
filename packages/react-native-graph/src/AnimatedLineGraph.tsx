@@ -39,6 +39,7 @@ import {
   createGraphPath,
   createGraphPathWithGradient,
   getGraphPathRange,
+  getTimestampInRange,
   getXInRange,
   getPointsInRange,
 } from './core/CreateGraphPath';
@@ -354,28 +355,17 @@ export function AnimatedLineGraph({
 
   const setFingerPoint = useCallback(
     (fingerX: number) => {
-      const fingerXInRange = Math.max(fingerX - horizontalPadding, 0);
+      if (drawingWidth <= 0) return;
 
-      if (!checkExactPoints && drawingWidth <= 0) return;
-
-      const index = checkExactPoints
-        ? Math.round(
-            (fingerXInRange /
-              getXInRange(
-                drawingWidth,
-                pointsInRange[pointsInRange.length - 1]!.date,
-                pathRange.x
-              )) *
-              (pointsInRange.length - 1)
-          )
-        : getClosestPointIndex(
-            pointsInRange,
-            pathRange.x.min.getTime() +
-              (fingerXInRange / drawingWidth) *
-                (pathRange.x.max.getTime() - pathRange.x.min.getTime())
-          );
-      if (index == null) return;
-      const pointIndex = Math.min(Math.max(index, 0), pointsInRange.length - 1);
+      const pointIndex = getClosestPointIndex(
+        pointsInRange,
+        getTimestampInRange(
+          drawingWidth,
+          fingerX - horizontalPadding,
+          pathRange.x
+        )
+      );
+      if (pointIndex == null) return;
 
       if (pointSelectedIndex.current !== pointIndex) {
         const dataPoint = pointsInRange[pointIndex];
@@ -387,7 +377,6 @@ export function AnimatedLineGraph({
       }
     },
     [
-      checkExactPoints,
       drawingWidth,
       horizontalPadding,
       isActive,
