@@ -151,6 +151,9 @@ export const getYPositionInRange = (
   const diff = yRange.max - yRange.min;
   const y = value;
 
+  // A zero-height range (constant data or a single point) has no scale, so center it.
+  if (diff === 0) return 0.5;
+
   return (y - yRange.min) / diff;
 };
 
@@ -310,6 +313,9 @@ function createGraphPathBase({
     // first point needs to start the path
     if (i === 0) {
       builder.moveTo(point.x, point.y);
+      // A lone moveTo strokes nothing; a zero-length segment draws a round-capped dot.
+      if (points.length === 1)
+        builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
       continue;
     }
 
