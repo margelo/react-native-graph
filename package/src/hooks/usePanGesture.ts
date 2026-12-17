@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
-import type { PanGesture } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
+
+// Gesture Handler 3 exports `PanGesture` as its hook type and renames the
+// builder to `LegacyPanGesture`, so infer the builder type for both majors.
+export type PanGesture = ReturnType<typeof Gesture.Pan>;
 
 interface Config {
   enabled: boolean;
