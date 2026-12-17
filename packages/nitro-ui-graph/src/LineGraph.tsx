@@ -18,9 +18,10 @@ export interface LineGraphProps
   extends GraphProps,
     Pick<CanvasProps, 'style' | 'composite'> {
   /**
-   * Layout of the canvas. Numeric `width` and `height` here override the props, and numeric min
-   * and max sizes clamp them. Sizes NitroUI would compute, such as percentages, `flex`, and
-   * `aspectRatio`, are ignored until NitroUI can report a view's measured size.
+   * Layout of the canvas, applied over `width` and `height`. The path uses numeric `width` and
+   * `height` from here, clamped by numeric min and max sizes. Sizes the parent computes, such as
+   * percentages, `flex`, and `aspectRatio`, still size the canvas, but NitroUI can't report the
+   * result yet, so the path draws at the `width` and `height` props: keep them equal to that size.
    */
   layout?: CanvasProps['layout'];
   /**
