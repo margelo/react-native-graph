@@ -12,6 +12,7 @@ import { createPathMorph } from './core/MorphPaths';
 import type { PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
 import { getCanvasLayout } from './getCanvasLayout';
+import { getGradientFill } from './getGradientFill';
 
 export interface LineGraphProps
   extends GraphProps,
@@ -35,7 +36,10 @@ export interface LineGraphProps
    * @default false
    */
   animated?: boolean;
-  /** Colors of the fill gradient below the line, from top to bottom. */
+  /**
+   * Colors of the fill gradient below the line, from top to bottom. One color fills solid, and
+   * an empty list draws no fill.
+   */
   gradientFillColors?: string[];
 }
 
@@ -78,7 +82,8 @@ export function LineGraph({
   ]);
   const linePath = useMemo(() => toSvgPath(lineCommands), [lineCommands]);
   const fillPath = useMemo(() => toSvgPath(fillCommands), [fillCommands]);
-  const shouldFillGradient = gradientFillColors != null;
+  const fillPaint = getGradientFill(gradientFillColors);
+  const shouldFillGradient = fillPaint != null;
 
   const lineNode = useNode();
   const fillNode = useNode();
@@ -116,13 +121,19 @@ export function LineGraph({
         strokeJoin="round"
         strokeCap="round"
       />
-      {gradientFillColors != null && (
-        <Path ref={animated ? fillNode : undefined} path={fillPath}>
-          <LinearGradient
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: canvas.height }}
-            colors={gradientFillColors}
-          />
+      {fillPaint != null && (
+        <Path
+          ref={animated ? fillNode : undefined}
+          path={fillPath}
+          color={fillPaint.kind === 'solid' ? fillPaint.color : undefined}
+        >
+          {fillPaint.kind === 'gradient' && (
+            <LinearGradient
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: canvas.height }}
+              colors={fillPaint.colors}
+            />
+          )}
         </Path>
       )}
     </Canvas>
