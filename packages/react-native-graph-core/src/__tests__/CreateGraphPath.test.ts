@@ -333,3 +333,28 @@ it.each([true, false])(
     expect(gradientPath.flat().every(Number.isFinite)).toBe(true);
   }
 );
+
+it('closes the gradient at the first plotted x', () => {
+  const points = [
+    { date: new Date(50), value: 10 },
+    { date: new Date(100), value: 20 },
+  ];
+  const range = getGraphPathRange(points, {
+    x: { min: new Date(0), max: new Date(100) },
+  });
+
+  const { path, gradientPath } = createGraphPathWithGradient({
+    pointsInRange: getPointsInRange(points, range),
+    range,
+    horizontalPadding: 5,
+    verticalPadding: 5,
+    canvasHeight: 210,
+    canvasWidth: 210,
+  });
+
+  expect(getMoves(path)).toEqual([[105, 205]]);
+  expect(gradientPath.slice(path.length)).toEqual([
+    [PathVerb.Line, 205, 215],
+    [PathVerb.Line, 105, 215],
+  ]);
+});

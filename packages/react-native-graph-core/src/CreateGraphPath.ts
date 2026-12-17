@@ -321,7 +321,7 @@ function createGraphPathBase({
   const gradientPath = [
     ...path,
     [PathVerb.Line, endX, height + verticalPadding],
-    [PathVerb.Line, 0 + horizontalPadding, height + verticalPadding],
+    [PathVerb.Line, startX, height + verticalPadding],
   ];
 
   return { path: path, gradientPath: gradientPath };
