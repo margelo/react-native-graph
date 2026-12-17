@@ -12,6 +12,7 @@
     "core": "bun --cwd packages/react-native-graph-core",
     "graph": "bun --cwd packages/react-native-graph",
     "example:react-native": "bun --cwd examples/react-native",
+    "example:nitro-ui": "bun --cwd examples/nitro-ui",
     "clean": "bun graph clean",
     "prepare": "bun graph prepare",
     "typecheck": "tsc --build",

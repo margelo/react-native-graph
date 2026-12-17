@@ -1,0 +1,17 @@
+node_modules/
+.nitro/
+.DS_Store
+*.tsbuildinfo
+**/xcuserdata/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/
+
+# Generated from the pinned NitroUI starter by scripts/setup-native.mjs.
+/ios/
+/android/
+/AGENTS.md
+/.agents/
+/generated/
