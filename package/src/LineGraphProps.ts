@@ -88,6 +88,12 @@ export type AnimatedLineGraphProps = BaseLineGraphProps & {
    * Delay after which the pan gesture starts
    */
   panGestureDelay?: number;
+  /**
+   * Starts the pan gesture once the finger moves this many points sideways,
+   * and fails it once the finger moves this many points vertically first, so a
+   * parent vertical ScrollView can scroll. Replaces `panGestureDelay` when set.
+   */
+  panGestureHorizontalSlop?: number;
 
   /**
    * Called for each point while the user is scrubbing/panning through the graph

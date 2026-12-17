@@ -69,6 +69,7 @@ export function AnimatedLineGraph({
   onGestureStart,
   onGestureEnd,
   panGestureDelay = 300,
+  panGestureHorizontalSlop,
   SelectionDot = DefaultSelectionDot,
   enableIndicator = false,
   indicatorPulsating = false,
@@ -88,6 +89,7 @@ export function AnimatedLineGraph({
   const { gesture, isActive, x } = usePanGesture({
     enabled: enablePanGesture,
     holdDuration: panGestureDelay,
+    horizontalSlop: panGestureHorizontalSlop,
   });
   const circleX = useSharedValue(0);
   const circleY = useSharedValue(0);
