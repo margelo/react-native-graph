@@ -6,19 +6,7 @@ const MARGIN_LAYOUT = { marginHorizontal: 16 };
 
 test('sizes the canvas from the props and keeps other layout keys', () => {
   assert.deepEqual(getCanvasLayout(MARGIN_LAYOUT, 360, 300), {
-    layout: {
-      marginHorizontal: 16,
-      flex: undefined,
-      flexGrow: undefined,
-      flexShrink: undefined,
-      minWidth: undefined,
-      maxWidth: undefined,
-      minHeight: undefined,
-      maxHeight: undefined,
-      aspectRatio: undefined,
-      width: 360,
-      height: 300,
-    },
+    layout: { width: 360, height: 300, marginHorizontal: 16 },
     width: 360,
     height: 300,
   });
@@ -40,40 +28,38 @@ test('draws at numeric layout sizes so the path matches the canvas', () => {
   assert.equal(canvas.layout.height, 120);
 });
 
-test('clamps the size with numeric min and max sizes, min first', () => {
-  const canvas = getCanvasLayout(
-    { maxWidth: 300, minHeight: 400, maxHeight: 50 },
-    360,
-    300
-  );
+test('clamps the drawing size with numeric min and max sizes, min first', () => {
+  const layout = { maxWidth: 300, minHeight: 400, maxHeight: 50 };
+  const canvas = getCanvasLayout(layout, 360, 300);
 
   assert.equal(canvas.width, 300);
   assert.equal(canvas.height, 400);
-  assert.equal(canvas.layout.maxWidth, undefined);
-  assert.equal(canvas.layout.minHeight, undefined);
+  assert.deepEqual(canvas.layout, { width: 360, height: 300, ...layout });
 });
 
-test('ignores sizes NitroUI would compute', () => {
-  const canvas = getCanvasLayout(
-    {
-      width: '100%',
-      minHeight: '10%',
-      flex: 1,
-      flexGrow: 2,
-      flexShrink: 1,
-      aspectRatio: 2,
-      marginTop: 8,
-    },
-    360,
-    300
-  );
+test('passes sizes the parent computes through to the canvas', () => {
+  const layout = {
+    width: '100%',
+    minHeight: '10%',
+    maxWidth: '90%',
+    flex: 1,
+    flexGrow: 2,
+    flexShrink: 1,
+    alignSelf: 'stretch',
+    aspectRatio: 2,
+    marginTop: 8,
+  } as const;
+  const canvas = getCanvasLayout(layout, 360, 300);
 
+  assert.deepEqual(canvas.layout, { height: 300, ...layout });
+  // NitroUI can't report the computed size yet, so the path falls back to the props.
   assert.equal(canvas.width, 360);
   assert.equal(canvas.height, 300);
-  assert.equal(canvas.layout.width, 360);
-  assert.equal(canvas.layout.flex, undefined);
-  assert.equal(canvas.layout.flexGrow, undefined);
-  assert.equal(canvas.layout.flexShrink, undefined);
-  assert.equal(canvas.layout.aspectRatio, undefined);
-  assert.equal(canvas.layout.marginTop, 8);
+});
+
+test('lets an explicit undefined size in layout leave the canvas to the parent', () => {
+  const canvas = getCanvasLayout({ width: undefined, flex: 1 }, 360, 300);
+
+  assert.deepEqual(canvas.layout, { width: undefined, height: 300, flex: 1 });
+  assert.equal(canvas.width, 360);
 });

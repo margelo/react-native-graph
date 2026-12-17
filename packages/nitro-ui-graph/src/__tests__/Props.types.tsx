@@ -28,7 +28,7 @@ const props: LineGraphProps = {
 
 export const graph = <LineGraph {...props} />;
 export const animatedGraph = <LineGraph {...props} animated />;
-// The layout type stays NitroUI's own; the graph sizes itself from its numeric keys only.
+// The layout type stays NitroUI's own; the path sizes itself from its numeric keys only.
 export const laidOutGraph = (
   <LineGraph {...props} layout={{ width: '100%', marginHorizontal: 16 }} />
 );

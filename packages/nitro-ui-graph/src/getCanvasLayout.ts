@@ -3,7 +3,7 @@ import type { CanvasProps } from 'nitro-ui-tgfx';
 export type CanvasLayout = NonNullable<CanvasProps['layout']>;
 
 export interface GraphCanvas {
-  /** The canvas layout, sized exactly to `width` × `height`. */
+  /** The canvas layout: `width` and `height`, overridden by every key in the `layout` prop. */
   layout: CanvasLayout;
   /** Width the path is built for. */
   width: number;
@@ -11,49 +11,32 @@ export interface GraphCanvas {
   height: number;
 }
 
-/** Layout keys that NitroUI would resolve to a size the graph can't measure yet. */
-const UNMEASURABLE_SIZE_OVERRIDES = {
-  flex: undefined,
-  flexGrow: undefined,
-  flexShrink: undefined,
-  minWidth: undefined,
-  maxWidth: undefined,
-  minHeight: undefined,
-  maxHeight: undefined,
-  aspectRatio: undefined,
-} satisfies Partial<Record<keyof CanvasLayout, undefined>>;
-
 /**
- * The size the graph draws at, and a canvas layout that keeps the canvas at that size.
+ * The size the graph draws at, and the canvas layout.
  *
- * Numeric `width` and `height` in `layout` win over the props, clamped by numeric min and max
- * sizes the way Yoga does, so the path and the canvas use the same size. NitroUI has no per-view
- * layout callback yet, so sizes it would compute (percentages, `flex`, `aspectRatio`) are cleared.
+ * The canvas gets `layout` as given, on top of the `width` and `height` props, so percentages,
+ * `flex`, and `aspectRatio` still let the parent size the canvas. The path uses numeric `width`
+ * and `height` from `layout` over the props, clamped by numeric min and max sizes the way Yoga
+ * does. NitroUI has no per-view layout callback yet, so a size the parent computes can't reach
+ * the path: it draws at the `width` and `height` props instead.
  */
 export function getCanvasLayout(
   layout: CanvasLayout | undefined,
   width: number,
   height: number
 ): GraphCanvas {
-  const canvasWidth = clampSize(
-    toNumber(layout?.width) ?? width,
-    toNumber(layout?.minWidth),
-    toNumber(layout?.maxWidth)
-  );
-  const canvasHeight = clampSize(
-    toNumber(layout?.height) ?? height,
-    toNumber(layout?.minHeight),
-    toNumber(layout?.maxHeight)
-  );
   return {
-    layout: {
-      ...layout,
-      ...UNMEASURABLE_SIZE_OVERRIDES,
-      width: canvasWidth,
-      height: canvasHeight,
-    },
-    width: canvasWidth,
-    height: canvasHeight,
+    layout: { width, height, ...layout },
+    width: clampSize(
+      toNumber(layout?.width) ?? width,
+      toNumber(layout?.minWidth),
+      toNumber(layout?.maxWidth)
+    ),
+    height: clampSize(
+      toNumber(layout?.height) ?? height,
+      toNumber(layout?.minHeight),
+      toNumber(layout?.maxHeight)
+    ),
   };
 }
 
