@@ -64,8 +64,10 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
+    "@shopify/react-native-skia": ">=0.1.233",
     "react": "*",
     "react-native": "*",
+    "react-native-gesture-handler": ">=2.5.0",
     "react-native-reanimated": "*"
   },
   "react-native-builder-bob": {
