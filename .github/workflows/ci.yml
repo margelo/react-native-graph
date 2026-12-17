@@ -1,4 +1,5 @@
 name: CI
+
 on:
   push:
     branches:
@@ -9,21 +10,44 @@ on:
   merge_group:
     types:
       - checks_requested
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      # The Release workflow tests the exact commit it will tag and publish.
+      ref:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Each push to main gets its own group, so a later push cannot cancel the checks of a merged PR.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  lint:
+  checks:
+    name: Fast checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup
         uses: ./.github/actions/setup
+
+      - name: Require committed dependency resolutions
+        run: bun run check:lockfile
+
+      - name: Test release automation
+        run: |
+          bun run test:release
+          bun run typecheck:release
 
       - name: Lint files
         run: bun lint
@@ -31,12 +55,19 @@ jobs:
       - name: Typecheck files
         run: bun typecheck
 
+      - name: Run unit tests
+        run: bun run test
+
   build-library:
+    name: Build library
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -45,15 +76,18 @@ jobs:
         run: bun run prepare
 
   build-web:
+    name: Build example for Web
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Setup
         uses: ./.github/actions/setup
 
       - name: Build example for Web
-        run: |
-          bun example expo export --platform web
+        run: bun example expo export --platform web

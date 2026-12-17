@@ -1,0 +1,263 @@
+name: Release
+
+on:
+  # Every push to main keeps a release PR open, and merging that PR publishes the release.
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'patch, minor, major, prerelease, or an exact version such as 2.0.0 or 2.0.0-beta.0'
+        required: true
+        default: 'patch'
+        type: string
+      announcement:
+        description: 'Optional announcement, saved before the generated changelog'
+        required: false
+        type: string
+      release_tag:
+        description: 'Existing release tag to resume publication without another version bump'
+        required: false
+        type: string
+
+permissions: {}
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+concurrency:
+  # Serialize releases across branches so maintenance releases cannot race latest.
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Maintain release PR from conventional commits
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      release: ${{ steps.release.outputs.release }}
+      sha: ${{ steps.release.outputs.sha }}
+      branch: ${{ steps.release.outputs.branch }}
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.RELEASE_IT_GITHUB_TOKEN }}
+    steps:
+      - name: Check release credentials
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Configure RELEASE_PLEASE_TOKEN with contents, pull requests, and issues write access." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Find a merged release, and create or refresh the release PR
+        id: release
+        run: node scripts/release-on-push.ts
+
+  prepare:
+    name: Prepare release PR and lockfile
+    needs: release-please
+    if: ${{ always() && inputs.release_tag == '' && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.branch != '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      pr: ${{ steps.prepare.outputs.pr }}
+      version: ${{ steps.prepare.outputs.version }}
+    env:
+      # A separate token makes GitHub run the usual PR checks on automated commits.
+      GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.RELEASE_IT_GITHUB_TOKEN }}
+      RELEASE_INCREMENT: ${{ inputs.version }}
+    steps:
+      - name: Check release credentials
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Configure RELEASE_PLEASE_TOKEN with contents, pull requests, and issues write access." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install release tooling
+        uses: ./.github/actions/setup
+      - name: Test release automation
+        run: |
+          bun run test:release
+          bun run typecheck:release
+      - name: Create or refresh release PR
+        id: prepare
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/prepare-release.ts
+      - name: Check out release PR
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ steps.prepare.outputs.branch || needs.release-please.outputs.branch }}
+          token: ${{ env.GH_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: false
+          # Keep node_modules from the install above. The lockfile scripts need it, and installing on this branch would fail on its changed versions.
+          clean: false
+      - name: Synchronize workspace lockfile
+        run: |
+          bun install --lockfile-only --ignore-scripts
+          bun run sync:lockfile
+          bun run check:lockfile
+          bun install --frozen-lockfile
+      - name: Commit lockfile and optional announcement
+        run: node scripts/commit-release-lockfiles.ts
+        env:
+          RELEASE_BRANCH: ${{ steps.prepare.outputs.branch || needs.release-please.outputs.branch }}
+          RELEASE_ANNOUNCEMENT: ${{ inputs.announcement }}
+
+  merge:
+    name: Wait for PR checks and merge release
+    needs: prepare
+    # Pushes leave the release PR open for a maintainer to merge.
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.RELEASE_IT_GITHUB_TOKEN }}
+      RELEASE_PR: ${{ needs.prepare.outputs.pr }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Merge when GitHub permits
+        id: release
+        run: node scripts/merge-release.ts
+
+  preflight:
+    name: Release checks
+    needs: [release-please, merge]
+    # Every check runs on the exact commit that gets tagged and published.
+    if: ${{ always() && (needs.release-please.outputs.release != '' || needs.merge.result == 'success' || inputs.release_tag != '') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.merge.outputs.sha || needs.release-please.outputs.sha || inputs.release_tag }}
+
+  tag:
+    name: Tag the tested commit and create a draft release
+    needs: [preflight, release-please, merge]
+    # Re-running failed check jobs continues from here, because the tag does not exist yet.
+    if: ${{ always() && needs.preflight.result == 'success' && inputs.release_tag == '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.RELEASE_IT_GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ needs.merge.outputs.tag || needs.release-please.outputs.release }}
+      RELEASE_SHA: ${{ needs.merge.outputs.sha || needs.release-please.outputs.sha }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Create the tag and draft release with Release Please
+        id: tag
+        run: node scripts/tag-release.ts
+
+  publish:
+    name: Stage the npm package from the release tag
+    needs: [preflight, tag]
+    if: ${{ always() && needs.preflight.result == 'success' && (needs.tag.result == 'success' || inputs.release_tag != '') }}
+    runs-on: ubuntu-24.04
+    # npm can hide a new version for up to 20 minutes after a maintainer approves it.
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      tag: ${{ steps.validate.outputs.tag }}
+      latest: ${{ steps.validate.outputs.latest }}
+      prerelease: ${{ steps.validate.outputs.prerelease }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.tag.outputs.tag || inputs.release_tag }}
+      NPM_CONFIG_PROVENANCE: 'true'
+    steps:
+      - name: Validate tag input
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "An existing release tag is required." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Validate release and publication channel
+        id: validate
+        run: node scripts/validate-release.ts
+      - name: Test release preflight
+        run: |
+          bun run test:release
+          bun run typecheck:release
+      - name: Assemble announcement, changelog and contributors
+        run: node scripts/generate-release-notes.ts "${RELEASE_TAG#v}" "$RUNNER_TEMP/release-notes.md"
+      - name: Install npm with staged publishing support
+        run: npm install -g npm@11.21.3
+      - name: Stage the package with trusted publishing
+        # react-native-graph must have a trusted publisher for release.yml on npmjs.com.
+        run: node scripts/publish-release.ts "${RELEASE_TAG#v}"
+        env:
+          NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+
+  announce:
+    name: Publish GitHub release with notes
+    needs: publish
+    if: ${{ always() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+      - name: Publish draft release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.RELEASE_IT_GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+          RELEASE_LATEST: ${{ needs.publish.outputs.latest }}
+          RELEASE_PRERELEASE: ${{ needs.publish.outputs.prerelease }}
+        run: |
+          gh release edit "$RELEASE_TAG" --draft=false --latest="$RELEASE_LATEST" --prerelease="$RELEASE_PRERELEASE" --notes-file release-notes.md
