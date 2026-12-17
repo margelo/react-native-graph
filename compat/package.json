@@ -1,0 +1,14 @@
+{
+  "name": "react-native-graph-compat",
+  "private": true,
+  "devDependencies": {
+    "@shopify/react-native-skia": "2.14.0",
+    "react-native-gesture-handler": "3.3.0"
+  },
+  "overrides": {
+    "react-native-skia-android": "file:./no-binaries",
+    "react-native-skia-apple-ios": "file:./no-binaries",
+    "react-native-skia-apple-macos": "file:./no-binaries",
+    "react-native-skia-apple-tvos": "file:./no-binaries"
+  }
+}

@@ -55,6 +55,9 @@ jobs:
       - name: Typecheck files
         run: bun typecheck
 
+      - name: Typecheck against Skia 2.14 and Gesture Handler 3
+        run: bun run typecheck:compat
+
       - name: Run unit tests
         run: bun run test
 
