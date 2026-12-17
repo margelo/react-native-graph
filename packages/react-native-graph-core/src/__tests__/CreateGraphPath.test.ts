@@ -270,3 +270,66 @@ it('returns empty paths when no point is in range', () => {
     gradientPath: [],
   });
 });
+
+it('centers a constant series vertically', () => {
+  const points = [
+    { date: new Date(0), value: 5 },
+    { date: new Date(10), value: 5 },
+  ];
+
+  const path = createGraphPath({
+    pointsInRange: points,
+    range: getGraphPathRange(points),
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+  });
+
+  expect(getMoves(path)).toEqual([[0, 50]]);
+  expect(path.at(-1)).toEqual([PathVerb.Cubic, 100, 50, 100, 50, 100, 50]);
+  expect(path.flat().every(Number.isFinite)).toBe(true);
+});
+
+it('keeps a constant series at its value inside a nonzero explicit y range', () => {
+  const points = [
+    { date: new Date(0), value: 5 },
+    { date: new Date(10), value: 5 },
+  ];
+
+  const path = createGraphPath({
+    pointsInRange: points,
+    range: getGraphPathRange(points, { y: { min: 0, max: 100 } }),
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+  });
+
+  expect(getMoves(path)).toEqual([[0, 95]]);
+  expect(path.at(-1)).toEqual([PathVerb.Cubic, 100, 95, 100, 95, 100, 95]);
+});
+
+it.each([true, false])(
+  'draws a single point as a visible dot at its position (checkExactPoints: %s)',
+  (checkExactPoints) => {
+    const points = [{ date: new Date('2024-01-01'), value: 7 }];
+    const range = getGraphPathRange(points);
+
+    const { path, gradientPath } = createGraphPathWithGradient({
+      pointsInRange: getPointsInRange(points, range),
+      range,
+      horizontalPadding: 3,
+      verticalPadding: 3,
+      canvasHeight: 106,
+      canvasWidth: 106,
+      checkExactPoints,
+    });
+
+    expect(path).toEqual([
+      [PathVerb.Move, 53, 53],
+      [PathVerb.Cubic, 53, 53, 53, 53, 53, 53],
+    ]);
+    expect(gradientPath.flat().every(Number.isFinite)).toBe(true);
+  }
+);
