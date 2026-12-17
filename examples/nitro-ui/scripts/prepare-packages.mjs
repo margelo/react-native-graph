@@ -10,6 +10,7 @@ import {
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isInsideDirectory } from './isInsideDirectory.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -29,7 +30,7 @@ for (const [name, dependency] of Object.entries(manifest.dependencies)) {
     if (materialization.status !== 0) throw new Error(`Cannot prepare ${name}`)
   }
   const installed = dirname(require.resolve(`${name}/package.json`))
-  if (!installed.startsWith(join(root, 'node_modules') + '/'))
+  if (!isInsideDirectory(join(root, 'node_modules'), installed))
     throw new Error(
       'Install dependencies from examples/nitro-ui before preparing the app',
     )
