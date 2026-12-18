@@ -1,6 +1,6 @@
 # react-native-graph-tgfx
 
-The [react-native-graph](https://github.com/margelo/react-native-graph#readme) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of Skia. It takes the same props as `react-native-graph`.
+The [react-native-graph](https://github.com/margelo/graph#readme) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of Skia. It takes the same props as `react-native-graph`.
 
 ## Installation
 
@@ -21,7 +21,7 @@ import { LineGraph } from 'react-native-graph-tgfx';
 <LineGraph points={priceHistory} animated={true} color="#4484B2" />;
 ```
 
-See the [react-native-graph README](https://github.com/margelo/react-native-graph#readme) for every prop.
+See the [react-native-graph README](https://github.com/margelo/graph#readme) for every prop.
 
 ## Differences from the Skia renderer
 

@@ -214,7 +214,7 @@ test('every published package names this repository and its directory', () => {
   const original = process.cwd();
   try {
     process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-    validateRepositoryMetadata('margelo/react-native-graph');
+    validateRepositoryMetadata('margelo/graph');
   } finally {
     process.chdir(original);
   }
@@ -226,7 +226,7 @@ test('a package without repository metadata prevents publishing any package', ()
   assert.match(
     result.stderr,
     new RegExp(
-      `Error: ${lastPackage}: repository must have url git\\+https://github\\.com/margelo/react-native-graph\\.git`
+      `Error: ${lastPackage}: repository must have url git\\+https://github\\.com/margelo/graph\\.git`
     )
   );
   assert.deepEqual(result.calls, []);
@@ -279,7 +279,7 @@ function runPublication(
               ? undefined
               : {
                   type: 'git',
-                  url: 'git+https://github.com/margelo/react-native-graph.git',
+                  url: 'git+https://github.com/margelo/graph.git',
                   directory: path,
                 },
         })
@@ -349,7 +349,7 @@ function runPublication(
           ...process.env,
           ...extraEnv,
           PATH: bin + ':' + process.env.PATH,
-          GITHUB_REPOSITORY: 'margelo/react-native-graph',
+          GITHUB_REPOSITORY: 'margelo/graph',
           PUBLISH_TEST_LOG: log,
           PUBLISH_TEST_VERSION: version,
           PUBLISH_TEST_COMMIT: git('rev-parse', 'HEAD'),
