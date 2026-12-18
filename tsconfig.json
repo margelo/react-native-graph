@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/react-native-graph-core" },
     { "path": "./packages/react-native-graph-skia" },
+    { "path": "./packages/react-native-graph-tgfx" },
     { "path": "./packages/react-native-graph" },
     { "path": "./examples/react-native" }
   ]

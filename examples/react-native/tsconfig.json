@@ -3,6 +3,7 @@
   "include": ["src"],
   "references": [
     { "path": "../../packages/react-native-graph-skia" },
+    { "path": "../../packages/react-native-graph-tgfx" },
     { "path": "../../packages/react-native-graph" }
   ],
   "compilerOptions": {
@@ -11,7 +12,8 @@
     "tsBuildInfoFile": "../../.tsbuild/example/tsconfig.tsbuildinfo",
     "paths": {
       "react-native-graph": ["../../packages/react-native-graph/src/index"],
-      "react-native-graph-skia": ["../../packages/react-native-graph-skia/src/index"]
+      "react-native-graph-skia": ["../../packages/react-native-graph-skia/src/index"],
+      "react-native-graph-tgfx": ["../../packages/react-native-graph-tgfx/src/index"]
     },
     "types": ["node"]
   }
