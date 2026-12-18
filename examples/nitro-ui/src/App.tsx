@@ -6,7 +6,7 @@ import {
   useColorScheme,
   useSafeAreaInsets,
 } from 'nitro-ui-renderer';
-import { LineGraph } from 'nitro-ui-graph-tgfx';
+import { LineGraph } from 'nitro-ui-graph';
 import { generateRandomGraphData } from './data';
 import { useRootSize } from './useRootSize';
 
