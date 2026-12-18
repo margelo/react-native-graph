@@ -1,0 +1,82 @@
+---
+title: Layout and sizing
+description: How the graph gets its size, and what padding and axis labels take from it.
+---
+
+## The size of the graph
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    The graph fills the view you style, so give it a height. A view without a height has no room, so the graph draws nothing. The width follows the parent, as with any view.
+
+    A fixed height, `flex` inside a parent with a height, and `aspectRatio` all work:
+
+    ```tsx
+    <LineGraph
+      style={{ width: '100%', aspectRatio: 1.4 }}
+      points={priceHistory}
+      color="#4484B2"
+    />
+    ```
+
+    When the size changes, for example after a rotation, the graph redraws the line for the new size.
+  </Tab>
+  <Tab value="NitroUI">
+    Pass `width` and `height` as numbers. The graph can't measure itself, and throws without them:
+
+    ```tsx
+    <LineGraph
+      points={priceHistory}
+      width={360}
+      height={300}
+      color="#4484B2"
+    />
+    ```
+
+    To fill the screen width and follow rotations, see [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+  </Tab>
+</Tabs>
+
+## Padding
+
+Padding is space between the edges of the graph and the line. It takes that space from the graph's size and doesn't make the graph larger.
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    The static graph pads every edge by `lineThickness`, so the round ends of the line stay visible. You can't change it.
+
+    On the animated graph, set the padding yourself:
+
+    | Prop | Default |
+    | --- | --- |
+    | `horizontalPadding` | `0`, or `10` with `enableIndicator` |
+    | `verticalPadding` | `lineThickness` |
+
+    Without horizontal padding, the line starts and ends at the edges, and half of the selection dot is cut off there. The built-in dot has a radius of 5 dp, so a padding of 8 keeps it whole:
+
+    ```tsx
+    <LineGraph
+      style={{ height: 200 }}
+      points={priceHistory}
+      color="#4484B2"
+      animated
+      enablePanGesture
+      horizontalPadding={8}
+      verticalPadding={8}
+    />
+    ```
+
+    `TopAxisLabel` and `BottomAxisLabel` each take 37 dp of the graph's height for your label. See [Add axis labels](/docs/guides/axis-labels).
+  </Tab>
+  <Tab value="NitroUI">
+    The graph pads every edge by `lineThickness`, so the round ends of the line stay visible. You can't change it.
+  </Tab>
+</Tabs>
