@@ -5,11 +5,13 @@ import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import {
   createGraphPath,
+  createGraphPathWithGradient,
   getGraphPathRange,
   getPointsInRange,
 } from './core/CreateGraphPath';
 import type { GraphPathRange } from './core/CreateGraphPath';
 import { toSvgPath } from './core/ToSvgPath';
+import { getGradientColors } from './utils/getGradientColors';
 import type { StaticLineGraphProps } from './LineGraphProps';
 
 const GRADIENT_FROM = { x: 0, y: 0 };
@@ -20,7 +22,7 @@ export function StaticLineGraph({
   color,
   lineThickness = 3,
   enableFadeInMask,
-  gradientFillColors: _gradientFillColors,
+  gradientFillColors,
   onLayout: onGraphLayout,
   style,
   checkExactPoints = true,
@@ -48,31 +50,62 @@ export function StaticLineGraph({
     return getPointsInRange(allPoints, pathRange);
   }, [allPoints, height, lineThickness, pathRange, width]);
 
-  const path = useMemo(
-    () =>
-      toSvgPath(
-        createGraphPath({
-          pointsInRange: pointsInRange,
-          range: pathRange,
-          canvasHeight: height,
-          canvasWidth: width,
-          horizontalPadding: lineThickness,
-          verticalPadding: lineThickness,
-          checkExactPoints,
-        })
-      ),
-    [checkExactPoints, height, lineThickness, pathRange, pointsInRange, width]
+  const fillColors = useMemo(
+    () => getGradientColors(gradientFillColors),
+    [gradientFillColors]
   );
+  const shouldFillGradient = fillColors != null && pointsInRange.length > 0;
+
+  const { path, gradientPath } = useMemo(() => {
+    const config = {
+      pointsInRange: pointsInRange,
+      range: pathRange,
+      canvasHeight: height,
+      canvasWidth: width,
+      horizontalPadding: lineThickness,
+      verticalPadding: lineThickness,
+      checkExactPoints,
+    };
+    if (!shouldFillGradient) {
+      return {
+        path: toSvgPath(createGraphPath(config)),
+        gradientPath: undefined,
+      };
+    }
+    const paths = createGraphPathWithGradient(config);
+    return {
+      path: toSvgPath(paths.path),
+      gradientPath: toSvgPath(paths.gradientPath),
+    };
+  }, [
+    checkExactPoints,
+    height,
+    lineThickness,
+    pathRange,
+    pointsInRange,
+    shouldFillGradient,
+    width,
+  ]);
 
   const gradientColors = useMemo(
     () => [getColorWithAlpha(color, 0), getColorWithAlpha(color, 1)],
     [color]
   );
   const gradientTo = useMemo(() => ({ x: width * 0.15, y: 0 }), [width]);
+  const gradientFillTo = useMemo(() => ({ x: 0, y: height }), [height]);
 
   return (
     <View {...props} style={style} onLayout={onLayout}>
       <Canvas style={styles.canvas} composite="texture">
+        {gradientPath != null && fillColors != null && (
+          <Path path={gradientPath}>
+            <LinearGradient
+              start={GRADIENT_FROM}
+              end={gradientFillTo}
+              colors={fillColors}
+            />
+          </Path>
+        )}
         <Path
           path={path}
           strokeWidth={lineThickness}
