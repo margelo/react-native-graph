@@ -1,6 +1,6 @@
 {
   "name": "react-native-graph-workspace",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "packageManager": "bun@1.3.1",
   "workspaces": [

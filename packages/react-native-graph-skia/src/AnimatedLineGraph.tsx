@@ -60,6 +60,53 @@ import {
   INDICATOR_RADIUS,
 } from './core/Indicator';
 
+interface PathTransition {
+  from?: SkPath;
+  to?: SkPath;
+}
+
+function getPathTransition(
+  previous: PathTransition,
+  next: SkPath,
+  progress: number,
+  baseline: SkPath
+): PathTransition {
+  let from = previous.to ?? baseline;
+  if (previous.from != null && progress < 1) {
+    from = from.interpolate(previous.from, progress) ?? from;
+  }
+  return { from: next.isInterpolatable(from) ? from : next, to: next };
+}
+
+function interpolatePath(
+  transition: PathTransition,
+  progress: number,
+  baseline: SkPath
+): SkPath {
+  'worklet';
+
+  const from = transition.from ?? baseline;
+  const to = transition.to ?? baseline;
+  return to.interpolate(from, progress) ?? to;
+}
+
+function createBaselinePath(width: number, height: number): SkPath {
+  const centerY = height / 2;
+  const commands: PathCommand[] = [[PathVerb.Move, 0, centerY]];
+  for (let pixelX = 0; pixelX < width - 1; pixelX += 2) {
+    commands.push([
+      PathVerb.Cubic,
+      pixelX,
+      centerY,
+      pixelX,
+      centerY,
+      pixelX,
+      centerY,
+    ]);
+  }
+  return toSkPath(commands);
+}
+
 export function AnimatedLineGraph({
   points: allPoints,
   color,
@@ -161,18 +208,12 @@ export function AnimatedLineGraph({
     []
   );
 
-  const straightLine = useMemo(() => {
-    const y = height / 2;
-    const commands: PathCommand[] = [[PathVerb.Move, 0, y]];
-    for (let x = 0; x < width - 1; x += 2) {
-      commands.push([PathVerb.Cubic, x, y, x, y, x, y]);
-    }
-
-    return toSkPath(commands);
-  }, [height, width]);
-
-  const paths = useSharedValue<{ from?: SkPath; to?: SkPath }>({});
-  const gradientPaths = useSharedValue<{ from?: SkPath; to?: SkPath }>({});
+  const straightLine = useMemo(
+    () => createBaselinePath(width, height),
+    [height, width]
+  );
+  const paths = useSharedValue<PathTransition>({});
+  const gradientPaths = useSharedValue<PathTransition>({});
   const commands = useSharedValue<PathCommand[]>([]);
   const [commandsChanged, setCommandsChanged] = useState(0);
   const pointSelectedIndex = useRef<number | undefined>(undefined);
@@ -245,41 +286,19 @@ export function AnimatedLineGraph({
     commands.value = pathCommands;
 
     if (gradientPath != null) {
-      const previous = gradientPaths.value;
-      let from: SkPath = previous.to ?? straightLine;
-      if (previous.from != null && interpolateProgress.value < 1)
-        from =
-          from.interpolate(previous.from, interpolateProgress.value) ?? from;
-
-      if (gradientPath.isInterpolatable(from)) {
-        gradientPaths.value = {
-          from,
-          to: gradientPath,
-        };
-      } else {
-        gradientPaths.value = {
-          from: gradientPath,
-          to: gradientPath,
-        };
-      }
+      gradientPaths.value = getPathTransition(
+        gradientPaths.value,
+        gradientPath,
+        interpolateProgress.value,
+        straightLine
+      );
     }
-
-    const previous = paths.value;
-    let from: SkPath = previous.to ?? straightLine;
-    if (previous.from != null && interpolateProgress.value < 1)
-      from = from.interpolate(previous.from, interpolateProgress.value) ?? from;
-
-    if (path.isInterpolatable(from)) {
-      paths.value = {
-        from,
-        to: path,
-      };
-    } else {
-      paths.value = {
-        from: path,
-        to: path,
-      };
-    }
+    paths.value = getPathTransition(
+      paths.value,
+      path,
+      interpolateProgress.value,
+      straightLine
+    );
 
     setCommandsChanged((c) => c + 1);
 
@@ -335,24 +354,17 @@ export function AnimatedLineGraph({
   }, [color, enableFadeInMask]);
 
   const path = useDerivedValue(
-    () => {
-      const from = paths.value.from ?? straightLine;
-      const to = paths.value.to ?? straightLine;
-
-      return to.interpolate(from, interpolateProgress.value) ?? to ?? from;
-    },
-    // RN Skia deals with deps differently. They are actually the required SkiaValues that the derived value listens to, not react values.
+    () => interpolatePath(paths.value, interpolateProgress.value, straightLine),
     [interpolateProgress]
   );
 
   const gradientPath = useDerivedValue(
-    () => {
-      const from = gradientPaths.value.from ?? straightLine;
-      const to = gradientPaths.value.to ?? straightLine;
-
-      return to.interpolate(from, interpolateProgress.value) ?? to ?? from;
-    },
-    // RN Skia deals with deps differently. They are actually the required SkiaValues that the derived value listens to, not react values.
+    () =>
+      interpolatePath(
+        gradientPaths.value,
+        interpolateProgress.value,
+        straightLine
+      ),
     [interpolateProgress]
   );
 
@@ -410,22 +422,48 @@ export function AnimatedLineGraph({
     ]
   );
 
-  const setFingerX = useCallback(
-    (fingerX: number) => {
-      'worklet';
+  useAnimatedReaction(
+    () => {
+      if (!canDrawGraph || !isActive.value) return null;
 
-      const y = getYForX(commands.value, fingerX);
+      return {
+        fingerX: x.value,
+        morphingPath: interpolateProgress.value === 1 ? null : path.value,
+      };
+    },
+    (selection) => {
+      if (selection == null) return;
+
+      const { fingerX, morphingPath } = selection;
+      const pathCommands = morphingPath?.toCmds() ?? commands.value;
+      const first = pathCommands[0];
+      const last = pathCommands[pathCommands.length - 1];
+      const startX = first?.[0] === PathVerb.Move ? first[1] : undefined;
+      const endX = last?.[0] === PathVerb.Cubic ? last[5] : undefined;
+      if (startX == null || endX == null) return;
+
+      const selectionX = Math.max(startX, Math.min(fingerX, endX));
+      const y = getYForX(pathCommands, selectionX);
 
       if (y != null) {
-        circleX.value = fingerX;
+        circleX.value = selectionX;
         circleY.value = y;
       }
 
-      if (isActive.value) pathEnd.value = fingerX / width;
+      pathEnd.value = selectionX / width;
     },
-    // pathRange.x must be extra included in deps otherwise onPointSelected doesn't work, IDK why
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [circleX, circleY, isActive, pathEnd, pathRange.x, width, commands]
+    [
+      canDrawGraph,
+      circleX,
+      circleY,
+      commands,
+      interpolateProgress,
+      isActive,
+      path,
+      pathEnd,
+      width,
+      x,
+    ]
   );
 
   const setIsActive = useCallback(
@@ -462,11 +500,10 @@ export function AnimatedLineGraph({
     () => x.value,
     (fingerX) => {
       if (canDrawGraph && (isActive.value || fingerX)) {
-        setFingerX(fingerX);
         runOnJS(setFingerPoint)(fingerX);
       }
     },
-    [canDrawGraph, isActive, setFingerX, setFingerPoint, width, x]
+    [canDrawGraph, isActive, setFingerPoint, x]
   );
 
   useAnimatedReaction(
