@@ -40,7 +40,9 @@ export function usePanGesture({
             x.value = e.x;
             y.value = e.y;
           })
-          .onStart(() => {
+          .onStart((e) => {
+            x.value = e.x;
+            y.value = e.y;
             isPanGestureActive.value = true;
           })
           .onEnd(() => {

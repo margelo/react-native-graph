@@ -29,6 +29,7 @@ import {
   mix,
   Circle,
   Shadow,
+  PathVerb,
 } from '@shopify/react-native-skia';
 import type { SkPath, PathCommand } from '@shopify/react-native-skia';
 
@@ -413,22 +414,48 @@ export function AnimatedLineGraph({
     ]
   );
 
-  const setFingerX = useCallback(
-    (fingerX: number) => {
-      'worklet';
+  useAnimatedReaction(
+    () => {
+      if (!canDrawGraph || !isActive.value) return null;
 
-      const y = getYForX(commands.value, fingerX);
+      return {
+        fingerX: x.value,
+        morphingPath: interpolateProgress.value === 1 ? null : path.value,
+      };
+    },
+    (selection) => {
+      if (selection == null) return;
+
+      const { fingerX, morphingPath } = selection;
+      const pathCommands = morphingPath?.toCmds() ?? commands.value;
+      const first = pathCommands[0];
+      const last = pathCommands[pathCommands.length - 1];
+      const startX = first?.[0] === PathVerb.Move ? first[1] : undefined;
+      const endX = last?.[0] === PathVerb.Cubic ? last[5] : undefined;
+      if (startX == null || endX == null) return;
+
+      const selectionX = Math.max(startX, Math.min(fingerX, endX));
+      const y = getYForX(pathCommands, selectionX);
 
       if (y != null) {
-        circleX.value = fingerX;
+        circleX.value = selectionX;
         circleY.value = y;
       }
 
-      if (isActive.value) pathEnd.value = fingerX / width;
+      pathEnd.value = selectionX / width;
     },
-    // pathRange.x must be extra included in deps otherwise onPointSelected doesn't work, IDK why
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [circleX, circleY, isActive, pathEnd, pathRange.x, width, commands]
+    [
+      canDrawGraph,
+      circleX,
+      circleY,
+      commands,
+      interpolateProgress,
+      isActive,
+      path,
+      pathEnd,
+      width,
+      x,
+    ]
   );
 
   const setIsActive = useCallback(
@@ -465,11 +492,10 @@ export function AnimatedLineGraph({
     () => x.value,
     (fingerX) => {
       if (canDrawGraph && (isActive.value || fingerX)) {
-        setFingerX(fingerX);
         runOnJS(setFingerPoint)(fingerX);
       }
     },
-    [canDrawGraph, isActive, setFingerX, setFingerPoint, width, x]
+    [canDrawGraph, isActive, setFingerPoint, x]
   );
 
   useAnimatedReaction(
