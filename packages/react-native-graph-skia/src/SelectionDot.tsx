@@ -8,9 +8,9 @@ import {
 } from 'react-native-reanimated';
 import { Circle, Group, Shadow } from '@shopify/react-native-skia';
 import type { SelectionDotProps } from './LineGraphProps';
+import { CIRCLE_RADIUS, CIRCLE_RADIUS_MULTIPLIER } from './core/SelectionDot';
 
-export const CIRCLE_RADIUS = 5;
-export const CIRCLE_RADIUS_MULTIPLIER = 6;
+export { CIRCLE_RADIUS, CIRCLE_RADIUS_MULTIPLIER };
 
 export function SelectionDot(props: SelectionDotProps): React.ReactElement {
   const {
