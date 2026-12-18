@@ -30,4 +30,4 @@ NitroUI has no layout callback yet, so the graph can't measure itself. Pass its 
 
 To follow screen size changes, such as a rotation, read the root view's size with `ViewController.addOnSizeChangedListener` and `View.getFrame()`, and subtract any horizontal margins around the graph. The example's [`useRootSize`](../../examples/nitro-ui/src/useRootSize.ts) does this and keeps its snapshot while the size stays the same. The graph rebuilds its path only when `width` or `height` changes.
 
-See [`examples/nitro-ui`](../../examples/nitro-ui) for a runnable app.
+See [`examples/nitro-ui`](../../examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/2.0-next/nitro-ui) for installation, a first graph and sizing.
