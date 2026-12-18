@@ -94,10 +94,8 @@ export function AnimatedLineGraph({
   });
   const circleX = useSharedValue(0);
   const circleY = useSharedValue(0);
-  const pathEnd = useSharedValue(0);
-  const indicatorRadius = useSharedValue(
-    enableIndicator ? INDICATOR_RADIUS : 0
-  );
+  const pathEnd = useSharedValue(1);
+  const indicatorRadius = useSharedValue(INDICATOR_RADIUS);
   const indicatorBorderRadius = useDerivedValue(
     () => indicatorRadius.value * INDICATOR_BORDER_MULTIPLIER
   );
@@ -469,9 +467,8 @@ export function AnimatedLineGraph({
   );
 
   useEffect(() => {
-    if (pointsInRange.length !== 0 && commands.value.length !== 0)
-      pathEnd.value = 1;
-  }, [commands, pathEnd, pointsInRange.length]);
+    if (pointsInRange.length === 0) pathEnd.value = 1;
+  }, [pathEnd, pointsInRange.length]);
 
   useEffect(() => {
     // A gesture in progress restarts the pulse from setIsActive when it ends.
