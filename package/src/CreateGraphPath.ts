@@ -95,30 +95,30 @@ type GraphPathConfigWithoutGradient = GraphPathConfig & {
   shouldFillGradient: false;
 };
 
+function getValueRange(points: GraphPoint[], range?: GraphYRange): GraphYRange {
+  if (range?.min != null && range.max != null) {
+    return { min: range.min, max: range.max };
+  }
+
+  let min = Number.MAX_SAFE_INTEGER;
+  let max = Number.MIN_SAFE_INTEGER;
+  points.forEach(({ value }) => {
+    if (value < min) min = value;
+    if (value > max) max = value;
+  });
+  return { min: range?.min ?? min, max: range?.max ?? max };
+}
+
 export function getGraphPathRange(
   points: GraphPoint[],
   range?: GraphRange
 ): GraphPathRange {
-  const minValueX = range?.x?.min ?? points[0]?.date ?? new Date();
-  const maxValueX =
-    range?.x?.max ?? points[points.length - 1]?.date ?? new Date();
-
-  const minValueY =
-    range?.y?.min ??
-    points.reduce(
-      (prev, curr) => (curr.value < prev ? curr.value : prev),
-      Number.MAX_SAFE_INTEGER
-    );
-  const maxValueY =
-    range?.y?.max ??
-    points.reduce(
-      (prev, curr) => (curr.value > prev ? curr.value : prev),
-      Number.MIN_SAFE_INTEGER
-    );
-
   return {
-    x: { min: minValueX, max: maxValueX },
-    y: { min: minValueY, max: maxValueY },
+    x: {
+      min: range?.x?.min ?? points[0]?.date ?? new Date(),
+      max: range?.x?.max ?? points[points.length - 1]?.date ?? new Date(),
+    },
+    y: getValueRange(points, range?.y),
   };
 }
 
@@ -126,14 +126,11 @@ export const getXPositionInRange = (
   date: Date,
   xRange: GraphXRange
 ): number => {
-  const diff = xRange.max.getTime() - xRange.min.getTime();
-  const x = date.getTime();
-
-  if (diff === 0) {
-    return x === xRange.min.getTime() ? 0.5 : Number.NaN;
-  }
-
-  return (x - xRange.min.getTime()) / diff;
+  const start = xRange.min.getTime();
+  const duration = xRange.max.getTime() - start;
+  const time = date.getTime();
+  if (duration === 0) return time === start ? 0.5 : Number.NaN;
+  return (time - start) / duration;
 };
 
 export const getXInRange = (
@@ -167,8 +164,8 @@ export const getPointsInRange = (
   range: GraphPathRange
 ) => {
   return allPoints.filter((point) => {
-    const portionFactorX = getXPositionInRange(point.date, range.x);
-    return portionFactorX <= 1 && portionFactorX >= 0;
+    const timeFraction = getXPositionInRange(point.date, range.x);
+    return timeFraction <= 1 && timeFraction >= 0;
   });
 };
 
@@ -193,9 +190,7 @@ function createGraphPathBase({
   | GraphPathWithGradient {
   const builder = makePathBuilder();
 
-  // Canvas width substracted by the horizontal padding => Actual drawing width
   const drawingWidth = width - 2 * horizontalPadding;
-  // Canvas height substracted by the vertical padding => Actual drawing height
   const drawingHeight = height - 2 * verticalPadding;
 
   if (graphData[0] == null) return builder.build();
@@ -236,26 +231,11 @@ function createGraphPathBase({
   let maxValueIndex = 0;
 
   if (endX === startX) {
-    const firstPointTime = graphData[0]!.date.getTime();
-    let minValue = graphData[0]!.value;
-    let maxValue = minValue;
-    allPointsShareDate = true;
-
-    for (let index = 1; index < graphData.length; index++) {
-      const point = graphData[index]!;
-      if (point.date.getTime() !== firstPointTime) {
-        allPointsShareDate = false;
-        break;
-      }
-
-      if (point.value < minValue) {
-        minValue = point.value;
-        minValueIndex = index;
-      }
-      if (point.value > maxValue) {
-        maxValue = point.value;
-        maxValueIndex = index;
-      }
+    const extrema = getSharedDateExtrema(graphData);
+    if (extrema != null) {
+      allPointsShareDate = true;
+      minValueIndex = extrema.minIndex;
+      maxValueIndex = extrema.maxIndex;
     }
   }
 
@@ -307,35 +287,17 @@ function createGraphPathBase({
   for (let i = 0; i < points.length; i++) {
     const point = points[i]!;
 
-    // first point needs to start the path
     if (i === 0) {
       builder.moveTo(point.x, point.y);
       continue;
     }
 
-    if (allPointsShareDate) {
-      builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
-      continue;
+    if (!allPointsShareDate) {
+      const previous = points[i - 1]!;
+      appendSmoothSegment(builder, points[i - 2] ?? previous, previous, point);
     }
-
-    const prev = points[i - 1];
-    const prevPrev = points[i - 2];
-
-    if (prev == null) continue;
-
-    const p0 = prevPrev ?? prev;
-    const p1 = prev;
-    const cp1x = (2 * p0.x + p1.x) / 3;
-    const cp1y = (2 * p0.y + p1.y) / 3;
-    const cp2x = (p0.x + 2 * p1.x) / 3;
-    const cp2y = (p0.y + 2 * p1.y) / 3;
-    const cp3x = (p0.x + 4 * p1.x + point.x) / 6;
-    const cp3y = (p0.y + 4 * p1.y + point.y) / 6;
-
-    builder.cubicTo(cp1x, cp1y, cp2x, cp2y, cp3x, cp3y);
-
-    if (i === points.length - 1) {
-      builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
+    if (allPointsShareDate || i === points.length - 1) {
+      appendCubicEndpoint(builder, point.x, point.y);
     }
   }
 
@@ -347,7 +309,7 @@ function createGraphPathBase({
   gradientBuilder.lineTo(0 + horizontalPadding, height + verticalPadding);
   const gradientPath = gradientBuilder.build();
 
-  return { path: path, gradientPath: gradientPath };
+  return { path, gradientPath };
 }
 
 export function createGraphPath(props: GraphPathConfig): SkPath {
@@ -361,4 +323,54 @@ export function createGraphPathWithGradient(
     ...props,
     shouldFillGradient: true,
   });
+}
+
+function getSharedDateExtrema(
+  points: GraphPoint[]
+): { minIndex: number; maxIndex: number } | undefined {
+  const first = points[0];
+  if (first == null) return undefined;
+  const time = first.date.getTime();
+  let minValue = first.value;
+  let maxValue = first.value;
+  let minIndex = 0;
+  let maxIndex = 0;
+  for (let index = 1; index < points.length; index++) {
+    const point = points[index];
+    if (point == null || point.date.getTime() !== time) return undefined;
+    if (point.value < minValue) {
+      minValue = point.value;
+      minIndex = index;
+    }
+    if (point.value > maxValue) {
+      maxValue = point.value;
+      maxIndex = index;
+    }
+  }
+
+  return { minIndex, maxIndex };
+}
+
+function appendSmoothSegment(
+  builder: GraphPathBuilder,
+  first: SkPoint,
+  middle: SkPoint,
+  last: SkPoint
+): void {
+  builder.cubicTo(
+    (2 * first.x + middle.x) / 3,
+    (2 * first.y + middle.y) / 3,
+    (first.x + 2 * middle.x) / 3,
+    (first.y + 2 * middle.y) / 3,
+    (first.x + 4 * middle.x + last.x) / 6,
+    (first.y + 4 * middle.y + last.y) / 6
+  );
+}
+
+function appendCubicEndpoint(
+  builder: GraphPathBuilder,
+  x: number,
+  y: number
+): void {
+  builder.cubicTo(x, y, x, y, x, y);
 }
