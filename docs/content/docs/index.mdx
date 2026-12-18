@@ -5,6 +5,8 @@ description: Choose the react-native-graph package for your platform and rendere
 
 react-native-graph draws line graphs from a list of points. Each point has a `Date` for its horizontal position and a number for its vertical value. The graph is static by default. With `animated`, the line morphs to new points when they change.
 
+![An animated line graph drawn by react-native-graph](/img/demo.gif)
+
 ## Choose a package
 
 Pick the package for your platform. On React Native, also pick the renderer that draws the graph.
@@ -21,9 +23,27 @@ Both React Native packages take the same props. `react-native-graph-tgfx` draws 
 
 `nitro-ui-graph` draws a static graph, or morphs the line and the gradient fill to new points with `animated`. It doesn't support the pan gesture, the selection dot, or the indicator. It needs a numeric `width` and `height`, because NitroUI can't report a view's measured size.
 
+## Install and draw your first graph
+
+| Your app | Install | Then |
+| --- | --- | --- |
+| React Native, with Skia or TGFX | [Install on React Native](/docs/react-native) | [Draw your first graph](/docs/react-native/first-graph) |
+| NitroUI | [Install on NitroUI](/docs/nitro-ui) | [Draw your first graph](/docs/nitro-ui/first-graph) |
+
+If you haven't picked a renderer for React Native yet, [choose a renderer](/docs/renderers) first. The install page covers both.
+
 ## Release status
 
 > [!NOTE]
 > These docs cover 2.0, which is not released. On npm, the `latest` tag of `react-native-graph` installs 1.5.0, which draws with Skia on React Native only. `react-native-graph-skia`, `react-native-graph-tgfx` and `nitro-ui-graph` have only a 0.0.0 placeholder on npm.
 
 To try 2.0 before its release, clone the [repository](https://github.com/margelo/react-native-graph) and run the example apps in `examples/react-native` and `examples/nitro-ui`.
+
+## Where to go next
+
+- [Supported platforms](/docs/supported-platforms) lists where each package runs, the versions the repository tests with, and which features each package has.
+- [Choose a renderer](/docs/renderers) compares Skia and TGFX on React Native.
+- [Points and ranges](/docs/concepts/points-and-ranges) explains how the graph places your data. The other concept pages cover static and animated graphs, gestures, and sizing.
+- The guides show one task each, such as [the pan gesture](/docs/guides/pan-gesture), [the gradient fill](/docs/guides/gradient-fill) and [using the graph with Expo](/docs/guides/expo).
+- [Upgrade from 1.x to 2.0](/docs/guides/upgrade-to-v2) lists what changes for apps on `react-native-graph` 1.x.
+- The [API reference](/api) lists every export of each package.

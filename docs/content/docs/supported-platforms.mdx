@@ -1,0 +1,86 @@
+---
+title: Supported platforms
+description: Where each react-native-graph package runs, the versions the repository tests with, and which features each package supports.
+---
+
+react-native-graph ships one package per platform and renderer. All published packages share one version number.
+
+## Packages
+
+| Platform | Renderer | Package | Install | First graph |
+| --- | --- | --- | --- | --- |
+| React Native | Skia | `react-native-graph` | [Install on React Native](/docs/react-native#install-with-skia) | [Draw your first graph](/docs/react-native/first-graph) |
+| React Native | TGFX | `react-native-graph-tgfx` | [Install on React Native](/docs/react-native#install-with-tgfx) | [Draw your first graph](/docs/react-native/first-graph#draw-with-tgfx) |
+| NitroUI | TGFX | `nitro-ui-graph` | [Install on NitroUI](/docs/nitro-ui) | [Draw your first graph](/docs/nitro-ui/first-graph) |
+
+`react-native-graph` re-exports `react-native-graph-skia`, which holds the Skia renderer, so most apps install `react-native-graph` and never import `react-native-graph-skia` directly. See [Skia](/docs/renderers/skia).
+
+## Where each package runs
+
+| Package | iOS | Android | Web | Expo Go | Needs |
+| --- | --- | --- | --- | --- | --- |
+| `react-native-graph` | Yes | Yes | Yes | Yes, on Expo SDK 57 | Skia, Reanimated and Gesture Handler. Reanimated 4 also needs Worklets. |
+| `react-native-graph-tgfx` | Yes | Yes | No | No | react-native-tgfx, Nitro Modules, Reanimated with Worklets, and Gesture Handler. react-native-tgfx needs the New Architecture and a native build. |
+| `nitro-ui-graph` | Yes | Yes | No | Not applicable | A NitroUI app with `nitro-ui-core` and `nitro-ui-tgfx` |
+
+On React Native, the web build draws with Skia only. The repository's React Native example swaps in the Skia graph on the web for this reason. For Expo, see [Use the graph with Expo](/docs/guides/expo).
+
+The NitroUI example builds for iOS and Android. The repository has no build or example for NitroUI on other platforms.
+
+### Versions the repository tests with
+
+The repository builds and tests the packages with the versions below. They are the versions known to work, not minimums.
+
+| Dependency | React Native packages | `nitro-ui-graph` |
+| --- | --- | --- |
+| React | 19.2.3 | 19.3.0 |
+| React Native | 0.86.3 | Not used |
+| Expo SDK | 57 | Not used |
+| `react-native-reanimated` | 4.5.1 | Not used |
+| `react-native-worklets` | 0.10.1 | Not used |
+| `react-native-gesture-handler` | 2.32 | Not used |
+| `@shopify/react-native-skia` | 2.6.2 | Not used |
+| `react-native-tgfx` | 0.3.0 | Not used |
+| `react-native-nitro-modules` | 0.37.2 | Not used |
+| `nitro-ui-core` | Not used | 0.6.1 |
+| `nitro-ui-tgfx` | Not used | 0.5.0 |
+
+CI also type-checks the Skia renderer against `@shopify/react-native-skia` 2.14.0 and `react-native-gesture-handler` 3.3.0.
+
+### Supported and minimum versions
+
+The Skia renderer supports these versions:
+
+| Dependency | Supported versions |
+| --- | --- |
+| `@shopify/react-native-skia` | 0.1.233 to 2.14. Skia 2.15 and later is published as `react-native-skia`, which this version doesn't import. |
+| `react-native-gesture-handler` | 2.5.0 or later, including 3 |
+| `react-native-reanimated` | 3 or 4. Reanimated 4 needs the New Architecture and `react-native-worklets`. |
+
+Some packages declare minimum versions in their peer dependencies:
+
+- `react-native-graph-skia`, which `react-native-graph` installs, needs `@shopify/react-native-skia` 0.1.233 or later and `react-native-gesture-handler` 2.5.0 or later.
+- `react-native-graph-tgfx` needs `react-native-tgfx` 0.3.0 or later.
+- `nitro-ui-graph` needs `nitro-ui-core` 0.6.1 or later, `nitro-ui-tgfx` 0.5.0 or later, and React 19.2.0 or later.
+
+The other peer dependencies accept any version. Use the versions above, or the versions your Expo SDK lists as compatible.
+
+## Features
+
+`react-native-graph` and `react-native-graph-tgfx` take the same props and draw the same features. `nitro-ui-graph` draws a subset.
+
+| Feature | `react-native-graph` | `react-native-graph-tgfx` | `nitro-ui-graph` |
+| --- | --- | --- | --- |
+| Static graph | Yes | Yes | Yes |
+| Animated morph to new points | Yes, with `animated` | Yes, with `animated` | Yes, with `animated` |
+| Gradient fill below the line | Animated graph only | Animated graph only | Static and animated graph |
+| Pan gesture | Animated graph only | Animated graph only | No |
+| Selection dot | Animated graph with the pan gesture | Animated graph with the pan gesture | No |
+| Indicator at the last point | Animated graph only | Animated graph only | No |
+| Axis labels | Animated graph only | Animated graph only | No |
+| Fade-in mask | Yes | Yes | No |
+| Custom range | Yes | Yes | Yes |
+
+On React Native, a static graph ignores `gradientFillColors`, so it draws no fill.
+
+`nitro-ui-graph` exports a `SelectionDot` component and its props type, but the graph doesn't draw it. NitroUI doesn't report touch locations yet, so the graph has no pan gesture to move the dot. The package tracks the missing features in [issue #154](https://github.com/margelo/react-native-graph/issues/154). See [Install on NitroUI](/docs/nitro-ui#what-nitro-ui-graph-draws) for the details.

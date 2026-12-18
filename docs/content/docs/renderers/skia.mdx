@@ -1,0 +1,137 @@
+---
+title: Skia
+description: Draw the graph on React Native with React Native Skia, through react-native-graph or react-native-graph-skia.
+---
+
+The Skia renderer draws the graph with [React Native Skia](https://github.com/Shopify/react-native-skia). It runs on iOS, Android and the web, and in Expo Go on Expo SDK 57. To install it, follow [Install on React Native](/docs/react-native#install-with-skia).
+
+## Packages
+
+Two packages contain the Skia renderer:
+
+| Package | What it is |
+| --- | --- |
+| `react-native-graph-skia` | The Skia renderer. |
+| `react-native-graph` | Depends on `react-native-graph-skia` at the same version and re-exports all of it. |
+
+Install `react-native-graph`. It has the same name as the 1.x package, so apps that import from `react-native-graph` 1.x keep their imports in 2.0. Most apps never import `react-native-graph-skia` directly. Both packages export the same names, so either import works.
+
+Both packages export:
+
+- `LineGraph`, the graph component.
+- `SelectionDot`, the built-in selection dot.
+- `CIRCLE_RADIUS` and `CIRCLE_RADIUS_MULTIPLIER`, the sizes of the built-in selection dot.
+- The types `GraphPoint`, `LineGraphProps` and `SelectionDotProps`.
+
+The packages don't export a `GraphRange` type. To type a range, use `LineGraphProps['range']`:
+
+```ts
+import type { LineGraphProps } from 'react-native-graph'
+
+const lastMonth: LineGraphProps['range'] = {
+  x: {
+    min: new Date('2026-08-01T00:00:00Z'),
+    max: new Date('2026-08-31T23:59:59Z'),
+  },
+}
+```
+
+See the [API reference](/api/react-native-graph) for every prop and type.
+
+## Dependencies
+
+| Package | What the graph uses it for |
+| --- | --- |
+| `@shopify/react-native-skia` | Draws the line, the gradient fill, the selection dot and the indicator, and interpolates between paths for the morph. |
+| `react-native-reanimated` | Runs the morph animation and moves the selection dot on the UI thread. |
+| `react-native-worklets` | Reanimated 4 needs it to run code on the UI thread. Reanimated 3 doesn't use it. |
+| `react-native-gesture-handler` | Detects the pan gesture. |
+
+`react-native-graph-skia` declares Skia, Gesture Handler and Reanimated as peer dependencies, next to React and React Native. It imports all of them, even for static graphs, so install them yourself. These versions are supported:
+
+| Package | Supported versions |
+| --- | --- |
+| `@shopify/react-native-skia` | 0.1.233 to 2.14 |
+| `react-native-gesture-handler` | 2.5.0 or later, including 3 |
+| `react-native-reanimated` | 3 or 4 |
+
+The peer dependencies declare Skia 0.1.233 or later and Gesture Handler 2.5.0 or later. Reanimated, React and React Native accept any version.
+
+The graph imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version doesn't import, so install `@shopify/react-native-skia`. Its last release is 2.14.
+
+Reanimated 4 needs the New Architecture and `react-native-worklets`, with `react-native-worklets/plugin` in your Babel config. Reanimated 3 doesn't use Worklets and needs `react-native-reanimated/plugin` instead. The graph doesn't import Worklets itself.
+
+The repository tests with Skia 2.6.2 and Gesture Handler 2.32, and CI also type-checks the Skia renderer against Skia 2.14 and Gesture Handler 3.3. See [supported platforms](/docs/supported-platforms#versions-the-repository-tests-with) for the other versions.
+
+## Draw a custom selection dot
+
+The graph draws the selection dot inside its Skia `Canvas`. A custom `SelectionDot` component therefore returns Skia elements. It receives `SelectionDotProps`: the position of the dot and whether the gesture is active, as Reanimated shared values, plus the line color and thickness.
+
+This dot from the example app draws a flat circle that grows when the gesture starts:
+
+```tsx
+import { useCallback } from 'react'
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated'
+import { Circle } from '@shopify/react-native-skia'
+import type { SelectionDotProps } from 'react-native-graph'
+
+export function FlatSelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+}: SelectionDotProps) {
+  const radius = useSharedValue(0)
+
+  const setIsActive = useCallback(
+    (active: boolean) => {
+      radius.value = withSpring(active ? 5 : 0, {
+        mass: 1,
+        stiffness: 1000,
+        damping: 50,
+        velocity: 0,
+      })
+    },
+    [radius],
+  )
+
+  useAnimatedReaction(
+    () => isActive.value,
+    (active) => {
+      runOnJS(setIsActive)(active)
+    },
+    [isActive, setIsActive],
+  )
+
+  return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
+}
+```
+
+Pass it as `SelectionDot={FlatSelectionDot}` on an animated graph with `enablePanGesture`. See [Customize the selection dot](/docs/guides/selection-dot).
+
+## Colors
+
+`color` takes a React Native color string. The graph parses it with React Native's `processColor` to derive the fade-in and indicator colors, so hex with or without alpha, `rgb()`, `rgba()`, `hsl()` and named colors such as `'red'` all work. A string React Native can't parse throws `react-native-graph: "<color>" is not a valid color!` when the graph renders, on static and animated graphs alike.
+
+`gradientFillColors` takes Skia `Color` values, such as CSS color strings. The example app uses hex strings with an alpha byte, such as `'#7476df5D'`. One color fills solid, and an empty array draws no fill.
+
+## The web
+
+On the web, React Native graphs draw with Skia only, because react-native-tgfx has no web support. React Native Skia's web API exists only after CanvasKit, Skia's WebAssembly build, has loaded, so load it before any module that imports the graph. The example app's `index.web.js` loads CanvasKit with `LoadSkiaWeb` and only then imports the app:
+
+```js
+import { registerRootComponent } from 'expo'
+import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web'
+
+LoadSkiaWeb({ locateFile: (file) => `/${file}` }).then(async () => {
+  const { default: App } = await import('./src/App')
+  registerRootComponent(App)
+})
+```
+
+`locateFile` points at the site's root, so the example's `web` and `export:web` scripts first run `setup-skia-web public`, a command from React Native Skia that copies `canvaskit.wasm` into the `public` folder. See the web instructions in the [React Native Skia documentation](https://github.com/Shopify/react-native-skia) for other setups.

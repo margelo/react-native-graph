@@ -1,0 +1,4 @@
+{
+  "title": "Renderers",
+  "pages": ["index", "skia", "tgfx"]
+}
