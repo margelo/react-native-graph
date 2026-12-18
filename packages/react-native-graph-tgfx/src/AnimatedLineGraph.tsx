@@ -185,8 +185,8 @@ export function AnimatedLineGraph({
   const indicatorX = useDerivedValue(
     () => Math.floor(lineWidth) + horizontalPadding
   );
-  const indicatorY = useDerivedValue(
-    () => getYForX(commands.value, indicatorX.value) || 0
+  const indicatorY = useDerivedValue(() =>
+    enableIndicator ? getYForX(commands.value, indicatorX.value) || 0 : 0
   );
 
   const indicatorPulseColor = useMemo(
