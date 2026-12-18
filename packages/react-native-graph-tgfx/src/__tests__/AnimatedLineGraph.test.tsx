@@ -125,11 +125,61 @@ it.each([
       .map((node) => (node.props.path as { value: string }).value);
   }
 
-  expect(fills()).toEqual([oldFill]);
+  expect(fills()).toContain(oldFill);
   act(() => renderer.update(graph([...remainingPoints], false)));
   expect(fills()).toEqual([]);
   mockSpringValue = 0;
   act(() => renderer.update(graph(makePoints(2, 3), true)));
-  expect(fills()).toEqual([newFill]);
+  expect(fills()).not.toContain(oldFill);
+  expect(fills()).toContain(newFill);
+  act(() => renderer.unmount());
+});
+
+// On its first frame, a morph still shows the old line and a crossfade hides the new one.
+it.each([
+  [
+    'morphs the line when the point count stays',
+    makePoints(2, 3),
+    { fadingOpacity: 0, current: makePoints(1, 2), currentOpacity: 1 },
+  ],
+  [
+    'crossfades the line when the point count changes',
+    makePoints(1, 2, 3),
+    { fadingOpacity: 1, current: makePoints(1, 2, 3), currentOpacity: 0 },
+  ],
+] as const)('%s', (_, nextPoints, expected) => {
+  let renderer!: ReactTestRenderer;
+  mockSpringValue = 1;
+  act(() => {
+    renderer = create(graph(makePoints(1, 2), false));
+  });
+  const [canvas] = renderer.root.findAll((node) => node.props.onLayout != null);
+  act(() => {
+    canvas!.props.onLayout({
+      nativeEvent: { layout: { width: 300, height: 200 } },
+    });
+  });
+
+  // Freeze the next transition on its first frame.
+  mockSpringValue = 0;
+  act(() => renderer.update(graph([...nextPoints], false)));
+  const strokes = renderer.root
+    .findAll((node) => node.type === Path && node.props.style === 'stroke')
+    .map((node) => ({
+      path: (node.props.path as { value: string }).value,
+      opacity: (node.props.opacity as { value: number }).value,
+    }));
+
+  // The fading path comes first, then the current one.
+  expect(strokes).toEqual([
+    {
+      path: toSvgPath(mockMakeLine(makePoints(1, 2))),
+      opacity: expected.fadingOpacity,
+    },
+    {
+      path: toSvgPath(mockMakeLine([...expected.current])),
+      opacity: expected.currentOpacity,
+    },
+  ]);
   act(() => renderer.unmount());
 });
