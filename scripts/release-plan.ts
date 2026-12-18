@@ -77,6 +77,7 @@ export function validateReleaseVersions(version: string): void {
   for (const [path, fields] of [
     ['package.json', ['version']],
     ['packages/react-native-graph-skia/package.json', ['version']],
+    ['packages/react-native-graph-tgfx/package.json', ['version']],
     [
       'packages/react-native-graph/package.json',
       ['version', 'dependencies.react-native-graph-skia'],

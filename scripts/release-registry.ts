@@ -8,6 +8,7 @@ import {
 /** Packages published together, in dependency order. Each package lives in packages/<name>. */
 export const releasePackages = [
   'react-native-graph-skia',
+  'react-native-graph-tgfx',
   'react-native-graph',
 ];
 
