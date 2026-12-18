@@ -260,7 +260,7 @@
 
     "nitro-ui-dev": ["nitro-ui-dev@0.6.1", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" } }, "sha512-zO1BpdO2Ypz6jIHeIxKX6ZQu99ucbEjvxmyaLE/5Llcxd2rIDpLldQaEiziQd0zLVHrMwwGEYSY6v6VghjCjyg=="],
 
-    "nitro-ui-graph": ["nitro-ui-graph@file:../../packages/nitro-ui-graph", { "peerDependencies": { "nitro-ui-tgfx": ">=0.5.0", "react": ">=19.2.0" } }],
+    "nitro-ui-graph": ["nitro-ui-graph@file:../../packages/nitro-ui-graph", { "peerDependencies": { "nitro-ui-core": ">=0.6.1", "nitro-ui-tgfx": ">=0.5.0", "react": ">=19.2.0" } }],
 
     "nitro-ui-harness": ["nitro-ui-harness@0.6.1", "", { "dependencies": { "nitro-networking": "0.6.1", "nitro-ui-bundler": "0.6.1", "nitro-ui-core": "0.6.1", "nitro-ui-dev": "0.6.1", "nitro-ui-renderer": "0.6.1", "nitro-ui-runtime": "0.6.1", "react": "19.3.0", "rolldown": "1.3.4", "zod": "4.6.7" } }, "sha512-GonbSvF8X3dSuJQp6+GmMHp07CveGOuRC8/QV7Gm+34qLzi0O5wejSY1qDJr3RYIapdwJ5LXRmXXkOOqcRvvsQ=="],
 

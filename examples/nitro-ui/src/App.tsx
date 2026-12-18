@@ -49,6 +49,7 @@ export function App() {
           width={width}
           height={GRAPH_HEIGHT}
           color={COLOR}
+          animated
           gradientFillColors={
             isGradientEnabled ? [`${COLOR}5D`, `${COLOR}00`] : undefined
           }
