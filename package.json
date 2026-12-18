@@ -13,6 +13,7 @@
     "clean": "bun graph clean",
     "prepare": "bun graph prepare",
     "typecheck": "tsc --build",
+    "typecheck:compat": "bun install --cwd compat --frozen-lockfile --ignore-scripts && tsc -p compat",
     "release": "bun graph release",
     "test": "bun graph test",
     "test:release": "node --test scripts/*.test.ts",

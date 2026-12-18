@@ -1,0 +1,6 @@
+{
+  "name": "no-binaries",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stands in for Skia's native prebuilts, which a typecheck does not need."
+}

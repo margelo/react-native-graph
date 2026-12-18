@@ -17,6 +17,10 @@ on:
       ref:
         type: string
         default: ''
+      # Older release tags can predate checks added to CI.
+      resume:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +58,10 @@ jobs:
 
       - name: Typecheck files
         run: bun typecheck
+
+      - name: Typecheck against Skia 2.14 and Gesture Handler 3
+        if: ${{ !inputs.resume || hashFiles('compat/package.json') != '' }}
+        run: bun run typecheck:compat
 
       - name: Run unit tests
         run: bun run test

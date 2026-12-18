@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "include": ["../package/src"],
+  "exclude": ["../package/src/__tests__"],
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@shopify/react-native-skia": ["./node_modules/@shopify/react-native-skia"],
+      "react-native-gesture-handler": ["./node_modules/react-native-gesture-handler"],
+      "react": ["../node_modules/@types/react"]
+    }
+  }
+}
