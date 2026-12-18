@@ -1,0 +1,65 @@
+---
+title: Paths and sampling
+description: How the graph turns points into a smooth line, and what checkExactPoints changes.
+---
+
+The graph doesn't draw straight segments between your points. It builds one smooth curve from them, and by default it skips points that sit too close together on the canvas to tell apart. This page explains both, so you can tell why the line looks the way it does and when to change `checkExactPoints`.
+
+Distances on this page are in dp, the density-independent unit that React Native layout sizes use.
+
+## The smooth curve
+
+The line starts exactly at the first point and ends exactly at the last point. Between them, the curve passes near each point instead of through it: every point pulls the line toward its value, weighted against its two neighbors. This has three effects you can see:
+
+- The line has no sharp corners.
+- Peaks and dips draw flatter than their values. A single spike between two equal neighbors reaches about two thirds of its height above them.
+- A label that shows the highest value can sit above the line's highest spot.
+
+The graph has no option for straight segments between points.
+
+## What `checkExactPoints` does
+
+The name suggests that `true` draws every point. It's the other way around: `true` samples the points, and `false` draws all of them.
+
+| `checkExactPoints` | Points in the line |
+| --- | --- |
+| `true`, the default | The first and last points, plus each point that lies at least 2 dp to the right of the last point the graph kept. The graph skips the others. |
+| `false` | Every point inside the range, each at the position of its own date. |
+
+The graph measures those 2 dp across the canvas's full width, padding included. Graphs with the same width therefore keep the same points, whatever their padding.
+
+When every point has the same date, sampling keeps the first point, the lowest value, the highest value and the last point, and draws them as a vertical line. With `false`, the vertical line runs through every point.
+
+## Dense data
+
+With sampling, the size of the line depends on the graph's width, not on the length of your list. A graph 300 dp wide draws at most about 150 points, whether you pass 200 points or 10,000.
+
+Sampling can hide a short spike. If several points fall within 2 dp and one of them spikes, the graph can skip the spike and keep its flat neighbors. Two ways to keep it:
+
+- Set `checkExactPoints={false}`. The line then holds every point, so a long list makes a long path that takes more work to build, draw and morph.
+- Reduce the data yourself before you pass it, for example to the lowest and highest price of each hour, and keep sampling on.
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  checkExactPoints={false}
+/>
+```
+
+For many graphs on one screen or very long lists, see [draw large datasets and many graphs](/docs/guides/large-datasets).
+
+## Irregular timestamps
+
+The horizontal position comes from each point's date, so uneven spacing stays visible. Daily closing prices without weekends draw a wider gap from Friday to Monday, and the curve spans it in one longer bend. Sampling works on these positions too: points that crowd together collapse to one every 2 dp, and isolated points stay.
+
+## How the selection dot follows the curve
+
+On the animated graph with the pan gesture, the [selection dot](/docs/concepts/gestures-and-selection) sits on the drawn curve at the finger's horizontal position. It doesn't jump to the selected point. `onPointSelected` reports the point whose horizontal position is closest to the finger, chosen from every point inside the range, including points that sampling skipped.
+
+Because the curve rounds points off, the dot's height can differ a little from the value that `onPointSelected` reports. Show the reported point's `value` in your interface, not a value read from the dot's position.
+
+## On NitroUI
+
+`nitro-ui-graph` builds the same curve with the same sampling, and `checkExactPoints` works the same way. Its distances are in NitroUI layout units.

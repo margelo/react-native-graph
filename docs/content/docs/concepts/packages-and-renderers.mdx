@@ -1,0 +1,63 @@
+---
+title: Packages and renderers
+description: How the react-native-graph packages relate to each other, and why they share one version.
+---
+
+react-native-graph is a set of npm packages, one for each platform and renderer. The platform is React Native or NitroUI. The renderer is the graphics library that draws the line: Skia or TGFX. Every package uses the same path math, so the same points draw the same line in each.
+
+> [!NOTE]
+> 2.0 is not released. On npm, `react-native-graph` installs 1.5.0, and the other packages have only a 0.0.0 placeholder. See [getting started](/docs) for how to try 2.0.
+
+## The packages
+
+| Package | Platform | Renderer | What it is |
+| --- | --- | --- | --- |
+| `react-native-graph` | React Native | Skia | Re-exports `react-native-graph-skia`. Apps that import from `react-native-graph` 1.x keep their imports. |
+| `react-native-graph-skia` | React Native | Skia | The Skia renderer. |
+| `react-native-graph-tgfx` | React Native | TGFX | The TGFX renderer, with the same props as the Skia renderer. |
+| `nitro-ui-graph` | NitroUI | TGFX | The graph for NitroUI apps, with its own props and fewer features. |
+
+To pick between Skia and TGFX on React Native, see [choose a renderer](/docs/renderers).
+
+## The shared path math
+
+The code that places points, builds the curve, samples points, picks the selected point and blends a morph lives in one place in the repository. It isn't published on its own. Each package ships its own copy, so you don't install anything extra for it.
+
+Two packages at the same version contain the same path math. A fix to it reaches your app when you upgrade the package you use.
+
+## What changes with the renderer
+
+On React Native, both renderers export the same names: `LineGraph`, `SelectionDot`, and the types `GraphPoint`, `LineGraphProps` and `SelectionDotProps`. They take the same props. These things differ:
+
+- A custom `SelectionDot` draws inside the graph's canvas, so it uses the renderer's own elements, such as Skia's `Circle` or react-native-tgfx's `Circle`.
+- `gradientFillColors` takes the renderer's color type. TGFX accepts CSS color strings, `0xAARRGGBB` numbers and `[r, g, b, a]` components.
+- TGFX needs the New Architecture and a native build. It doesn't run in Expo Go or on the web.
+- Some behavior differs: `selectionDotShadowColor`, gradient fills with fewer than two colors, empty points, and when `onGestureEnd` and `onLayout` run. [TGFX](/docs/renderers/tgfx#differences-from-skia) lists the details.
+
+An app can install both React Native packages and pick a renderer per screen. The example app in `examples/react-native` does this.
+
+`nitro-ui-graph` exports `LineGraph`, `SelectionDot`, and the types `LineGraphProps`, `SelectionDotProps`, `GraphPoint` and `GraphRange`. It takes a numeric `width` and `height`, NitroUI's `layout` and `style`, and has no pan gesture. See [static and animated graphs](/docs/concepts/static-and-animated-graphs) for what it draws.
+
+## The libraries each package needs
+
+Your app installs the renderer and the libraries the graph uses next to the graph package:
+
+| Package | Your app also installs |
+| --- | --- |
+| `react-native-graph`, `react-native-graph-skia` | `@shopify/react-native-skia` 0.1.233 to 2.14, `react-native-reanimated` 3 or 4, `react-native-gesture-handler` 2.5.0 or later. With Reanimated 4, also `react-native-worklets`. |
+| `react-native-graph-tgfx` | `react-native-tgfx` 0.3.0 or later, `react-native-nitro-modules`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler` |
+| `nitro-ui-graph` | `nitro-ui-core` 0.6.1 or later, `nitro-ui-tgfx` 0.5.0 or later, `react` 19.2.0 or later |
+
+`nitro-ui-graph` ships TypeScript source, which NitroUI's bundler compiles.
+
+The install pages walk through each setup: [install on React Native](/docs/react-native) and [install on NitroUI](/docs/nitro-ui).
+
+## One version for every package
+
+All published packages release together under one version number. `react-native-graph` depends on `react-native-graph-skia` at exactly its own version.
+
+- Install every graph package in your app at the same version.
+- Upgrade them together.
+- Import the Skia renderer from one package. If you add `react-native-graph-skia` next to `react-native-graph` at a different version, your app bundles two copies of the Skia renderer.
+
+To move an app from 1.x, see [upgrade from 1.x to 2.0](/docs/guides/upgrade-to-v2).

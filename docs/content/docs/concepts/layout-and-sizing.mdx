@@ -1,0 +1,89 @@
+---
+title: Layout and sizing
+description: How the graph gets its size, what the padding and axis label rows take from it, and why NitroUI needs a numeric size.
+---
+
+On React Native, the graph fills the view you style and measures itself. On NitroUI, you pass its size as numbers. In both, padding and label rows take space from that size before the line gets the rest.
+
+Sizes on this page are in dp, the density-independent unit that React Native layout sizes use.
+
+## Size on React Native
+
+`LineGraph` renders a root `View` that gets your `style` and other `View` props. The graph draws into the size that view ends up with, so give it a height. Without one, the view has no height and the line has no room. Its width follows the usual rules of the parent, so in a column it stretches to the parent's width.
+
+Any way of sizing a view works: a fixed height, `flex` inside a parent with a height, or `aspectRatio`:
+
+```tsx
+<LineGraph
+  style={{ width: '100%', aspectRatio: 1.4 }}
+  points={priceHistory}
+  color="#4484B2"
+/>
+```
+
+The graph reads its size from layout, rounded to whole dp, and draws once it has a size. When the size changes, for example after a rotation, it rebuilds the line. The animated graph morphs to the new shape.
+
+An `onLayout` you pass runs on every graph except the static graph of `react-native-graph-tgfx`. The static Skia graph calls it after it reads its own size, and the animated graphs pass it to their root view.
+
+> [!NOTE]
+> The static graph of `react-native-graph-tgfx` handles `onLayout` on its root view itself, so an `onLayout` you pass to it doesn't run. Wrap the graph in your own `View` to measure it.
+
+On `react-native-graph`, the Skia canvas mounts only once the graph's view has a nonzero width and height. Until then the graph renders no canvas.
+
+## Padding
+
+Padding is space inside the canvas between its edges and the line. The line's drawing area is the canvas minus the padding on each side. The start and end of the range sit at the left and right edges of the drawing area, and its lowest and highest values at the bottom and top. [Points and ranges](/docs/concepts/points-and-ranges) explains the range.
+
+| Graph | Horizontal padding | Vertical padding |
+| --- | --- | --- |
+| Static | `lineThickness` | `lineThickness` |
+| Animated | `horizontalPadding`. Defaults to `10` with `enableIndicator`, otherwise `0`. | `verticalPadding`. Defaults to `lineThickness`. |
+
+The static graph pads by the line's thickness so that the round ends of the line stay inside the canvas. You can't change its padding.
+
+The animated graph has no horizontal padding by default, so its line starts and ends at the canvas edges. There, the canvas cuts off half of the line's round end, and half of the selection dot when the finger reaches an edge. The built-in selection dot has a radius of 5 dp. Add padding to keep the dot whole:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  animated={true}
+  enablePanGesture={true}
+  horizontalPadding={8}
+  verticalPadding={8}
+/>
+```
+
+The gradient fill still reaches the bottom edge of the canvas, whatever the vertical padding.
+
+Padding doesn't change which points sampling keeps. Sampling measures distances across the canvas's full width, as [paths and sampling](/docs/concepts/paths-and-sampling) explains.
+
+## Axis label rows
+
+`TopAxisLabel` and `BottomAxisLabel` work only on the animated graph. Each one adds a row for your label component above or below the canvas. Each row is 17 dp tall, and the graph adds 20 dp of padding on that side. Both come out of the height you give the graph, so the canvas shrinks.
+
+With `style={{ height: 200 }}` and both labels, the canvas is 126 dp tall: 200 minus two rows of 17 and two paddings of 20.
+
+The row has a fixed height. Your component positions and styles the label inside it, and a taller label doesn't get more room. See [add axis labels](/docs/guides/axis-labels) for an example.
+
+## Size on NitroUI
+
+NitroUI can't report a view's measured size, so `nitro-ui-graph` can't measure itself. Pass `width` and `height` as numbers in NitroUI layout units. The graph throws an error when either one is missing, negative or not a finite number.
+
+```tsx
+import { LineGraph } from 'nitro-ui-graph'
+
+<LineGraph
+  points={priceHistory}
+  width={360}
+  height={300}
+  color="#4484B2"
+/>
+```
+
+The `layout` prop applies on top of `width` and `height`. Numeric `width` and `height` in `layout` replace the props, limited by numeric minimum and maximum sizes. Sizes that the parent computes, such as percentages, `flex` and `aspectRatio`, still size the canvas, but the line keeps drawing at the `width` and `height` props. Keep those props equal to the size the canvas ends up with, or the line is too short or cut off.
+
+The graph rebuilds the line for a new size only when these numbers change, not when the parent's computed size changes. Both graphs pad by `lineThickness` on every side, and NitroUI has no padding props or axis labels.
+
+To follow screen size changes such as a rotation, see [size the graph on NitroUI](/docs/guides/nitro-ui-sizing).

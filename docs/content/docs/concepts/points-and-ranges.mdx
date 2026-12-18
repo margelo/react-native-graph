@@ -1,0 +1,114 @@
+---
+title: Points and ranges
+description: How the graph places your points on the canvas, infers its range, and what a custom range changes.
+---
+
+The graph draws one line through a list of points. A point's date sets its horizontal position and its value sets its vertical position. The range is the span of dates and values that the canvas shows. The graph takes the range from your points unless you set it with `range`.
+
+## Points
+
+Each point is a `GraphPoint` with a `Date` and a number:
+
+```tsx
+import type { GraphPoint } from 'react-native-graph'
+
+const priceHistory: GraphPoint[] = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+]
+```
+
+The graph doesn't fetch or convert data. Build the list from your API, state, or local data. The horizontal axis is always time, so the graph has no categories or string labels on it.
+
+### Order points from oldest to newest
+
+The graph reads the first point as the start of the time axis and the last point as its end. It doesn't sort the list. A list in another order draws wrong:
+
+- A list from newest to oldest draws mirrored, with the newest point on the left.
+- A shuffled list makes the line double back, and the graph drops every point dated before the first point or after the last one.
+
+The pan gesture also expects this order when it looks for the point under the finger. Sort the list once when you build it:
+
+```ts
+const sortedHistory = [...priceHistory].sort(
+  (a, b) => a.date.getTime() - b.date.getTime(),
+)
+```
+
+## How points map to the canvas
+
+The graph maps both axes linearly onto its drawing area, the canvas minus its padding. [Layout and sizing](/docs/concepts/layout-and-sizing) explains the padding.
+
+- The start of the date range sits at the left edge and its end at the right edge. Time sets the spacing, not the position in the list, so a weekend without prices leaves a wider gap than a weekday.
+- The lowest value of the range sits at the bottom edge and the highest at the top.
+
+The line passes through the first and last points. Between them it rounds each point off, so it can stay below a peak's value. [Paths and sampling](/docs/concepts/paths-and-sampling) explains the curve.
+
+## Lists with few points or equal values
+
+| Points | What the graph draws |
+| --- | --- |
+| None, or none inside the range | The static graph, the animated `react-native-graph` graph and every graph on NitroUI draw nothing. The animated `react-native-graph-tgfx` graph draws a flat line across its vertical middle until the first points arrive. If the list becomes empty later, it keeps showing the last line. |
+| One point | A dot as wide as the line, in the middle of the canvas. An `x` range moves it to its date and a `y` range to its value. |
+| Several points with the same value | A horizontal line across the vertical middle. With a `y` range, the line sits at its value. |
+| Several points with the same date | A vertical line across the horizontal middle. With an `x` range, the line sits at its date. |
+
+## The inferred range
+
+Without `range`, the graph sets each axis from your points:
+
+- The date range runs from the first point's date to the last point's date.
+- The value range runs from the lowest value to the highest value.
+
+Your data fills the drawing area. When new points arrive with a higher maximum, the whole line rescales to fit.
+
+## Set a custom range
+
+![A graph whose date range runs past its last point, which leaves the right side empty](/img/range.png)
+
+`range` overrides one axis or both:
+
+```ts
+interface GraphRange {
+  x?: { min: Date; max: Date }
+  y?: { min: number; max: number }
+}
+```
+
+Set either axis alone and the graph infers the other from your points. An axis you set needs both `min` and `max`. This graph shows all of August with the price on an inferred value range, so the line covers only the days with data:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  range={{
+    x: {
+      min: new Date('2026-08-01T00:00:00Z'),
+      max: new Date('2026-08-31T00:00:00Z'),
+    },
+  }}
+/>
+```
+
+A fixed `y` range keeps the scale steady between data sets, for example from 0 to the highest price you expect. Small changes then look small instead of filling the whole height.
+
+On the animated graph, keep the same `range` object between renders, for example with `useMemo`. A new object starts a new morph. See [static and animated graphs](/docs/concepts/static-and-animated-graphs).
+
+### Points outside the range
+
+- Points outside the `x` range are dropped. The graph doesn't draw them, and the pan gesture can't select them.
+- Points outside the `y` range are still drawn. Their part of the line runs past the top or bottom edge of the canvas, where the canvas cuts it off. Pick a `y` range that holds all your values.
+
+### The `GraphRange` type on React Native
+
+`nitro-ui-graph` exports the `GraphRange` type. `react-native-graph`, `react-native-graph-skia` and `react-native-graph-tgfx` don't. Derive it from the props type:
+
+```ts
+import type { LineGraphProps } from 'react-native-graph'
+
+type GraphRange = NonNullable<LineGraphProps['range']>
+```
+
+For a step-by-step example, see [set a custom range](/docs/guides/custom-range).

@@ -1,0 +1,11 @@
+{
+  "title": "Concepts",
+  "pages": [
+    "points-and-ranges",
+    "paths-and-sampling",
+    "static-and-animated-graphs",
+    "packages-and-renderers",
+    "gestures-and-selection",
+    "layout-and-sizing"
+  ]
+}
