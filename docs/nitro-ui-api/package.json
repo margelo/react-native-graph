@@ -1,0 +1,11 @@
+{
+  "name": "nitro-ui-graph",
+  "private": true,
+  "typedocOptions": {
+    "entryPoints": [
+      "../../packages/nitro-ui-graph/src/index.ts"
+    ],
+    "tsconfig": "./tsconfig.json",
+    "skipErrorChecking": true
+  }
+}
