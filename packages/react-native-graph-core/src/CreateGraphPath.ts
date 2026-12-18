@@ -1,5 +1,6 @@
 import { PathVerb } from './PathCommand';
 import type { PathCommand, Point } from './PathCommand';
+import type { GraphCurve } from './GraphProps';
 
 const PIXEL_RATIO = 2;
 
@@ -52,6 +53,8 @@ type GraphPathConfig = {
   range: GraphPathRange;
   /** Sample points by default. Set to false to use every point. */
   checkExactPoints?: boolean;
+  /** Linear connects every point in order with straight segments. */
+  curve?: GraphCurve;
 };
 
 type GraphPathConfigWithGradient = GraphPathConfig & {
@@ -216,6 +219,7 @@ function createGraphPathBase({
   canvasWidth: width,
   shouldFillGradient,
   checkExactPoints = true,
+  curve = 'bezier',
 }: GraphPathConfigWithGradient | GraphPathConfigWithoutGradient):
   | PathCommand[]
   | GraphPathWithGradient {
@@ -265,7 +269,9 @@ function createGraphPathBase({
     }
   }
 
-  if (!checkExactPoints) {
+  const isLinear = curve === 'linear';
+
+  if (isLinear || !checkExactPoints) {
     graphData.forEach((_point, index) => addPointAtDate(index));
   } else if (allPointsShareDate) {
     const indices = [
@@ -295,6 +301,11 @@ function createGraphPathBase({
       path.push([PathVerb.Move, point.x, point.y]);
       // A lone moveTo strokes nothing; a zero-length segment draws a round-capped dot.
       if (points.length === 1) path.push(createCubicTo(point));
+      continue;
+    }
+
+    if (isLinear) {
+      path.push([PathVerb.Line, point.x, point.y]);
       continue;
     }
 
