@@ -65,7 +65,10 @@ export type AnimatedLineGraphProps = BaseLineGraphProps & {
    */
   enablePanGesture?: boolean;
   /**
-   * The color of the selection dot when the user is panning the graph.
+   * Color of the built-in selection dot's halo while the user is panning the graph.
+   * Custom `SelectionDot` components don't receive it.
+   *
+   * @default '#333333'
    */
   selectionDotShadowColor?: string;
   /**

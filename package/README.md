@@ -33,11 +33,56 @@
 ## Installation
 
 <pre>
-yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a> # Reanimated requires <a href="https://github.com/software-mansion/react-native-reanimated/tree/main/packages/react-native-worklets">react-native-worklets</a>
-yarn add <a href="https://github.com/software-mansion/react-native-gesture-handler">react-native-gesture-handler</a>
-yarn add <a href="https://github.com/Shopify/react-native-skia">@shopify/react-native-skia</a>
 yarn add <b>react-native-graph</b>
+yarn add <a href="https://github.com/Shopify/react-native-skia">@shopify/react-native-skia</a>
+yarn add <a href="https://github.com/software-mansion/react-native-gesture-handler">react-native-gesture-handler</a>
+yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a>
 </pre>
+
+react-native-graph needs these peer dependencies:
+
+| Package                        | Supported versions   |
+| ------------------------------ | -------------------- |
+| `@shopify/react-native-skia`   | 0.1.233 to 2.14      |
+| `react-native-gesture-handler` | 2.5.0 or later       |
+| `react-native-reanimated`      | 3 or 4               |
+
+react-native-graph imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
+
+### Reanimated 3 or 4
+
+- **Reanimated 4** requires the New Architecture and [react-native-worklets](https://github.com/software-mansion/react-native-reanimated/tree/main/packages/react-native-worklets). Install the Worklets version that your Reanimated version lists, and add `react-native-worklets/plugin` to your Babel config.
+- **Reanimated 3** does not use react-native-worklets. Add `react-native-reanimated/plugin` to your Babel config.
+
+react-native-graph does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
+
+### Gesture Handler root view
+
+The animated graph uses a Gesture Handler `GestureDetector`, which only receives touches inside a `GestureHandlerRootView`. Wrap your app's root in it once:
+
+```tsx
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+export function App() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Your app */}
+    </GestureHandlerRootView>
+  );
+}
+```
+
+### Expo
+
+Let Expo pick the versions that match your SDK:
+
+```sh
+npx expo install react-native-graph @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
+```
+
+Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you.
+
+The [Expo example](https://github.com/margelo/react-native-graph/tree/main/example) runs in Expo Go with Expo SDK 57. Start it from its `example` directory and open it in Expo Go to try the graph without building a custom development client.
 
 ## Usage
 
@@ -85,7 +130,7 @@ function App() {
 | `onPointSelected`         | `(point: GraphPoint) => void`              | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing reaches a different point.                                                                                       |
 | `onGestureEnd`            | `() => void`                               | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing ends.                                                                                                            |
 | `SelectionDot`            | `ComponentType<SelectionDotProps> \| null` | Built-in `SelectionDot`                            | `animated={true}` | Renders the current scrub position. Pass `null` to hide it.                                                                            |
-| `selectionDotShadowColor` | `string`                                   | `undefined`                                        | `animated={true}` | Currently unused. This prop has no visual effect.                                                                                      |
+| `selectionDotShadowColor` | `string`                                   | `#333333`                                          | `animated={true}` | Colors the halo around the built-in selection dot. Custom `SelectionDot` components don't receive it.                                 |
 | `horizontalPadding`       | `number`                                   | `10` when the indicator is enabled, otherwise `0`  | `animated={true}` | Adds space to both horizontal edges of the drawing area.                                                                               |
 | `verticalPadding`         | `number`                                   | The value of `lineThickness`                       | `animated={true}` | Adds space to both vertical edges of the drawing area.                                                                                 |
 | `enableIndicator`         | `boolean`                                  | `false`                                            | `animated={true}` | Shows an indicator at the last graph point.                                                                                            |

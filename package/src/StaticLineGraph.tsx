@@ -1,5 +1,5 @@
 import { Canvas, LinearGradient, Path, vec } from '@shopify/react-native-skia';
-import { getSixDigitHex } from './utils/getSixDigitHex';
+import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
@@ -17,6 +17,8 @@ export function StaticLineGraph({
   color,
   lineThickness = 3,
   enableFadeInMask,
+  gradientFillColors: _gradientFillColors,
+  onLayout: onGraphLayout,
   style,
   checkExactPoints = true,
   ...props
@@ -25,11 +27,12 @@ export function StaticLineGraph({
   const [height, setHeight] = useState(0);
 
   const onLayout = useCallback(
-    ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-      setWidth(Math.round(layout.width));
-      setHeight(Math.round(layout.height));
+    (event: LayoutChangeEvent) => {
+      setWidth(Math.round(event.nativeEvent.layout.width));
+      setHeight(Math.round(event.nativeEvent.layout.height));
+      onGraphLayout?.(event);
     },
-    []
+    [onGraphLayout]
   );
 
   const pathRange: GraphPathRange = useMemo(
@@ -37,10 +40,10 @@ export function StaticLineGraph({
     [allPoints, range]
   );
 
-  const pointsInRange = useMemo(
-    () => getPointsInRange(allPoints, pathRange),
-    [allPoints, pathRange]
-  );
+  const pointsInRange = useMemo(() => {
+    if (width <= 2 * lineThickness || height <= 2 * lineThickness) return [];
+    return getPointsInRange(allPoints, pathRange);
+  }, [allPoints, height, lineThickness, pathRange, width]);
 
   const path = useMemo(
     () =>
@@ -57,11 +60,15 @@ export function StaticLineGraph({
   );
 
   const gradientColors = useMemo(
-    () => [`${getSixDigitHex(color)}00`, `${getSixDigitHex(color)}ff`],
+    () => [getColorWithAlpha(color, 0), getColorWithAlpha(color, 1)],
     [color]
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
+
+  if (width <= 0 || height <= 0) {
+    return <View {...props} style={style} onLayout={onLayout} />;
+  }
 
   return (
     <View {...props} style={style} onLayout={onLayout}>

@@ -21,6 +21,15 @@ interface GraphPathBuilder {
 // SkPath before Skia v3, where paths are mutated in place.
 type MutableSkPath = SkPath & Omit<GraphPathBuilder, 'build'>;
 
+// The Skia type has no PathBuilder before @shopify/react-native-skia 2.6.0,
+// so it is declared optional here. Path keeps this from being a weak type.
+type SkiaPathFactories = Pick<typeof Skia, 'Path'> & {
+  readonly PathBuilder?: {
+    Make(): GraphPathBuilder;
+    MakeFromPath(path: SkPath): GraphPathBuilder;
+  };
+};
+
 /**
  * Creates a path builder, optionally starting from an existing path.
  *
@@ -29,13 +38,14 @@ type MutableSkPath = SkPath & Omit<GraphPathBuilder, 'build'>;
  * Skia.PathBuilder, so we fall back to the mutable SkPath API there.
  */
 export function makePathBuilder(from?: SkPath): GraphPathBuilder {
-  if (Skia.PathBuilder != null) {
+  const skia: SkiaPathFactories = Skia;
+  if (skia.PathBuilder != null) {
     return from == null
-      ? Skia.PathBuilder.Make()
-      : Skia.PathBuilder.MakeFromPath(from);
+      ? skia.PathBuilder.Make()
+      : skia.PathBuilder.MakeFromPath(from);
   }
 
-  const path = (from == null ? Skia.Path.Make() : from.copy()) as MutableSkPath;
+  const path = (from == null ? skia.Path.Make() : from.copy()) as MutableSkPath;
   return {
     moveTo: (x, y) => path.moveTo(x, y),
     lineTo: (x, y) => path.lineTo(x, y),
@@ -122,6 +132,22 @@ export function getGraphPathRange(
   };
 }
 
+/** Whether the canvas leaves a positive area to draw the graph in. */
+export function hasDrawableArea({
+  canvasWidth,
+  canvasHeight,
+  horizontalPadding,
+  verticalPadding,
+}: Pick<
+  GraphPathConfig,
+  'canvasWidth' | 'canvasHeight' | 'horizontalPadding' | 'verticalPadding'
+>): boolean {
+  return (
+    canvasWidth - 2 * horizontalPadding > 0 &&
+    canvasHeight - 2 * verticalPadding > 0
+  );
+}
+
 export const getXPositionInRange = (
   date: Date,
   xRange: GraphXRange
@@ -150,6 +176,9 @@ export const getYPositionInRange = (
 ): number => {
   const diff = yRange.max - yRange.min;
   const y = value;
+
+  // A zero-height range (constant data or a single point) has no scale, so center it.
+  if (diff === 0) return 0.5;
 
   return (y - yRange.min) / diff;
 };
@@ -198,7 +227,11 @@ function createGraphPathBase({
   // Canvas height substracted by the vertical padding => Actual drawing height
   const drawingHeight = height - 2 * verticalPadding;
 
-  if (graphData[0] == null) return builder.build();
+  if (graphData[0] == null) {
+    const emptyPath = builder.build();
+    if (!shouldFillGradient) return emptyPath;
+    return { path: emptyPath, gradientPath: makePathBuilder().build() };
+  }
 
   const points: SkPoint[] = [];
 
@@ -207,19 +240,6 @@ function createGraphPathBase({
   const endX =
     getXInRange(drawingWidth, graphData[graphData.length - 1]!.date, range.x) +
     horizontalPadding;
-
-  const getGraphDataIndex = (pixel: number) =>
-    endX === startX
-      ? 0
-      : Math.round(
-          ((pixel - startX) / (endX - startX)) * (graphData.length - 1)
-        );
-
-  const getNextPixelValue = (pixel: number) => {
-    if (pixel === endX || pixel + PIXEL_RATIO < endX)
-      return pixel + PIXEL_RATIO;
-    return endX;
-  };
 
   const addPoint = (index: number, x: number) => {
     const value = graphData[index]!.value;
@@ -230,6 +250,13 @@ function createGraphPathBase({
 
     points.push({ x, y });
   };
+
+  const addPointAtDate = (index: number) =>
+    addPoint(
+      index,
+      getXInRange(drawingWidth, graphData[index]!.date, range.x) +
+        horizontalPadding
+    );
 
   let allPointsShareDate = false;
   let minValueIndex = 0;
@@ -260,48 +287,26 @@ function createGraphPathBase({
   }
 
   if (!checkExactPoints) {
-    graphData.forEach((point, index) =>
-      addPoint(
-        index,
-        getXInRange(drawingWidth, point.date, range.x) + horizontalPadding
-      )
-    );
+    graphData.forEach((_point, index) => addPointAtDate(index));
   } else if (allPointsShareDate) {
     const indices = [
       ...new Set([0, minValueIndex, maxValueIndex, graphData.length - 1]),
     ].sort((a, b) => a - b);
     indices.forEach((index) => addPoint(index, startX));
   } else {
-    for (
-      let pixel = startX;
-      startX <= pixel && pixel <= endX;
-      pixel = getNextPixelValue(pixel)
-    ) {
-      const index = getGraphDataIndex(pixel);
+    // Sample by each date's position on the whole canvas, so graphs with the
+    // same width keep the same points whatever their padding.
+    // Adapted from huytdps13400's time-based sampling in #135.
+    let lastSampledX = Number.NEGATIVE_INFINITY;
+    const lastIndex = graphData.length - 1;
+    graphData.forEach((point, index) => {
+      const sampledX = getXPositionInRange(point.date, range.x) * width;
+      const isBoundaryPoint = index === 0 || index === lastIndex;
+      if (!isBoundaryPoint && sampledX - lastSampledX < PIXEL_RATIO) return;
 
-      // Draw first point only on the very first pixel
-      if (index === 0 && pixel !== startX) continue;
-      // Draw last point only on the very last pixel
-
-      if (index === graphData.length - 1 && pixel !== endX) continue;
-
-      if (index !== 0 && index !== graphData.length - 1) {
-        // Only draw point, when the point is exact
-        const exactPointX =
-          getXInRange(drawingWidth, graphData[index]!.date, range.x) +
-          horizontalPadding;
-
-        const isExactPointInsidePixelRatio = Array(PIXEL_RATIO)
-          .fill(0)
-          .some((_value, additionalPixel) => {
-            return pixel + additionalPixel === exactPointX;
-          });
-
-        if (!isExactPointInsidePixelRatio) continue;
-      }
-
-      addPoint(index, pixel);
-    }
+      lastSampledX = sampledX;
+      addPointAtDate(index);
+    });
   }
 
   for (let i = 0; i < points.length; i++) {
@@ -310,6 +315,9 @@ function createGraphPathBase({
     // first point needs to start the path
     if (i === 0) {
       builder.moveTo(point.x, point.y);
+      // A lone moveTo strokes nothing; a zero-length segment draws a round-capped dot.
+      if (points.length === 1)
+        builder.cubicTo(point.x, point.y, point.x, point.y, point.x, point.y);
       continue;
     }
 
@@ -344,7 +352,7 @@ function createGraphPathBase({
 
   const gradientBuilder = makePathBuilder(path);
   gradientBuilder.lineTo(endX, height + verticalPadding);
-  gradientBuilder.lineTo(0 + horizontalPadding, height + verticalPadding);
+  gradientBuilder.lineTo(startX, height + verticalPadding);
   const gradientPath = gradientBuilder.build();
 
   return { path: path, gradientPath: gradientPath };

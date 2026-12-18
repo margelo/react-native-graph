@@ -19,6 +19,10 @@ on:
       ref:
         type: string
         default: ''
+      # Older release tags can predate checks added to CI.
+      resume:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,6 +61,10 @@ jobs:
       - name: Typecheck files
         run: bun typecheck
 
+      - name: Typecheck against Skia 2.14 and Gesture Handler 3
+        if: ${{ !inputs.resume || hashFiles('compat/package.json') != '' }}
+        run: bun run typecheck:compat
+
       - name: Run unit tests
         run: bun run test
 
@@ -91,5 +99,12 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Build example for Web
+      - name: Build example for Web on older release tags
+        if: ${{ inputs.resume && hashFiles('example/scripts/smoke-web.mjs') == '' }}
         run: bun example expo export --platform web
+
+      - name: Build and start example for Web
+        if: ${{ !inputs.resume || hashFiles('example/scripts/smoke-web.mjs') != '' }}
+        run: |
+          bun example export:web
+          bun example test:web

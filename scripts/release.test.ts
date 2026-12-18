@@ -495,6 +495,24 @@ test('only the post-check tag job creates releases', () => {
   assert.match(readRepositoryFile('scripts/tag-release.ts'), /createReleases/);
 });
 
+test('only resumed tags without the web smoke test use the original export', () => {
+  const releaseWorkflow = readRepositoryFile('.github/workflows/release.yml');
+  const ci = readRepositoryFile('.github/workflows/ci.yml');
+  assert.match(
+    workflowJob(releaseWorkflow, 'preflight'),
+    /resume: \$\{\{ inputs\.release_tag != '' \}\}/
+  );
+  const web = workflowJob(ci, 'build-web');
+  assert.match(
+    web,
+    /inputs\.resume && hashFiles\('example\/scripts\/smoke-web\.mjs'\) == '' \}\}\s+run: bun example expo export --platform web/
+  );
+  assert.match(
+    web,
+    /!inputs\.resume \|\| hashFiles\('example\/scripts\/smoke-web\.mjs'\) != '' \}\}\s+run: \|\s+bun example export:web\s+bun example test:web/
+  );
+});
+
 test('release checks build the requested commit', () => {
   const ci = readRepositoryFile('.github/workflows/ci.yml');
   for (const job of ['checks', 'build-library', 'build-web']) {
@@ -504,6 +522,19 @@ test('release checks build the requested commit', () => {
       `ci.yml ${job}`
     );
   }
+});
+
+test('only resumed tags without the new checks use the original release checks', () => {
+  const releaseWorkflow = readRepositoryFile('.github/workflows/release.yml');
+  const ci = readRepositoryFile('.github/workflows/ci.yml');
+  assert.match(
+    workflowJob(releaseWorkflow, 'preflight'),
+    /resume: \$\{\{ inputs\.release_tag != '' \}\}/
+  );
+  assert.match(
+    workflowJob(ci, 'checks'),
+    /!inputs\.resume \|\| hashFiles\('compat\/package\.json'\) != '' \}\}\s+run: bun run typecheck:compat/
+  );
 });
 
 function readRepositoryFile(path: string): string {

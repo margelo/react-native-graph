@@ -110,6 +110,9 @@ export const cubicBezierYForX = (
 ): number => {
   'worklet';
 
+  // A vertical curve has no single y for its x; use its end point.
+  if (a.x === d.x) return d.y;
+
   const pa = -a.x + 3 * b.x - 3 * c.x + d.x;
   const pb = 3 * a.x - 6 * b.x + 3 * c.x;
   const pc = -3 * a.x + 3 * b.x;
@@ -135,28 +138,32 @@ export const selectCurve = (
 ): Cubic | undefined => {
   'worklet';
 
+  // The last curve of the first matching run wins, so a vertical run of
+  // same-x points resolves to its latest point. Adjacent curves share their
+  // endpoint, so elsewhere it makes no difference, and the scan stops there.
   let from: Vector = vec(0, 0);
+  let curve: Cubic | undefined;
   for (let i = 0; i < cmds.length; i++) {
     const cmd = cmds[i];
     if (cmd == null) return undefined;
     if (cmd[0] === PathVerb.Move) {
       from = vec(cmd[1], cmd[2]);
     } else if (cmd[0] === PathVerb.Cubic) {
-      const c1 = vec(cmd[1], cmd[2]);
-      const c2 = vec(cmd[3], cmd[4]);
       const to = vec(cmd[5], cmd[6]);
       if (x >= from.x && x <= to.x) {
-        return {
+        curve = {
           from,
-          c1,
-          c2,
+          c1: vec(cmd[1], cmd[2]),
+          c2: vec(cmd[3], cmd[4]),
           to,
         };
+      } else if (curve != null) {
+        break;
       }
       from = to;
     }
   }
-  return undefined;
+  return curve;
 };
 
 export const getYForX = (

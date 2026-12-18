@@ -1,9 +1,8 @@
-import type { PanGesture } from 'react-native-gesture-handler';
-
 jest.mock('react-native-gesture-handler', () => ({}));
 jest.mock('react-native-reanimated', () => ({}));
 
 import { activatePanGesture } from '../hooks/usePanGesture';
+import type { PanGesture } from '../hooks/usePanGesture';
 
 interface MockGesture {
   activateAfterLongPress: jest.Mock;

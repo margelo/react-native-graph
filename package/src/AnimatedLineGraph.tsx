@@ -22,7 +22,6 @@ import Reanimated, {
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import {
-  Canvas,
   LinearGradient,
   Path,
   vec,
@@ -42,13 +41,16 @@ import {
   getGraphPathRange,
   getXInRange,
   getPointsInRange,
+  hasDrawableArea,
 } from './CreateGraphPath';
+import { GraphCanvas } from './GraphCanvas';
 import type { GraphPathRange } from './CreateGraphPath';
-import { getSixDigitHex } from './utils/getSixDigitHex';
+import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
+import { getGradientColors } from './utils/getGradientColors';
 import { getYForX } from './GetYForX';
-import { hexToRgba } from './utils/hexToRgba';
 import { getClosestPointIndex } from './utils/getClosestPointIndex';
+import { isGestureTransition } from './utils/isGestureTransition';
 
 const INDICATOR_RADIUS = 7;
 const INDICATOR_BORDER_MULTIPLIER = 1.3;
@@ -60,7 +62,7 @@ const INDICATOR_PULSE_BLUR_RADIUS_BIG =
 export function AnimatedLineGraph({
   points: allPoints,
   color,
-  gradientFillColors,
+  gradientFillColors: fillColors,
   lineThickness = 3,
   range,
   enableFadeInMask,
@@ -71,6 +73,7 @@ export function AnimatedLineGraph({
   panGestureDelay = 300,
   panGestureHorizontalSlop,
   SelectionDot = DefaultSelectionDot,
+  selectionDotShadowColor,
   enableIndicator = false,
   indicatorPulsating = false,
   horizontalPadding = enableIndicator
@@ -82,21 +85,42 @@ export function AnimatedLineGraph({
   checkExactPoints = true,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
+  const gradientFillColors = useMemo(
+    () => getGradientColors(fillColors),
+    [fillColors]
+  );
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const interpolateProgress = useSharedValue(0);
 
+  const pathRange: GraphPathRange = useMemo(
+    () => getGraphPathRange(allPoints, range),
+    [allPoints, range]
+  );
+
+  const pointsInRange = useMemo(
+    () => getPointsInRange(allPoints, pathRange),
+    [allPoints, pathRange]
+  );
+
+  const canDrawGraph =
+    pointsInRange.length > 0 &&
+    hasDrawableArea({
+      canvasWidth: width,
+      canvasHeight: height,
+      horizontalPadding,
+      verticalPadding,
+    });
+
   const { gesture, isActive, x } = usePanGesture({
-    enabled: enablePanGesture,
+    enabled: enablePanGesture && canDrawGraph,
     holdDuration: panGestureDelay,
     horizontalSlop: panGestureHorizontalSlop,
   });
   const circleX = useSharedValue(0);
   const circleY = useSharedValue(0);
-  const pathEnd = useSharedValue(0);
-  const indicatorRadius = useSharedValue(
-    enableIndicator ? INDICATOR_RADIUS : 0
-  );
+  const pathEnd = useSharedValue(1);
+  const indicatorRadius = useSharedValue(INDICATOR_RADIUS);
   const indicatorBorderRadius = useDerivedValue(
     () => indicatorRadius.value * INDICATOR_BORDER_MULTIPLIER
   );
@@ -154,16 +178,6 @@ export function AnimatedLineGraph({
   const [commandsChanged, setCommandsChanged] = useState(0);
   const pointSelectedIndex = useRef<number | undefined>(undefined);
 
-  const pathRange: GraphPathRange = useMemo(
-    () => getGraphPathRange(allPoints, range),
-    [allPoints, range]
-  );
-
-  const pointsInRange = useMemo(
-    () => getPointsInRange(allPoints, pathRange),
-    [allPoints, pathRange]
-  );
-
   const drawingWidth = useMemo(
     () => width - 2 * horizontalPadding,
     [horizontalPadding, width]
@@ -180,21 +194,28 @@ export function AnimatedLineGraph({
   const indicatorX = useDerivedValue(
     () => Math.floor(lineWidth) + horizontalPadding
   );
-  const indicatorY = useDerivedValue(
-    () => getYForX(commands.value, indicatorX.value) || 0
+  const indicatorY = useDerivedValue(() =>
+    enableIndicator ? getYForX(commands.value, indicatorX.value) || 0 : 0
   );
 
-  const indicatorPulseColor = useMemo(() => hexToRgba(color, 0.4), [color]);
+  const indicatorPulseColor = useMemo(
+    () => getColorWithAlpha(color, 0.4),
+    [color]
+  );
 
   const shouldFillGradient = gradientFillColors != null;
+  const indicatorVisible = enableIndicator && commandsChanged > 0;
+  const shouldPulsate =
+    indicatorVisible && indicatorPulsating && pointsInRange.length > 0;
 
   useEffect(() => {
-    if (height < 1 || width < 1) {
-      // view is not yet measured!
-      return;
-    }
-    if (pointsInRange.length < 1) {
-      // points are still empty!
+    if (!canDrawGraph) {
+      // Forget the previous graph, so a refill animates in like the first render.
+      paths.value = {};
+      gradientPaths.value = {};
+      commands.value = [];
+      pointSelectedIndex.current = undefined;
+      setCommandsChanged(0);
       return;
     }
 
@@ -274,6 +295,7 @@ export function AnimatedLineGraph({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    canDrawGraph,
     checkExactPoints,
     height,
     horizontalPadding,
@@ -289,22 +311,26 @@ export function AnimatedLineGraph({
     width,
   ]);
 
+  useEffect(() => {
+    if (!shouldFillGradient) gradientPaths.value = {};
+  }, [gradientPaths, shouldFillGradient]);
+
   const gradientColors = useMemo(() => {
     if (enableFadeInMask) {
       return [
-        `${getSixDigitHex(color)}00`,
-        `${getSixDigitHex(color)}ff`,
-        `${getSixDigitHex(color)}ff`,
-        `${getSixDigitHex(color)}33`,
-        `${getSixDigitHex(color)}33`,
+        getColorWithAlpha(color, 0),
+        getColorWithAlpha(color, 1),
+        getColorWithAlpha(color, 1),
+        getColorWithAlpha(color, 0.2),
+        getColorWithAlpha(color, 0.2),
       ];
     }
     return [
       color,
       color,
       color,
-      `${getSixDigitHex(color)}33`,
-      `${getSixDigitHex(color)}33`,
+      getColorWithAlpha(color, 0.2),
+      getColorWithAlpha(color, 0.2),
     ];
   }, [color, enableFadeInMask]);
 
@@ -353,28 +379,16 @@ export function AnimatedLineGraph({
 
   const setFingerPoint = useCallback(
     (fingerX: number) => {
-      const fingerXInRange = Math.max(fingerX - horizontalPadding, 0);
+      if (drawingWidth <= 0) return;
 
-      if (!checkExactPoints && drawingWidth <= 0) return;
-
-      const index = checkExactPoints
-        ? Math.round(
-            (fingerXInRange /
-              getXInRange(
-                drawingWidth,
-                pointsInRange[pointsInRange.length - 1]!.date,
-                pathRange.x
-              )) *
-              (pointsInRange.length - 1)
-          )
-        : getClosestPointIndex(
-            pointsInRange,
-            pathRange.x.min.getTime() +
-              (fingerXInRange / drawingWidth) *
-                (pathRange.x.max.getTime() - pathRange.x.min.getTime())
-          );
-      if (index == null) return;
-      const pointIndex = Math.min(Math.max(index, 0), pointsInRange.length - 1);
+      const pointIndex = getClosestPointIndex(
+        pointsInRange,
+        fingerX - horizontalPadding,
+        drawingWidth,
+        pathRange.x,
+        checkExactPoints
+      );
+      if (pointIndex == null) return;
 
       if (pointSelectedIndex.current !== pointIndex) {
         const dataPoint = pointsInRange[pointIndex];
@@ -430,7 +444,7 @@ export function AnimatedLineGraph({
         onGestureEnd?.();
         pointSelectedIndex.current = undefined;
         pathEnd.value = 1;
-        startPulsating();
+        if (shouldPulsate) startPulsating();
       }
     },
     [
@@ -438,6 +452,7 @@ export function AnimatedLineGraph({
       onGestureEnd,
       onGestureStart,
       pathEnd,
+      shouldPulsate,
       startPulsating,
       stopPulsating,
     ]
@@ -446,40 +461,37 @@ export function AnimatedLineGraph({
   useAnimatedReaction(
     () => x.value,
     (fingerX) => {
-      if (isActive.value || fingerX) {
+      if (canDrawGraph && (isActive.value || fingerX)) {
         setFingerX(fingerX);
         runOnJS(setFingerPoint)(fingerX);
       }
     },
-    [isActive, setFingerX, setFingerPoint, width, x]
+    [canDrawGraph, isActive, setFingerX, setFingerPoint, width, x]
   );
 
   useAnimatedReaction(
     () => isActive.value,
-    (active) => {
+    (active, previous) => {
+      if (!isGestureTransition(active, previous)) return;
       runOnJS(setIsActive)(active);
     },
     [isActive, setIsActive]
   );
 
   useEffect(() => {
-    if (pointsInRange.length !== 0 && commands.value.length !== 0)
-      pathEnd.value = 1;
-  }, [commands, pathEnd, pointsInRange.length]);
+    if (pointsInRange.length === 0) pathEnd.value = 1;
+  }, [pathEnd, pointsInRange.length]);
 
   useEffect(() => {
-    if (indicatorPulsating) {
-      startPulsating();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indicatorPulsating]);
+    // A gesture in progress restarts the pulse from setIsActive when it ends.
+    if (shouldPulsate && !isActive.value) startPulsating();
+    return stopPulsating;
+  }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
   const axisLabelContainerStyle = {
     paddingTop: TopAxisLabel != null ? 20 : 0,
     paddingBottom: BottomAxisLabel != null ? 20 : 0,
   };
-
-  const indicatorVisible = enableIndicator && commandsChanged > 0;
 
   return (
     <View {...props}>
@@ -494,45 +506,52 @@ export function AnimatedLineGraph({
 
           {/* Actual Skia Graph */}
           <View style={styles.container} onLayout={onLayout}>
-            <Canvas style={styles.svg}>
+            <GraphCanvas width={width} height={height}>
               <Group>
-                <Path
-                  path={path}
-                  strokeWidth={lineThickness}
-                  style="stroke"
-                  strokeJoin="round"
-                  strokeCap="round"
-                >
-                  <LinearGradient
-                    start={vec(0, 0)}
-                    end={vec(width, 0)}
-                    colors={gradientColors}
-                    positions={positions}
-                  />
-                </Path>
+                {canDrawGraph && (
+                  <>
+                    <Path
+                      path={path}
+                      strokeWidth={lineThickness}
+                      style="stroke"
+                      strokeJoin="round"
+                      strokeCap="round"
+                    >
+                      <LinearGradient
+                        start={vec(0, 0)}
+                        end={vec(width, 0)}
+                        colors={gradientColors}
+                        positions={positions}
+                      />
+                    </Path>
 
-                {shouldFillGradient && (
-                  <Path path={gradientPath}>
-                    <LinearGradient
-                      start={vec(0, 0)}
-                      end={vec(0, height)}
-                      colors={gradientFillColors}
-                    />
-                  </Path>
+                    {shouldFillGradient && (
+                      <Path path={gradientPath}>
+                        <LinearGradient
+                          start={vec(0, 0)}
+                          end={vec(0, height)}
+                          colors={gradientFillColors}
+                        />
+                      </Path>
+                    )}
+                  </>
                 )}
               </Group>
 
-              {SelectionDot != null && (
+              {canDrawGraph && SelectionDot != null && (
                 <SelectionDot
                   isActive={isActive}
                   color={color}
                   lineThickness={lineThickness}
                   circleX={circleX}
                   circleY={circleY}
+                  {...(SelectionDot === DefaultSelectionDot && {
+                    shadowColor: selectionDotShadowColor,
+                  })}
                 />
               )}
 
-              {indicatorVisible && (
+              {canDrawGraph && indicatorVisible && (
                 <Group>
                   {indicatorPulsating && (
                     <Circle
@@ -561,7 +580,7 @@ export function AnimatedLineGraph({
                   />
                 </Group>
               )}
-            </Canvas>
+            </GraphCanvas>
           </View>
 
           {/* Bottom Label (min price) */}
@@ -577,9 +596,6 @@ export function AnimatedLineGraph({
 }
 
 const styles = StyleSheet.create({
-  svg: {
-    flex: 1,
-  },
   container: {
     flex: 1,
   },
