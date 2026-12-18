@@ -25,6 +25,7 @@ const SECOND_COLOR = '#e7a36a';
 const GRADIENT_FILL_COLORS = ['#7476df5D', '#7476df4D', '#7476df00'];
 const SMALL_POINTS = generateSinusGraphData(9);
 const GRID_LINES = { horizontal: 4, vertical: 5 };
+const WEEK_IN_MS = 7 * 24 * 60 * 60 * 1000;
 // The graph's default verticalPadding, which equals the default lineThickness.
 const GRAPH_VERTICAL_PADDING = 3;
 
@@ -63,6 +64,7 @@ export function GraphPage() {
   const [enableGridLines, setEnableGridLines] = useState(false);
   const [enableMinMaxLines, setEnableMinMaxLines] = useState(false);
   const [graphHeight, setGraphHeight] = useState(0);
+  const [enableTickMarks, setEnableTickMarks] = useState(false);
 
   const { LineGraph, MultiLineGraph, SelectionDot } =
     useTgfx && 'tgfx' in RENDERERS ? RENDERERS.tgfx : RENDERERS.Skia;
@@ -122,6 +124,23 @@ export function GraphPage() {
       };
     }
   }, [enableRange, highestDate, points]);
+
+  const tickMarks = useMemo(() => {
+    const firstDate = points[0]?.date;
+    const lastDate = range?.x?.max ?? highestDate;
+    if (!enableTickMarks || firstDate == null || lastDate == null)
+      return undefined;
+
+    const dates: Date[] = [];
+    for (
+      let time = firstDate.getTime();
+      time <= lastDate.getTime();
+      time += WEEK_IN_MS
+    ) {
+      dates.push(new Date(time));
+    }
+    return dates;
+  }, [enableTickMarks, highestDate, points, range]);
 
   const minMaxPoints = useMemo(() => getMinMaxPoints(points), [points]);
   const onGraphLayout = useCallback(
@@ -199,6 +218,7 @@ export function GraphPage() {
             TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
             BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
             gridLines={enableGridLines ? GRID_LINES : undefined}
+            tickMarks={tickMarks}
           />
         )}
         {showMinMaxLines &&
@@ -310,6 +330,11 @@ export function GraphPage() {
           title="Min/max lines:"
           isEnabled={enableMinMaxLines}
           setIsEnabled={setEnableMinMaxLines}
+        />
+        <Toggle
+          title="Weekly tick marks:"
+          isEnabled={enableTickMarks}
+          setIsEnabled={setEnableTickMarks}
         />
       </ScrollView>
 
