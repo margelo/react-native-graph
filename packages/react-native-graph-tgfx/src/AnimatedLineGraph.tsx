@@ -47,6 +47,7 @@ import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
+import { isGestureTransition } from './utils/isGestureTransition';
 import { toSvgPath } from './core/ToSvgPath';
 import {
   createStraightLine,
@@ -117,10 +118,8 @@ export function AnimatedLineGraph({
   });
   const circleX = useSharedValue(0);
   const circleY = useSharedValue(0);
-  const pathEnd = useSharedValue(0);
-  const indicatorRadius = useSharedValue(
-    enableIndicator ? INDICATOR_RADIUS : 0
-  );
+  const pathEnd = useSharedValue(1);
+  const indicatorRadius = useSharedValue(INDICATOR_RADIUS);
   const indicatorBorderRadius = useDerivedValue(
     () => indicatorRadius.value * INDICATOR_BORDER_MULTIPLIER
   );
@@ -196,6 +195,9 @@ export function AnimatedLineGraph({
   );
 
   const shouldFillGradient = gradientFillColors != null;
+  const indicatorVisible = enableIndicator && commandsChanged > 0;
+  const shouldPulsate =
+    indicatorVisible && indicatorPulsating && pointsInRange.length > 0;
 
   useEffect(() => {
     if (!canDrawGraph) {
@@ -407,7 +409,7 @@ export function AnimatedLineGraph({
         onGestureEnd?.();
         pointSelectedIndex.current = undefined;
         pathEnd.value = 1;
-        startPulsating();
+        if (shouldPulsate) startPulsating();
       }
     },
     [
@@ -415,6 +417,7 @@ export function AnimatedLineGraph({
       onGestureEnd,
       onGestureStart,
       pathEnd,
+      shouldPulsate,
       startPulsating,
       stopPulsating,
     ]
@@ -433,30 +436,28 @@ export function AnimatedLineGraph({
 
   useAnimatedReaction(
     () => isActive.value,
-    (active) => {
+    (active, previous) => {
+      if (!isGestureTransition(active, previous)) return;
       runOnJS(setIsActive)(active);
     },
     [isActive, setIsActive]
   );
 
   useEffect(() => {
-    if (pointsInRange.length !== 0 && commands.value.length !== 0)
-      pathEnd.value = 1;
-  }, [commands, pathEnd, pointsInRange.length]);
+    if (pointsInRange.length === 0) pathEnd.value = 1;
+  }, [pathEnd, pointsInRange.length]);
 
   useEffect(() => {
-    if (indicatorPulsating) {
-      startPulsating();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indicatorPulsating]);
+    // A gesture in progress restarts the pulse from setIsActive when it ends.
+    if (shouldPulsate && !isActive.value) startPulsating();
+    return stopPulsating;
+  }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
   const axisLabelContainerStyle = {
     paddingTop: TopAxisLabel != null ? 20 : 0,
     paddingBottom: BottomAxisLabel != null ? 20 : 0,
   };
 
-  const indicatorVisible = enableIndicator && commandsChanged > 0;
   const lineGradientEnd = useMemo(() => ({ x: width, y: 0 }), [width]);
   const fillGradientEnd = useMemo(() => ({ x: 0, y: height }), [height]);
 
