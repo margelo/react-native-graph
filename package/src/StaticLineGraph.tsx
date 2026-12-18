@@ -17,6 +17,8 @@ export function StaticLineGraph({
   color,
   lineThickness = 3,
   enableFadeInMask,
+  gradientFillColors: _gradientFillColors,
+  onLayout: onGraphLayout,
   style,
   checkExactPoints = true,
   ...props
@@ -25,11 +27,12 @@ export function StaticLineGraph({
   const [height, setHeight] = useState(0);
 
   const onLayout = useCallback(
-    ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-      setWidth(Math.round(layout.width));
-      setHeight(Math.round(layout.height));
+    (event: LayoutChangeEvent) => {
+      setWidth(Math.round(event.nativeEvent.layout.width));
+      setHeight(Math.round(event.nativeEvent.layout.height));
+      onGraphLayout?.(event);
     },
-    []
+    [onGraphLayout]
   );
 
   const pathRange: GraphPathRange = useMemo(
