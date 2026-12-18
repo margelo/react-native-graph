@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet, Text, Button, ScrollView } from 'react-native';
 // import StaticSafeAreaInsets from 'react-native-static-safe-area-insets'
+import type { LineGraphSeries } from 'react-native-graph';
 import type { GraphRange } from '../../../../packages/react-native-graph-skia/src/LineGraphProps';
 import { Toggle } from '../components/Toggle';
 import {
   generateRandomGraphData,
+  generateShiftedGraphData,
   generateSinusGraphData,
 } from '../data/GraphData';
 import { useColors } from '../hooks/useColors';
@@ -14,6 +16,7 @@ import { hapticFeedback } from '../utils/HapticFeedback';
 const POINT_COUNT = 70;
 const POINTS = generateRandomGraphData(POINT_COUNT);
 const COLOR = '#6a7ee7';
+const SECOND_COLOR = '#e7a36a';
 const GRADIENT_FILL_COLORS = ['#7476df5D', '#7476df4D', '#7476df00'];
 const SMALL_POINTS = generateSinusGraphData(9);
 const HAS_TGFX = 'tgfx' in RENDERERS;
@@ -34,16 +37,34 @@ export function GraphPage() {
   const [indicatorPulsating, setIndicatorPulsating] = useState(false);
   const [enableAxisLabels, setEnableAxisLabels] = useState(false);
   const [useTgfx, setUseTgfx] = useState(false);
+  const [showMultipleLines, setShowMultipleLines] = useState(false);
 
-  const { LineGraph, SelectionDot } =
+  const { LineGraph, MultiLineGraph, SelectionDot } =
     useTgfx && 'tgfx' in RENDERERS ? RENDERERS.tgfx : RENDERERS.Skia;
 
   const [points, setPoints] = useState(POINTS);
+  const [secondPoints, setSecondPoints] = useState(() =>
+    generateShiftedGraphData(POINT_COUNT)
+  );
 
   const refreshData = useCallback(() => {
     setPoints(generateRandomGraphData(POINT_COUNT));
+    setSecondPoints(generateShiftedGraphData(POINT_COUNT));
     hapticFeedback();
   }, []);
+
+  const series: LineGraphSeries[] = useMemo(
+    () => [
+      { points, color: COLOR, enableFadeInMask: enableFadeInEffect },
+      {
+        points: secondPoints,
+        color: SECOND_COLOR,
+        lineThickness: 2,
+        enableFadeInMask: enableFadeInEffect,
+      },
+    ],
+    [enableFadeInEffect, points, secondPoints]
+  );
 
   const highestDate = useMemo(
     () =>
@@ -110,26 +131,35 @@ export function GraphPage() {
 
       <View style={styles.spacer} />
 
-      <LineGraph
-        style={styles.graph}
-        animated={isAnimated}
-        color={COLOR}
-        points={points}
-        checkExactPoints={!drawEveryPoint}
-        gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
-        enablePanGesture={enablePanGesture}
-        panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
-        enableFadeInMask={enableFadeInEffect}
-        onGestureStart={hapticFeedback}
-        SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
-        selectionDotShadowColor={COLOR}
-        range={range}
-        enableIndicator={enableIndicator}
-        horizontalPadding={enableIndicator ? 15 : 0}
-        indicatorPulsating={indicatorPulsating}
-        TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
-        BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
-      />
+      {showMultipleLines ? (
+        <MultiLineGraph
+          style={styles.graph}
+          series={series}
+          checkExactPoints={!drawEveryPoint}
+          range={range}
+        />
+      ) : (
+        <LineGraph
+          style={styles.graph}
+          animated={isAnimated}
+          color={COLOR}
+          points={points}
+          checkExactPoints={!drawEveryPoint}
+          gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
+          enablePanGesture={enablePanGesture}
+          panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
+          enableFadeInMask={enableFadeInEffect}
+          onGestureStart={hapticFeedback}
+          SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
+          selectionDotShadowColor={COLOR}
+          range={range}
+          enableIndicator={enableIndicator}
+          horizontalPadding={enableIndicator ? 15 : 0}
+          indicatorPulsating={indicatorPulsating}
+          TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
+          BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
+        />
+      )}
 
       <Button title="Refresh" onPress={refreshData} />
 
@@ -144,6 +174,11 @@ export function GraphPage() {
             setIsEnabled={setUseTgfx}
           />
         )}
+        <Toggle
+          title="Multiple lines:"
+          isEnabled={showMultipleLines}
+          setIsEnabled={setShowMultipleLines}
+        />
         <Toggle
           title="Animated:"
           isEnabled={isAnimated}

@@ -321,6 +321,26 @@ Example:
 
 See this [example `<SelectionDot />` component](./examples/react-native/src/components/CustomSelectionDot.tsx).
 
+## Multiple lines
+
+`MultiLineGraph` draws several static lines on one canvas. Every series shares one scale that covers the dates and values of all series, so lines with different time or value ranges line up. Empty series draw nothing. `range` overrides the shared scale, like on `LineGraph`.
+
+Each series takes its own `color`, and optionally its own `lineThickness` and `enableFadeInMask`. The graph's `lineThickness` is the default for series without their own, and its `checkExactPoints` applies to every series.
+
+`MultiLineGraph` is not animated and has no pan gesture or selection dot. `react-native-graph-tgfx` exports it with the same props.
+
+```jsx
+import { MultiLineGraph } from 'react-native-graph';
+
+<MultiLineGraph
+  style={{ width: '100%', aspectRatio: 1.4 }}
+  series={[
+    { points: priceHistory, color: '#4484B2' },
+    { points: averageHistory, color: '#E7A36A', lineThickness: 2 },
+  ]}
+/>
+```
+
 ## Sponsor
 
 <img src="./img/pinkpanda.png" align="right" height="50">

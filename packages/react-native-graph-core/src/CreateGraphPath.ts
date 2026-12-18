@@ -88,6 +88,47 @@ export function getGraphPathRange(
   };
 }
 
+/**
+ * Returns one range that covers every series, so all lines share the same
+ * scale. Empty series are ignored. An explicit `range` overrides the computed
+ * bounds, like in getGraphPathRange.
+ */
+export function getMultiGraphPathRange(
+  allSeriesPoints: GraphPoint[][],
+  range?: GraphRange
+): GraphPathRange {
+  let mergedRange: GraphPathRange | undefined;
+
+  for (const points of allSeriesPoints) {
+    if (points.length === 0) continue;
+
+    const seriesRange = getGraphPathRange(points, range);
+    if (mergedRange == null) {
+      mergedRange = seriesRange;
+      continue;
+    }
+
+    mergedRange = {
+      x: {
+        min:
+          seriesRange.x.min < mergedRange.x.min
+            ? seriesRange.x.min
+            : mergedRange.x.min,
+        max:
+          seriesRange.x.max > mergedRange.x.max
+            ? seriesRange.x.max
+            : mergedRange.x.max,
+      },
+      y: {
+        min: Math.min(seriesRange.y.min, mergedRange.y.min),
+        max: Math.max(seriesRange.y.max, mergedRange.y.max),
+      },
+    };
+  }
+
+  return mergedRange ?? getGraphPathRange([], range);
+}
+
 /** Whether the canvas leaves a positive area to draw the graph in. */
 export function hasDrawableArea({
   canvasWidth,

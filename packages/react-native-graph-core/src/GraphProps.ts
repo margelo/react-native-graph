@@ -30,6 +30,53 @@ export interface GraphProps {
   checkExactPoints?: boolean;
 }
 
+/** One line of a `MultiLineGraph`. */
+export interface LineGraphSeries {
+  /**
+   * Points of this line. Every series shares the graph's x and y scale.
+   */
+  points: GraphPoint[];
+  /**
+   * Color of this line
+   */
+  color: string;
+  /**
+   * The width of this line. Defaults to the graph's `lineThickness`.
+   */
+  lineThickness?: number;
+  /**
+   * Enable the Fade-In Gradient Effect at the beginning of this line
+   */
+  enableFadeInMask?: boolean;
+}
+
+/** Props every multi-line graph takes, whatever renderer draws it. */
+export interface MultiGraphProps {
+  /**
+   * Lines to draw, from bottom to top. All series share one coordinate system
+   * that covers every series' dates and values.
+   */
+  series: LineGraphSeries[];
+  /**
+   * Range of the graph's x and y-axis, shared by every series. Overrides the
+   * bounds computed from the series.
+   */
+  range?: GraphRange;
+  /**
+   * The width of every line without its own `lineThickness`
+   *
+   * @default 3
+   */
+  lineThickness?: number;
+  /**
+   * Sample points to limit path density. Set to false to use every point at its
+   * date-derived horizontal position.
+   *
+   * @default true
+   */
+  checkExactPoints?: boolean;
+}
+
 /** Props every animated graph takes, whatever renderer draws it. */
 export interface AnimatedGraphProps {
   /**
