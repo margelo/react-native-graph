@@ -16,6 +16,7 @@ const COLOR = '#4484B2';
 const SECOND_COLOR = '#DA8051';
 const GRID_LINES = { horizontal: 4, vertical: 5 };
 const WEEK = 7 * 24 * 60 * 60 * 1000;
+const LINE_COLORS = ['#e7716a', '#4484B2', '#6ae7a8'];
 // The second line starts later, to show series sharing one time scale.
 const SECOND_LINE_FIRST_DAY = 20;
 const LIGHT_BACKGROUND = { background: '#ffffff' };
@@ -40,6 +41,7 @@ export function App() {
   const [isLinearCurve, setIsLinearCurve] = useState(false);
   const [isGridEnabled, setIsGridEnabled] = useState(false);
   const [areTicksEnabled, setAreTicksEnabled] = useState(false);
+  const [isMulticolor, setIsMulticolor] = useState(false);
   const tickMarks = useMemo(() => {
     const first = points[0]?.date.getTime();
     const last = points[points.length - 1]?.date.getTime();
@@ -84,6 +86,7 @@ export function App() {
           curve={isLinearCurve ? 'linear' : 'bezier'}
           gridLines={isGridEnabled ? GRID_LINES : undefined}
           tickMarks={tickMarks}
+          lineColors={isMulticolor ? LINE_COLORS : undefined}
           gradientFillColors={
             isGradientEnabled ? [`${COLOR}5D`, `${COLOR}00`] : undefined
           }
@@ -126,6 +129,11 @@ export function App() {
           label={areTicksEnabled ? 'Hide ticks' : 'Show ticks'}
           color={textColor}
           onTap={() => setAreTicksEnabled((enabled) => !enabled)}
+        />
+        <Button
+          label={isMulticolor ? 'Single color' : 'Multicolor'}
+          color={textColor}
+          onTap={() => setIsMulticolor((enabled) => !enabled)}
         />
       </View>
     </View>

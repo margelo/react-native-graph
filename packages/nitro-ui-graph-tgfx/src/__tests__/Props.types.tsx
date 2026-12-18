@@ -43,6 +43,9 @@ export const gridGraph = (
 export const tickGraph = (
   <LineGraph {...props} tickMarks={[new Date('2026-01-02T00:00:00.000Z')]} />
 );
+export const multicolorGraph = (
+  <LineGraph {...props} lineColors={['#e7716a', '#6a7ee7']} />
+);
 // @ts-expect-error
 export const unknownCurve = <LineGraph {...props} curve="step" />;
 // The layout type stays NitroUI's own; the path sizes itself from its numeric keys only.

@@ -52,6 +52,11 @@ export interface LineGraphProps
    */
   animated?: boolean;
   /**
+   * Colors of a horizontal gradient along the line, from left to right. They override `color`
+   * for the line only. One color draws a solid line, and an empty list keeps `color`.
+   */
+  lineColors?: string[];
+  /**
    * Colors of the fill gradient below the line, from top to bottom. One color fills solid, and
    * an empty list draws no fill.
    */
@@ -66,6 +71,7 @@ export function LineGraph({
   range,
   animated = false,
   gradientFillColors,
+  lineColors,
   lineThickness = 3,
   checkExactPoints = true,
   curve = 'bezier',
@@ -133,6 +139,10 @@ export function LineGraph({
       : undefined;
   }, [tickMarks, pathRange.x, canvas.width, canvas.height, lineThickness]);
   const fillPaint = getGradientFill(gradientFillColors);
+  const linePaint = getGradientFill(lineColors);
+  let lineColor: string | undefined = color;
+  if (linePaint?.kind === 'solid') lineColor = linePaint.color;
+  if (linePaint?.kind === 'gradient') lineColor = undefined;
   const shouldFillGradient = fillPaint != null;
 
   const lineNode = useNode();
@@ -163,11 +173,18 @@ export function LineGraph({
   }, [animated, lineCommands, fillCommands, shouldFillGradient]);
 
   const lineProps = {
-    color,
+    color: lineColor,
     style: 'stroke',
     strokeWidth: lineThickness,
     strokeJoin: 'round',
     strokeCap: 'round',
+    children: linePaint?.kind === 'gradient' && (
+      <LinearGradient
+        start={{ x: 0, y: 0 }}
+        end={{ x: canvas.width, y: 0 }}
+        colors={linePaint.colors}
+      />
+    ),
   } as const;
   const fillProps = {
     color: fillPaint?.kind === 'solid' ? fillPaint.color : undefined,
