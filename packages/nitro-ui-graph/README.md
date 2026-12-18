@@ -32,6 +32,8 @@ import { LineGraph } from 'nitro-ui-graph'
 
 `gridLines` draws grid lines behind the line, as in `react-native-graph`.
 
+`getYForValue` returns where the graph places a value, measured from the top of the canvas, as in `react-native-graph`. Pass the graph's `height` as `canvasHeight` and its `lineThickness` as `verticalPadding`.
+
 `MultiLineGraph` draws several static lines on one shared scale, like `react-native-graph`'s. It takes `series`, `range`, `lineThickness` and `checkExactPoints`, and the same `width`, `height` and `layout` as `LineGraph`:
 
 ```tsx

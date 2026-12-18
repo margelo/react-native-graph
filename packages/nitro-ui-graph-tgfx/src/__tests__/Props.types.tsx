@@ -1,7 +1,7 @@
 // Type-level checks: compile with the NitroUI example's TypeScript setup.
 import React from 'react';
 import { Circle } from 'nitro-ui-tgfx';
-import { LineGraph, MultiLineGraph } from '../index';
+import { getYForValue, LineGraph, MultiLineGraph } from '../index';
 import type {
   LineGraphProps,
   LineGraphSeries,
@@ -57,6 +57,15 @@ export const multiGraph = (
 // NitroUI can't measure the canvas, so the multi-line graph needs a size too.
 // @ts-expect-error
 export const unsizedMultiGraph = <MultiLineGraph series={series} />;
+
+// The graph pads by its line thickness, so that is the vertical padding to pass.
+export const maxY: number = getYForValue({
+  value: 2,
+  points,
+  range: props.range,
+  canvasHeight: props.height,
+  verticalPadding: 2,
+});
 
 function print(): void {}
 
