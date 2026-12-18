@@ -19,6 +19,7 @@ const COLOR = '#6a7ee7';
 const SECOND_COLOR = '#e7a36a';
 const GRADIENT_FILL_COLORS = ['#7476df5D', '#7476df4D', '#7476df00'];
 const SMALL_POINTS = generateSinusGraphData(9);
+const GRID_LINES = { horizontal: 4, vertical: 5 };
 const HAS_TGFX = 'tgfx' in RENDERERS;
 
 export function GraphPage() {
@@ -39,6 +40,7 @@ export function GraphPage() {
   const [enableAxisLabels, setEnableAxisLabels] = useState(false);
   const [useTgfx, setUseTgfx] = useState(false);
   const [showMultipleLines, setShowMultipleLines] = useState(false);
+  const [enableGridLines, setEnableGridLines] = useState(false);
 
   const { LineGraph, MultiLineGraph, SelectionDot } =
     useTgfx && 'tgfx' in RENDERERS ? RENDERERS.tgfx : RENDERERS.Skia;
@@ -161,6 +163,7 @@ export function GraphPage() {
           indicatorPulsating={indicatorPulsating}
           TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
           BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
+          gridLines={enableGridLines ? GRID_LINES : undefined}
         />
       )}
 
@@ -241,6 +244,11 @@ export function GraphPage() {
           title="Axis Labels:"
           isEnabled={enableAxisLabels}
           setIsEnabled={setEnableAxisLabels}
+        />
+        <Toggle
+          title="Grid lines:"
+          isEnabled={enableGridLines}
+          setIsEnabled={setEnableGridLines}
         />
       </ScrollView>
 

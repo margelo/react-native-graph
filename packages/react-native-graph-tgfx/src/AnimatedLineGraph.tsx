@@ -33,6 +33,7 @@ import {
 
 import type { AnimatedLineGraphProps } from './LineGraphProps';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
+import { GridLines } from './GridLines';
 import {
   createGraphPath,
   createGraphPathWithGradient,
@@ -89,6 +90,7 @@ export function AnimatedLineGraph({
   TopAxisLabel,
   BottomAxisLabel,
   checkExactPoints = true,
+  gridLines,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
   const gradientFillColors = useMemo(
@@ -539,6 +541,15 @@ export function AnimatedLineGraph({
           {/* Actual tgfx Graph */}
           <View style={styles.container} onLayout={onLayout}>
             <Canvas style={styles.canvas} composite="texture">
+              {gridLines != null && (
+                <GridLines
+                  {...gridLines}
+                  canvasWidth={width}
+                  canvasHeight={height}
+                  horizontalPadding={horizontalPadding}
+                  verticalPadding={verticalPadding}
+                />
+              )}
               <Group>
                 {canDrawGraph && (
                   <>
