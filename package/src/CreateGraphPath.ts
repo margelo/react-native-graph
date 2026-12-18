@@ -144,16 +144,6 @@ export const getXInRange = (
   return Math.floor(width * getXPositionInRange(date, xRange));
 };
 
-/** Inverse of getXInRange: the timestamp at x on a graph of the given width. */
-export const getTimestampInRange = (
-  width: number,
-  x: number,
-  xRange: GraphXRange
-): number => {
-  const minTime = xRange.min.getTime();
-  return minTime + (x / width) * (xRange.max.getTime() - minTime);
-};
-
 export const getYPositionInRange = (
   value: number,
   yRange: GraphYRange

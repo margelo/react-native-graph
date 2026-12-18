@@ -18,7 +18,6 @@ import {
   createGraphPathWithGradient,
   getGraphPathRange,
   getPointsInRange,
-  getTimestampInRange,
 } from '../CreateGraphPath';
 import { getClosestPointIndex } from '../utils/getClosestPointIndex';
 
@@ -439,8 +438,29 @@ it.each([
       value: timestamp,
     }));
 
-    expect(
-      getClosestPointIndex(points, getTimestampInRange(100, x, xRange))
-    ).toBe(index);
+    expect(getClosestPointIndex(points, x, 100, xRange, true)).toBe(index);
   }
 );
+
+it('selects points at the same floored x coordinates used to draw them', () => {
+  const xRange = { min: new Date(0), max: new Date(10000) };
+  const points = [0, 999, 1002].map((time, index) => ({
+    date: new Date(time),
+    value: index === 2 ? 100 : 0,
+  }));
+  const select = (x: number) =>
+    getClosestPointIndex(points, x, 100, xRange, true);
+  expect(select(9)).toBe(1);
+  expect(select(10)).toBe(2);
+  expect(getClosestPointIndex(points, 10, 100, xRange, false)).toBe(2);
+});
+
+it('scrubs across the indices up to a shared date at the center', () => {
+  const date = new Date(123);
+  const xRange = { min: date, max: date };
+  const points = [2, 9, 5].map((value) => ({ date, value }));
+  const select = (x: number) =>
+    getClosestPointIndex(points, x, 100, xRange, true);
+  expect([-5, 0, 25, 50, 100].map(select)).toEqual([0, 0, 1, 2, 2]);
+  expect(getClosestPointIndex(points, 50, 100, xRange, false)).toBe(0);
+});

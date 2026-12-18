@@ -40,7 +40,6 @@ import {
   createGraphPathWithGradient,
   makePathBuilder,
   getGraphPathRange,
-  getTimestampInRange,
   getXInRange,
   getPointsInRange,
 } from './CreateGraphPath';
@@ -358,11 +357,10 @@ export function AnimatedLineGraph({
 
       const pointIndex = getClosestPointIndex(
         pointsInRange,
-        getTimestampInRange(
-          drawingWidth,
-          fingerX - horizontalPadding,
-          pathRange.x
-        )
+        fingerX - horizontalPadding,
+        drawingWidth,
+        pathRange.x,
+        checkExactPoints
       );
       if (pointIndex == null) return;
 
@@ -376,6 +374,7 @@ export function AnimatedLineGraph({
       }
     },
     [
+      checkExactPoints,
       drawingWidth,
       horizontalPadding,
       isActive,
