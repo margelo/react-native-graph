@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { AnimationFrameScheduler } from 'nitro-ui-core';
 import { Canvas, LinearGradient, Path, useNode } from 'nitro-ui-tgfx';
-import type { CanvasProps } from 'nitro-ui-tgfx';
+import type { CanvasProps, NodeHandle } from 'nitro-ui-tgfx';
 import {
   createGraphPathWithGradient,
   getGraphPathRange,
@@ -10,7 +10,7 @@ import {
 } from './core/CreateGraphPath';
 import type { GraphProps } from './core/GraphProps';
 import { createPathMorph } from './core/MorphPaths';
-import type { PathMorph } from './core/MorphPaths';
+import type { MorphFrame, PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
 import { getCanvasLayout } from './getCanvasLayout';
 import { getGradientFill } from './getGradientFill';
@@ -33,7 +33,8 @@ export interface LineGraphProps
   /** Height of the graph in points. */
   height: number;
   /**
-   * Morph the line and the gradient fill to new points with a spring.
+   * Morph the line and the gradient fill to new points with a spring. Paths that can't morph,
+   * such as ones with another point count, crossfade instead.
    *
    * @default false
    */
@@ -92,14 +93,16 @@ export function LineGraph({
 
   const lineNode = useNode();
   const fillNode = useNode();
+  const fadingLineNode = useNode();
+  const fadingFillNode = useNode();
   const morph = useRef<PathMorph | null>(null);
   useLayoutEffect(() => {
     if (!animated) return;
     const pathMorph = createPathMorph(
       new AnimationFrameScheduler(),
       ([line, fill]) => {
-        if (line != null) lineNode.set({ path: toSvgPath(line) });
-        if (fill != null) fillNode.set({ path: toSvgPath(fill) });
+        if (line != null) drawFrame(line, lineNode, fadingLineNode);
+        if (fill != null) drawFrame(fill, fillNode, fadingFillNode);
       }
     );
     morph.current = pathMorph;
@@ -107,7 +110,7 @@ export function LineGraph({
       pathMorph.stop();
       morph.current = null;
     };
-  }, [animated, lineNode, fillNode]);
+  }, [animated, lineNode, fillNode, fadingLineNode, fadingFillNode]);
   // A layout effect writes the morph's first frame in the same task as the commit that shows the new paths.
   useLayoutEffect(() => {
     morph.current?.start(
@@ -115,32 +118,57 @@ export function LineGraph({
     );
   }, [animated, lineCommands, fillCommands, shouldFillGradient]);
 
+  const lineProps = {
+    color,
+    style: 'stroke',
+    strokeWidth: lineThickness,
+    strokeJoin: 'round',
+    strokeCap: 'round',
+  } as const;
+  const fillProps = {
+    color: fillPaint?.kind === 'solid' ? fillPaint.color : undefined,
+    children: fillPaint?.kind === 'gradient' && (
+      <LinearGradient
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: canvas.height }}
+        colors={fillPaint.colors}
+      />
+    ),
+  };
+
   return (
     <Canvas layout={canvas.layout} style={style} composite={composite}>
+      {animated && (
+        <Path ref={fadingLineNode} path="" opacity={0} {...lineProps} />
+      )}
       <Path
         ref={animated ? lineNode : undefined}
         path={linePath}
-        color={color}
-        style="stroke"
-        strokeWidth={lineThickness}
-        strokeJoin="round"
-        strokeCap="round"
+        {...lineProps}
       />
-      {fillPaint != null && (
+      {shouldFillGradient && animated && (
+        <Path ref={fadingFillNode} path="" opacity={0} {...fillProps} />
+      )}
+      {shouldFillGradient && (
         <Path
           ref={animated ? fillNode : undefined}
           path={fillPath}
-          color={fillPaint.kind === 'solid' ? fillPaint.color : undefined}
-        >
-          {fillPaint.kind === 'gradient' && (
-            <LinearGradient
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: canvas.height }}
-              colors={fillPaint.colors}
-            />
-          )}
-        </Path>
+          {...fillProps}
+        />
       )}
     </Canvas>
   );
+}
+
+// A crossfade draws the path it replaces on a second node that fades out.
+function drawFrame(
+  { path, fadingPath, opacity }: MorphFrame,
+  node: NodeHandle,
+  fadingNode: NodeHandle
+): void {
+  node.set({ path: toSvgPath(path), opacity });
+  fadingNode.set({
+    path: fadingPath == null ? '' : toSvgPath(fadingPath),
+    opacity: 1 - opacity,
+  });
 }
