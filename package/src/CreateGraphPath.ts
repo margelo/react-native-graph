@@ -224,7 +224,11 @@ function createGraphPathBase({
   // Canvas height substracted by the vertical padding => Actual drawing height
   const drawingHeight = height - 2 * verticalPadding;
 
-  if (graphData[0] == null) return builder.build();
+  if (graphData[0] == null) {
+    const emptyPath = builder.build();
+    if (!shouldFillGradient) return emptyPath;
+    return { path: emptyPath, gradientPath: makePathBuilder().build() };
+  }
 
   const points: SkPoint[] = [];
 
@@ -342,7 +346,7 @@ function createGraphPathBase({
 
   const gradientBuilder = makePathBuilder(path);
   gradientBuilder.lineTo(endX, height + verticalPadding);
-  gradientBuilder.lineTo(0 + horizontalPadding, height + verticalPadding);
+  gradientBuilder.lineTo(startX, height + verticalPadding);
   const gradientPath = gradientBuilder.build();
 
   return { path: path, gradientPath: gradientPath };
