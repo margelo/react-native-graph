@@ -27,8 +27,11 @@ jest.mock('@shopify/react-native-skia', () => ({
 }));
 jest.mock('react-native-reanimated', () => ({}));
 jest.mock('react-native-gesture-handler', () => ({}));
-jest.mock('../CreateGraphPath', () => ({
-  ...jest.requireActual('../CreateGraphPath'),
+jest.mock('../utils/toSkPath', () => ({
+  toSkPath: (path: unknown) => path,
+}));
+jest.mock('../core/CreateGraphPath', () => ({
+  ...jest.requireActual('../core/CreateGraphPath'),
   createGraphPath: jest.fn(() => 'linePath'),
   createGraphPathWithGradient: () => ({
     path: 'linePath',
@@ -36,7 +39,7 @@ jest.mock('../CreateGraphPath', () => ({
   }),
 }));
 
-import { createGraphPath } from '../CreateGraphPath';
+import { createGraphPath } from '../core/CreateGraphPath';
 import { AnimatedLineGraph } from '../AnimatedLineGraph';
 import { LineGraph } from '../LineGraph';
 import { StaticLineGraph } from '../StaticLineGraph';

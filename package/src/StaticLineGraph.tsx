@@ -7,8 +7,9 @@ import {
   createGraphPath,
   getGraphPathRange,
   getPointsInRange,
-} from './CreateGraphPath';
-import type { GraphPathRange } from './CreateGraphPath';
+} from './core/CreateGraphPath';
+import type { GraphPathRange } from './core/CreateGraphPath';
+import { toSkPath } from './utils/toSkPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 
 export function StaticLineGraph({
@@ -47,15 +48,17 @@ export function StaticLineGraph({
 
   const path = useMemo(
     () =>
-      createGraphPath({
-        pointsInRange: pointsInRange,
-        range: pathRange,
-        canvasHeight: height,
-        canvasWidth: width,
-        horizontalPadding: lineThickness,
-        verticalPadding: lineThickness,
-        checkExactPoints,
-      }),
+      toSkPath(
+        createGraphPath({
+          pointsInRange: pointsInRange,
+          range: pathRange,
+          canvasHeight: height,
+          canvasWidth: width,
+          horizontalPadding: lineThickness,
+          verticalPadding: lineThickness,
+          checkExactPoints,
+        })
+      ),
     [checkExactPoints, height, lineThickness, pathRange, pointsInRange, width]
   );
 

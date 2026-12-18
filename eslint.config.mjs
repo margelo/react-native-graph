@@ -28,6 +28,7 @@ export default defineConfig([
       'node_modules/',
       'lib/',
       'package/lib/',
+      'package/src/core/',
       '.tsbuild/',
       'example/dist/',
     ],

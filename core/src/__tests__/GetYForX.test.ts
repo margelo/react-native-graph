@@ -1,30 +1,10 @@
-// Records the path as Skia commands: [verb, ...points], Move = 0, Cubic = 4.
-const mockCommands: number[][] = [];
-
-jest.mock('@shopify/react-native-skia', () => ({
-  PathVerb: { Move: 0, Cubic: 4 },
-  vec: (x: number, y: number) => ({ x, y }),
-  Skia: {
-    Path: {
-      Make: () => ({
-        moveTo: (...args: number[]) => mockCommands.push([0, ...args]),
-        cubicTo: (...args: number[]) => mockCommands.push([4, ...args]),
-      }),
-    },
-  },
-}));
-
-import type { PathCommand } from '@shopify/react-native-skia';
 import { createGraphPath, getGraphPathRange } from '../CreateGraphPath';
-import type { GraphPoint } from '../LineGraphProps';
+import type { GraphPoint } from '../CreateGraphPath';
 import { getYForX } from '../GetYForX';
-
-beforeEach(() => {
-  mockCommands.length = 0;
-});
+import type { PathCommand } from '../PathCommand';
 
 function getCommands(points: GraphPoint[]): PathCommand[] {
-  createGraphPath({
+  return createGraphPath({
     pointsInRange: points,
     range: getGraphPathRange(points),
     horizontalPadding: 0,
@@ -32,7 +12,6 @@ function getCommands(points: GraphPoint[]): PathCommand[] {
     canvasHeight: 100,
     canvasWidth: 100,
   });
-  return mockCommands;
 }
 
 it('resolves a vertical same-date path to its last point', () => {
