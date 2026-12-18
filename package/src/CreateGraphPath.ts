@@ -132,6 +132,22 @@ export function getGraphPathRange(
   };
 }
 
+/** Whether the canvas leaves a positive area to draw the graph in. */
+export function hasDrawableArea({
+  canvasWidth,
+  canvasHeight,
+  horizontalPadding,
+  verticalPadding,
+}: Pick<
+  GraphPathConfig,
+  'canvasWidth' | 'canvasHeight' | 'horizontalPadding' | 'verticalPadding'
+>): boolean {
+  return (
+    canvasWidth - 2 * horizontalPadding > 0 &&
+    canvasHeight - 2 * verticalPadding > 0
+  );
+}
+
 export const getXPositionInRange = (
   date: Date,
   xRange: GraphXRange

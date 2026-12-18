@@ -37,10 +37,10 @@ export function StaticLineGraph({
     [allPoints, range]
   );
 
-  const pointsInRange = useMemo(
-    () => getPointsInRange(allPoints, pathRange),
-    [allPoints, pathRange]
-  );
+  const pointsInRange = useMemo(() => {
+    if (width <= 2 * lineThickness || height <= 2 * lineThickness) return [];
+    return getPointsInRange(allPoints, pathRange);
+  }, [allPoints, height, lineThickness, pathRange, width]);
 
   const path = useMemo(
     () =>
