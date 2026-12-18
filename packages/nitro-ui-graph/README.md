@@ -4,6 +4,8 @@ Line graphs for [NitroUI](https://github.com/margelo/nitro-ui), drawn with [`nit
 
 > [!NOTE]
 > This package is in development and not published yet. It draws a static graph. Animations, the pan gesture, the selection dot, and the end indicator aren't supported yet. See [#154](https://github.com/margelo/react-native-graph/issues/154).
+>
+> `SelectionDot` and `SelectionDotProps` define the dot that will mark the selected point. A custom dot gets plain values and draws around (0, 0), because the graph moves it. The graph can't show it until NitroUI reports touch locations ([margelo/nitro-ui#1108](https://github.com/margelo/nitro-ui/pull/1108)).
 
 ```tsx
 import { LineGraph } from 'nitro-ui-graph'
