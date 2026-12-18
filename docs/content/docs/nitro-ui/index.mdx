@@ -1,0 +1,92 @@
+---
+title: Install on NitroUI
+description: Add nitro-ui-graph to a NitroUI app, and see which graph features it supports.
+---
+
+`nitro-ui-graph` draws the line graph in a [NitroUI](https://github.com/margelo/nitro-ui) app, with `nitro-ui-tgfx` as its renderer. It shares its path math with the React Native packages. After installation, [draw your first graph](/docs/nitro-ui/first-graph).
+
+> [!NOTE]
+> These steps install 2.0, which is not released. On npm, `nitro-ui-graph` is a 0.0.0 placeholder. Until the release, run the [repository example](#run-the-repository-example) to try it.
+
+## Requirements
+
+| Package | Version |
+| --- | --- |
+| `nitro-ui-core` | 0.6.1 or later |
+| `nitro-ui-tgfx` | 0.5.0 or later |
+| `react` | 19.2.0 or later |
+
+These minimums come from the package's peer dependencies. The repository's example app runs with NitroUI SDK 0.6.1, `nitro-ui-tgfx` 0.5.0, React 19.3.0 and Nitro Core `1.0.0-alpha.nightly.137.gd4793c40b8b8`. It builds for iOS and Android. The repository has no build for other NitroUI platforms.
+
+## What the package ships
+
+`nitro-ui-graph` ships TypeScript source. NitroUI's bundler compiles it with the rest of your app, so the package has no build step. It has no native code of its own: `nitro-ui-tgfx` does the drawing.
+
+## Add the package to your app
+
+From your NitroUI app directory, add the graph and its renderer:
+
+```sh
+yarn add nitro-ui-tgfx nitro-ui-graph
+```
+
+`nitro-ui-tgfx` contains native code. A JavaScript reload can't add it to an app binary built without it, so prepare and rebuild the native app. The example app does this with the NitroUI CLI: `nitro-ui prepare` after installation, then `nitro-ui ios` or `nitro-ui android`. Use your app's own scripts if they wrap these steps.
+
+## Run the repository example
+
+The app in `examples/nitro-ui` draws an animated graph with a gradient fill, with buttons to load new points and to hide the fill. It has its own lockfile and isn't part of the repository's root install.
+
+From the repository root, install the example's dependencies and start the JavaScript server:
+
+```sh
+cd examples/nitro-ui
+bun install --frozen-lockfile
+bun run start
+```
+
+The installation copies the shared graph code into the local `nitro-ui-graph` package and generates the iOS and Android projects. In a second terminal in `examples/nitro-ui`, build and launch the app on your device:
+
+```sh
+bun run ios --device <simulator-udid>
+# or
+bun run android --device <emulator-serial>
+```
+
+After you change `packages/nitro-ui-graph`, `bun run start` copies the changes into the app again.
+
+## What nitro-ui-graph draws
+
+`nitro-ui-graph` draws a static graph by default. With `animated`, the line and the gradient fill morph to new points with a spring. It takes these props:
+
+| Prop | What it does |
+| --- | --- |
+| `points` | The points to draw, ordered from oldest to newest. |
+| `color` | The line color. |
+| `width`, `height` | Required. The size of the graph in layout points. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing). |
+| `animated` | Morphs the line and the fill to new points. Defaults to `false`. |
+| `gradientFillColors` | Colors of the fill below the line, from top to bottom. One color fills solid, and an empty list draws no fill. Works on static and animated graphs. |
+| `range` | Overrides the x-axis range, the y-axis range or both. |
+| `lineThickness` | The line width in layout points. Defaults to 3. |
+| `checkExactPoints` | Samples points to limit path density. Set it to `false` to draw every point. Defaults to `true`. |
+| `layout`, `style` | NitroUI layout and style of the canvas. |
+| `composite` | How the canvas is composited. Defaults to `'texture'`, which keeps the transparent background visible on Android. |
+
+If `width` or `height` isn't a number of 0 or more, the graph throws `nitro-ui-graph: LineGraph needs numeric width and height props`. NitroUI can't report a view's measured size, so the graph can't measure itself.
+
+### What it doesn't draw yet
+
+`nitro-ui-graph` has none of these React Native features:
+
+- The pan gesture and its callbacks, `onGestureStart`, `onPointSelected` and `onGestureEnd`.
+- The selection dot.
+- The indicator at the last point, and its pulse.
+- The axis labels.
+- The fade-in mask.
+
+The package exports `SelectionDot` and `SelectionDotProps`, which define the dot that marks the selected point. A custom dot gets plain values instead of animated values and draws around (0, 0), because the graph positions it. The graph can't show the dot until NitroUI reports touch locations ([margelo/nitro-ui#1108](https://github.com/margelo/nitro-ui/pull/1108)).
+
+[Issue #154](https://github.com/margelo/react-native-graph/issues/154) tracks the missing features.
+
+## Next steps
+
+[Draw your first graph](/docs/nitro-ui/first-graph) with a fixed size, then animate it and fill the area under the line.

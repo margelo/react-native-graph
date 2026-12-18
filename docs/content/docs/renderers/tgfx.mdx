@@ -1,0 +1,137 @@
+---
+title: TGFX
+description: Draw the graph on React Native with react-native-tgfx, and what differs from the Skia renderer.
+---
+
+The TGFX renderer draws the graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx). The package is `react-native-graph-tgfx`. It takes the same props as `react-native-graph` and exports the same names. To install it, follow [Install on React Native](/docs/react-native#install-with-tgfx).
+
+## Requirements
+
+- The New Architecture and a native build. react-native-tgfx is a [Nitro module](https://nitro.margelo.com), so the graph doesn't run in Expo Go. In an Expo app, use a development build. See [Use the graph with Expo](/docs/guides/expo).
+- iOS or Android. react-native-tgfx has no web support.
+- `react-native-tgfx` 0.3.0 or later, which `react-native-graph-tgfx` declares as a peer dependency.
+- `react-native-nitro-modules`, Reanimated with Worklets, and Gesture Handler. `react-native-graph-tgfx` declares Reanimated and Gesture Handler as peer dependencies with no version range. The repository tests with react-native-tgfx 0.3.0, Nitro Modules 0.37.2, Reanimated 4.5.1 and Gesture Handler 2.32. CI doesn't check this renderer against Gesture Handler 3.
+
+See the [react-native-tgfx README](https://github.com/margelo/react-native-tgfx) for the React Native and platform versions it supports.
+
+## Exports
+
+`react-native-graph-tgfx` exports the same names as `react-native-graph`:
+
+- `LineGraph`, the graph component.
+- `SelectionDot`, the built-in selection dot, drawn with react-native-tgfx.
+- `CIRCLE_RADIUS` and `CIRCLE_RADIUS_MULTIPLIER`, the sizes of the built-in selection dot.
+- The types `GraphPoint`, `LineGraphProps` and `SelectionDotProps`.
+
+Like the Skia packages, it doesn't export a `GraphRange` type. Use `LineGraphProps['range']`. See the [API reference](/api/react-native-graph-tgfx).
+
+## Differences from Skia
+
+The graph computes the same line, animates it the same way and picks the selected point the same way. These are the differences you see in your code.
+
+### A custom selection dot draws with react-native-tgfx
+
+The graph draws the selection dot inside its react-native-tgfx `Canvas`. A custom `SelectionDot` component therefore returns react-native-tgfx elements, such as `Circle`. Skia elements don't render there. The component receives the same `SelectionDotProps` as on Skia, with the position and the gesture state as Reanimated shared values.
+
+This is the flat dot from the example app, drawn with react-native-tgfx:
+
+```tsx
+import { useCallback } from 'react'
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated'
+import { Circle } from 'react-native-tgfx'
+import type { SelectionDotProps } from 'react-native-graph-tgfx'
+
+export function FlatSelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+}: SelectionDotProps) {
+  const radius = useSharedValue(0)
+
+  const setIsActive = useCallback(
+    (active: boolean) => {
+      radius.value = withSpring(active ? 5 : 0, {
+        mass: 1,
+        stiffness: 1000,
+        damping: 50,
+        velocity: 0,
+      })
+    },
+    [radius],
+  )
+
+  useAnimatedReaction(
+    () => isActive.value,
+    (active) => {
+      runOnJS(setIsActive)(active)
+    },
+    [isActive, setIsActive],
+  )
+
+  return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
+}
+```
+
+It's the Skia version with one changed import: `Circle` comes from `react-native-tgfx`.
+
+### Shadows use device pixels
+
+react-native-tgfx applies image filters such as `DropShadow` in device pixels. Skia applies its `Shadow` in dp, the density-independent unit that React Native layout sizes use. On a 3x screen, a blur of 4 is three times smaller in react-native-tgfx than in Skia.
+
+The built-in selection dot and the indicator scale their shadows for you. In a custom dot, multiply shadow sizes by `PixelRatio.get()` from `react-native` to match the Skia look:
+
+```tsx
+import { PixelRatio } from 'react-native'
+import { Circle, DropShadow } from 'react-native-tgfx'
+
+// In FlatSelectionDot above, return a circle with a shadow:
+return (
+  <Circle cx={circleX} cy={circleY} r={radius} color={color}>
+    <DropShadow
+      dx={0}
+      dy={0}
+      color="rgba(0,0,0,0.5)"
+      blur={4 * PixelRatio.get()}
+    />
+  </Circle>
+)
+```
+
+### `gradientFillColors` takes react-native-tgfx colors
+
+`gradientFillColors` accepts any react-native-tgfx color:
+
+- CSS color strings, such as `'#4484B25D'` or `'rgba(68, 132, 178, 0.36)'`.
+- Numbers in `0xAARRGGBB` form, such as `0x5D4484B2`.
+- `[r, g, b, a]` arrays with each component from 0 to 1.
+
+react-native-tgfx draws a color it can't parse as opaque black, and in development logs a warning that starts with `[react-native-tgfx] Unrecognized color`. Hex strings work in both renderers, so use them if you switch between renderers.
+
+react-native-tgfx needs two colors for a gradient. With one color or an empty array, the fill is opaque black, where Skia fills solid or draws no fill. Pass two or more colors, or leave the prop out for no fill.
+
+`color` follows the same rule as on Skia: any color string React Native's `processColor` parses works, and other strings throw `react-native-graph: "<color>" is not a valid color!`.
+
+### `selectionDotShadowColor` has no effect
+
+The TGFX graph accepts `selectionDotShadowColor` but doesn't use it. Its built-in selection dot always draws its halo in `#333333`. On Skia, the prop colors that halo.
+
+### Gesture callbacks and empty data
+
+These parts of the animated graph still behave as in 1.5.0 on TGFX, unlike on Skia:
+
+- `onGestureEnd` also runs once when the graph mounts, before any gesture.
+- Before the first points arrive, the graph draws a flat line across its vertical middle. When the points become empty, or none lies inside the range, it keeps the last line, and the pan gesture stays on.
+
+### The static graph handles `onLayout` itself
+
+The static TGFX graph sets its own `onLayout` on its root view, so an `onLayout` you pass doesn't run. Wrap the graph in your own `View` to measure it. The static Skia graph and both animated graphs call your `onLayout`.
+
+## Use both renderers in one app
+
+`react-native-graph` and `react-native-graph-tgfx` can live in the same app. The example app in `examples/react-native` imports both, with a matching custom selection dot for each, and picks one at runtime. Its web build imports only the Skia graph, because react-native-tgfx has no web support.

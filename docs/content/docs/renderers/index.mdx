@@ -1,0 +1,59 @@
+---
+title: Choose a renderer
+description: Compare the Skia and TGFX renderers on React Native, pick one, and switch between them.
+---
+
+A renderer is the graphics library that draws the graph on screen. On React Native, you pick between two: [Skia](/docs/renderers/skia), through `@shopify/react-native-skia`, and [TGFX](/docs/renderers/tgfx), through `react-native-tgfx`. Both packages compute the same line from the same points and take the same props. The renderer decides where the graph runs and how you draw a custom selection dot.
+
+NitroUI has one renderer. `nitro-ui-graph` always draws with TGFX, through `nitro-ui-tgfx`.
+
+## Compare Skia and TGFX
+
+| | Skia | TGFX |
+| --- | --- | --- |
+| Package | `react-native-graph` | `react-native-graph-tgfx` |
+| Draws with | `@shopify/react-native-skia` | `react-native-tgfx` |
+| iOS and Android | Yes | Yes |
+| Web | Yes | No |
+| Expo Go | Yes, on Expo SDK 57 | No. Use a development build. |
+| Needs | Skia 0.1.233 to 2.14, Reanimated 3 or 4, Gesture Handler 2.5.0 or later. Reanimated 4 also needs Worklets. | react-native-tgfx, Nitro Modules, Reanimated with Worklets, Gesture Handler. The New Architecture and a native build. |
+| Props | All `LineGraph` props | The same props |
+| `color` | Any color string React Native parses | Any color string React Native parses |
+| `gradientFillColors` | Skia colors, such as CSS color strings. One color fills solid, an empty array draws no fill. | react-native-tgfx colors: CSS color strings, `0xAARRGGBB` numbers or `[r, g, b, a]` components. Fewer than two colors fill black. |
+| `selectionDotShadowColor` | Colors the built-in selection dot's halo | No effect |
+| `onGestureEnd` | Runs only when a gesture ends | Also runs once at mount |
+| Empty points on the animated graph | Draws nothing | Keeps the last line, or a flat line before the first points |
+| Custom selection dot | Drawn with Skia elements, such as `Circle` from `@shopify/react-native-skia` | Drawn with react-native-tgfx elements, such as `Circle` from `react-native-tgfx` |
+| Shadow sizes in a custom dot | Points | Device pixels |
+
+## Pick one
+
+Use TGFX if your app already ships react-native-tgfx and doesn't need Expo Go or the web, and Skia otherwise.
+
+Skia runs on iOS, Android and the web, and in Expo Go. Switching later changes one import, plus a custom selection dot if you have one.
+
+## Switch renderers
+
+Both packages export the same names, so you switch by changing the import:
+
+```tsx
+// Skia
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+// TGFX
+import { LineGraph, type GraphPoint } from 'react-native-graph-tgfx'
+```
+
+Install the new renderer's dependencies first, as [Install on React Native](/docs/react-native) shows. These things don't carry over:
+
+- A custom `SelectionDot` component draws with the renderer's own elements. Rewrite it with the other renderer's elements. The props it receives stay the same.
+- `gradientFillColors` takes the renderer's color type. Hex strings such as `'#4484B25D'` work in both. Pass two or more colors, because TGFX fills one color or an empty array black.
+- `selectionDotShadowColor`, the `onGestureEnd` call at mount, empty points and `onLayout` on the static graph behave differently. [TGFX](/docs/renderers/tgfx#differences-from-skia) lists the details.
+
+An app can import both packages. The example app in `examples/react-native` does this to draw the same graph with either renderer.
+
+## Read more
+
+- [Skia](/docs/renderers/skia) covers the Skia packages and their dependencies.
+- [TGFX](/docs/renderers/tgfx) lists every difference from Skia.
+- [Packages and renderers](/docs/concepts/packages-and-renderers) explains how the packages share their code.

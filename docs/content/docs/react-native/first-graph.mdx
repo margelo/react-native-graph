@@ -1,0 +1,219 @@
+---
+title: Draw your first graph
+description: Draw a price history as a line graph in React Native, animate new points, and let the user scrub through them.
+---
+
+This page builds a screen that shows a week of prices as a line graph. You start with a static graph, then animate it when a new day arrives, then let the user scrub through the prices with the pan gesture.
+
+Before you start, [install react-native-graph](/docs/react-native) and wrap your app in `GestureHandlerRootView` as the install page shows. The examples import from `react-native-graph`, which draws with Skia. To draw with TGFX, see [Draw with TGFX](#draw-with-tgfx).
+
+## Build the points
+
+The graph takes an array of `GraphPoint` objects. Each point has a `date`, which sets its horizontal position, and a numeric `value`, which sets its vertical position. Order the points from oldest to newest.
+
+```ts
+import type { GraphPoint } from 'react-native-graph'
+
+const PRICE_HISTORY: GraphPoint[] = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-30T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-31T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-09-01T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-09-02T00:00:00Z'), value: 3.67 },
+]
+```
+
+The graph doesn't fetch data. Build the array from your API, state or local storage. The x-axis only takes dates, so categories such as product names don't work as points.
+
+## Draw a static graph
+
+Save this as `PriceScreen.tsx`:
+
+```tsx
+import { StyleSheet, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const COLOR = '#4484B2'
+
+const PRICE_HISTORY: GraphPoint[] = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-30T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-31T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-09-01T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-09-02T00:00:00Z'), value: 3.67 },
+]
+
+export function PriceScreen() {
+  return (
+    <View style={styles.screen}>
+      <LineGraph style={styles.graph} points={PRICE_HISTORY} color={COLOR} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: 'center', padding: 16 },
+  graph: { height: 200 },
+})
+```
+
+The graph draws a smooth line through the seven prices. It fills its view: the first date sits at the left edge, the last date at the right edge, the lowest price at the bottom and the highest price at the top. `color` sets the line color and `lineThickness` its width, 3 points by default.
+
+Without `animated`, the graph is static. It redraws without animation when `points` change and doesn't respond to touches. A static graph costs the least to draw, so use it for many small graphs in a list.
+
+## Animate new points
+
+Turn on `animated`, and the line morphs to its new shape whenever `points` change. This version of `PriceScreen` adds a button that moves the week forward by one day: it drops the oldest price and appends the next one. Keep `COLOR`, `PRICE_HISTORY` and `styles` from the static version:
+
+```tsx
+import { useState } from 'react'
+import { Button, StyleSheet, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const DAY = 24 * 60 * 60 * 1000
+
+export function PriceScreen() {
+  const [points, setPoints] = useState(PRICE_HISTORY)
+
+  const showNextDay = () => {
+    setPoints((current) => {
+      const last = current[current.length - 1]
+      if (last == null) return current
+      const nextDay = {
+        date: new Date(last.date.getTime() + DAY),
+        value: last.value + (Math.random() - 0.5) * 0.2,
+      }
+      return [...current.slice(1), nextDay]
+    })
+  }
+
+  return (
+    <View style={styles.screen}>
+      <LineGraph
+        style={styles.graph}
+        points={points}
+        color={COLOR}
+        animated
+      />
+      <Button title="Next day" onPress={showNextDay} />
+    </View>
+  )
+}
+```
+
+![A line graph morphing to new points](/img/change.gif)
+
+Each tap on **Next day** morphs the line to the new week. The graph morphs only when the new line has as many drawn points as the old one, which is why this example keeps seven points with one day between them. If you append points instead, the line jumps to its new shape. See [Animate data changes](/docs/guides/animate-data-changes).
+
+`animated` also turns on the props that only an animated graph has: the pan gesture, the selection dot, the gradient fill, the indicator and the axis labels. See [static and animated graphs](/docs/concepts/static-and-animated-graphs) for how the two differ.
+
+## Let the user scrub through prices
+
+Add `enablePanGesture`, and the user can press the graph and drag along it. `onPointSelected` receives the point closest to the finger each time it changes. `onGestureEnd` runs when the user lifts the finger. This is the complete screen:
+
+```tsx
+import { useState } from 'react'
+import { Button, StyleSheet, Text, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const DAY = 24 * 60 * 60 * 1000
+const COLOR = '#4484B2'
+
+const PRICE_HISTORY: GraphPoint[] = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-30T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-31T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-09-01T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-09-02T00:00:00Z'), value: 3.67 },
+]
+
+export function PriceScreen() {
+  const [points, setPoints] = useState(PRICE_HISTORY)
+  const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
+
+  const showNextDay = () => {
+    setPoints((current) => {
+      const last = current[current.length - 1]
+      if (last == null) return current
+      const nextDay = {
+        date: new Date(last.date.getTime() + DAY),
+        value: last.value + (Math.random() - 0.5) * 0.2,
+      }
+      return [...current.slice(1), nextDay]
+    })
+  }
+
+  const shownPoint = selectedPoint ?? points[points.length - 1]
+
+  return (
+    <View style={styles.screen}>
+      <Text style={styles.price}>{shownPoint?.value.toFixed(2)}</Text>
+      <Text style={styles.date}>{shownPoint?.date.toDateString()}</Text>
+      <LineGraph
+        style={styles.graph}
+        points={points}
+        color={COLOR}
+        animated
+        enablePanGesture
+        onPointSelected={setSelectedPoint}
+        onGestureEnd={() => setSelectedPoint(undefined)}
+      />
+      <Button title="Next day" onPress={showNextDay} />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: 'center', padding: 16 },
+  price: { fontSize: 32, fontWeight: '700' },
+  date: { fontSize: 15, color: '#6b7280' },
+  graph: { height: 200, marginVertical: 16 },
+})
+```
+
+![A finger scrubbing through a line graph](/img/pan.gif)
+
+The heading shows the latest price. When the user holds a finger on the graph for 300 milliseconds, the gesture starts and a selection dot appears on the line. While the finger moves, the dot follows it and the heading shows the price under it. When the finger lifts, the dot disappears and the heading returns to the latest price.
+
+The pan gesture only works on an animated graph. A graph without `animated` ignores `enablePanGesture` and the gesture callbacks. TypeScript flags them only when you write `animated={false}`.
+
+`panGestureDelay` changes the 300 millisecond hold. Inside a vertical `ScrollView`, set `panGestureHorizontalSlop` instead, so a sideways drag starts the gesture and a vertical drag scrolls. See [scrub through points with the pan gesture](/docs/guides/pan-gesture).
+
+## If the graph doesn't show
+
+**Nothing draws.** The graph measures its view and draws at that size. A view without a height has a height of 0, so the graph draws nothing. Give the graph a `height` in `style`, a `width` with an `aspectRatio`, or `flex: 1` inside a parent that has a height.
+
+**The line doubles back, or points are missing.** The graph takes the x-axis range from the first and the last point in the array, and joins the points in array order. If the points aren't ordered from oldest to newest, points outside that range disappear and the line runs back and forth. Sort them before you pass them:
+
+```ts
+const sortedPoints = [...points].sort(
+  (a, b) => a.date.getTime() - b.date.getTime(),
+)
+```
+
+**The app throws `react-native-graph: "<color>" is not a valid color!`.** React Native can't parse the string you passed as `color`. The graph parses it with React Native's `processColor` to derive the fade-in and the indicator colors, so use a format React Native accepts, such as `'#4484B2'`, `'rgb(68, 132, 178)'` or `'red'`.
+
+## Draw with TGFX
+
+To draw the same screen with TGFX, [install `react-native-graph-tgfx`](/docs/react-native#install-with-tgfx) and change the import:
+
+```tsx
+import { LineGraph, type GraphPoint } from 'react-native-graph-tgfx'
+```
+
+The props and the result stay the same. A custom selection dot and the colors in `gradientFillColors` differ between the renderers. See [TGFX](/docs/renderers/tgfx).
+
+## Next steps
+
+- [Animate data changes](/docs/guides/animate-data-changes) covers time-frame switches and the morph.
+- [Fill the area under the line](/docs/guides/gradient-fill) adds `gradientFillColors`.
+- [Customize the selection dot](/docs/guides/selection-dot) replaces the built-in dot.
+- [Add axis labels](/docs/guides/axis-labels) shows the highest and lowest price.
+- [Set a custom range](/docs/guides/custom-range) fixes the x-axis or the y-axis.
+- [Points and ranges](/docs/concepts/points-and-ranges) explains how the graph places points and samples large datasets.
