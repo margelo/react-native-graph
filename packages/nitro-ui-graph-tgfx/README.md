@@ -1,4 +1,4 @@
-# nitro-ui-graph
+# nitro-ui-graph-tgfx
 
 Line graphs for [NitroUI](https://github.com/margelo/nitro-ui), drawn with [`nitro-ui-tgfx`](https://github.com/margelo/react-native-tgfx). It shares its path math with [`react-native-graph`](https://github.com/margelo/react-native-graph#readme).
 
@@ -9,12 +9,12 @@ Line graphs for [NitroUI](https://github.com/margelo/nitro-ui), drawn with [`nit
 
 ## Installation
 
-Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI 0.6.1 app or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
+Install `nitro-ui-graph-tgfx` with `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI 0.6.1 app or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
 
 ## Usage
 
 ```tsx
-import { LineGraph } from 'nitro-ui-graph'
+import { LineGraph } from 'nitro-ui-graph-tgfx'
 
 <LineGraph
   points={points}

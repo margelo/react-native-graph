@@ -12,7 +12,7 @@ This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/in
 - `packages/react-native-graph-skia`: the React Native library, rendered with Skia.
 - `packages/react-native-graph-tgfx`: the same React Native library, rendered with [react-native-tgfx](https://github.com/margelo/react-native-tgfx).
 - `packages/react-native-graph`: re-exports `react-native-graph-skia`, so apps that install `react-native-graph` keep working.
-- `packages/nitro-ui-graph`: the NitroUI library, rendered with TGFX.
+- `packages/nitro-ui-graph-tgfx`: the NitroUI library, rendered with TGFX.
 - `examples/react-native`: the React Native example app.
 - `examples/nitro-ui`: the NitroUI example app. It has its own lockfile and isn't part of the root workspaces, so the root install doesn't download the NitroUI and TGFX native binaries.
 

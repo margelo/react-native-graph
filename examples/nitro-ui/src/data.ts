@@ -1,4 +1,4 @@
-import type { GraphPoint } from 'nitro-ui-graph';
+import type { GraphPoint } from 'nitro-ui-graph-tgfx';
 
 const DAY = 24 * 60 * 60 * 1000;
 
