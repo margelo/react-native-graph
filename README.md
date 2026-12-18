@@ -372,6 +372,26 @@ import { MultiLineGraph } from 'react-native-graph';
 />
 ```
 
+## Placing views at a value
+
+`getYForValue` returns the y coordinate of a value on the graph canvas, measured from its top edge. Use it to draw your own lines or labels at a value, such as the minimum and maximum:
+
+```tsx
+import { getYForValue, LineGraph } from 'react-native-graph';
+
+const maxY = getYForValue({
+  value: Math.max(...points.map((point) => point.value)),
+  points,
+  range,
+  canvasHeight,
+  verticalPadding: 3,
+});
+```
+
+Pass the same `points` and `range` as the graph, the canvas height from `onLayout`, and the graph's `verticalPadding`, which defaults to `lineThickness`. The height is rounded to whole points, as the graph rounds the height it measures. For the point at an index, pass `points[index].value`. The canvas does not include the rows for `TopAxisLabel` and `BottomAxisLabel`.
+
+The result is where the graph places the data point. The drawn line is smoothed, so it can pass slightly above or below that coordinate, especially at sharp peaks.
+
 ## Sponsor
 
 <img src="./img/pinkpanda.png" align="right" height="50">

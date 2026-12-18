@@ -1,4 +1,4 @@
-import type { GraphPoint } from '../../../../packages/react-native-graph-skia/src/LineGraphProps';
+import type { GraphPoint } from 'react-native-graph';
 import gaussian from 'gaussian';
 
 function weightedRandom(mean: number, variance: number): number {
