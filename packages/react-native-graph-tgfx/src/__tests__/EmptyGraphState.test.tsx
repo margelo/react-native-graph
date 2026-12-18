@@ -129,8 +129,9 @@ function getDrawing(renderer: ReactTestRenderer) {
   };
 }
 
+// The line and the fill, each with a copy that fades out in a crossfade.
 const DRAWN_GRAPH = {
-  pathCount: 2,
+  pathCount: 4,
   circleCount: 2,
   selectionDotCount: 1,
   isPanEnabled: true,

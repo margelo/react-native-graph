@@ -6,6 +6,11 @@ import type { PathCommand } from '../core/PathCommand';
 export interface MorphPaths {
   from?: PathCommand[];
   to?: PathCommand[];
+  /**
+   * Paths with different verbs, such as another point count, can't blend, so
+   * `from` fades out while `to` fades in instead.
+   */
+  isCrossfade?: boolean;
 }
 
 /** The flat line the graph shows before its first path, as the Skia graph draws it. */
@@ -31,13 +36,15 @@ export function getShownPath(
 
   const from = paths.from ?? fallback;
   const to = paths.to ?? fallback;
-  if (progress >= 1 || !isInterpolatable(from, to)) return to;
+  if (progress >= 1 || paths.isCrossfade || !isInterpolatable(from, to)) {
+    return to;
+  }
   return interpolatePath(from, to, progress);
 }
 
 /**
  * Starts the next morph from the shape shown now, so an interrupted morph
- * continues without a jump. A path that can't blend with it jumps instead.
+ * continues without a jump. A path that can't blend with it crossfades instead.
  */
 export function getNextMorph(
   previous: MorphPaths,
@@ -45,10 +52,17 @@ export function getNextMorph(
   progress: number,
   fallback: PathCommand[]
 ): Required<MorphPaths> {
-  const from =
-    previous.from != null
-      ? getShownPath(previous, progress, fallback)
-      : previous.to ?? fallback;
-  if (isInterpolatable(from, next)) return { from, to: next };
-  return { from: next, to: next };
+  const from = getVisiblePath(previous, progress) ?? fallback;
+  return { from, to: next, isCrossfade: !isInterpolatable(from, next) };
+}
+
+/** The path that shows most at `progress`: the blend, or the more opaque side of a crossfade. */
+function getVisiblePath(
+  paths: MorphPaths,
+  progress: number
+): PathCommand[] | undefined {
+  const { from, to, isCrossfade } = paths;
+  if (to == null || from == null || progress >= 1) return to;
+  if (isCrossfade) return progress < 0.5 ? from : to;
+  return getShownPath(paths, progress, to);
 }

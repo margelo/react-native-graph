@@ -319,6 +319,16 @@ export function AnimatedLineGraph({
       ),
     [interpolateProgress, paths, straightLine]
   );
+  const pathOpacity = useDerivedValue(() =>
+    paths.value.isCrossfade ? interpolateProgress.value : 1
+  );
+  const previousPath = useDerivedValue(
+    () => toSvgPath(paths.value.from ?? straightLine),
+    [paths, straightLine]
+  );
+  const previousPathOpacity = useDerivedValue(() =>
+    paths.value.isCrossfade ? 1 - interpolateProgress.value : 0
+  );
 
   const gradientPath = useDerivedValue(
     () =>
@@ -330,6 +340,16 @@ export function AnimatedLineGraph({
         )
       ),
     [gradientPaths, interpolateProgress, straightLine]
+  );
+  const gradientPathOpacity = useDerivedValue(() =>
+    gradientPaths.value.isCrossfade ? interpolateProgress.value : 1
+  );
+  const previousGradientPath = useDerivedValue(
+    () => toSvgPath(gradientPaths.value.from ?? straightLine),
+    [gradientPaths, straightLine]
+  );
+  const previousGradientPathOpacity = useDerivedValue(() =>
+    gradientPaths.value.isCrossfade ? 1 - interpolateProgress.value : 0
   );
 
   const stopPulsating = useCallback(() => {
@@ -522,30 +542,53 @@ export function AnimatedLineGraph({
               <Group>
                 {canDrawGraph && (
                   <>
-                    <Path
-                      path={path}
-                      strokeWidth={lineThickness}
-                      style="stroke"
-                      strokeJoin="round"
-                      strokeCap="round"
-                    >
-                      <LinearGradient
-                        start={GRADIENT_FROM}
-                        end={lineGradientEnd}
-                        colors={gradientColors}
-                        positions={positions}
-                      />
-                    </Path>
-
-                    {shouldFillGradient && (
-                      <Path path={gradientPath}>
+                    {[
+                      {
+                        key: 'previous',
+                        path: previousPath,
+                        opacity: previousPathOpacity,
+                      },
+                      { key: 'current', path, opacity: pathOpacity },
+                    ].map(({ key, path: strokePath, opacity }) => (
+                      <Path
+                        key={key}
+                        path={strokePath}
+                        opacity={opacity}
+                        strokeWidth={lineThickness}
+                        style="stroke"
+                        strokeJoin="round"
+                        strokeCap="round"
+                      >
                         <LinearGradient
                           start={GRADIENT_FROM}
-                          end={fillGradientEnd}
-                          colors={gradientFillColors}
+                          end={lineGradientEnd}
+                          colors={gradientColors}
+                          positions={positions}
                         />
                       </Path>
-                    )}
+                    ))}
+
+                    {shouldFillGradient &&
+                      [
+                        {
+                          key: 'previous',
+                          path: previousGradientPath,
+                          opacity: previousGradientPathOpacity,
+                        },
+                        {
+                          key: 'current',
+                          path: gradientPath,
+                          opacity: gradientPathOpacity,
+                        },
+                      ].map(({ key, path: fillPath, opacity }) => (
+                        <Path key={key} path={fillPath} opacity={opacity}>
+                          <LinearGradient
+                            start={GRADIENT_FROM}
+                            end={fillGradientEnd}
+                            colors={gradientFillColors}
+                          />
+                        </Path>
+                      ))}
                   </>
                 )}
               </Group>

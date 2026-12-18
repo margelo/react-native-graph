@@ -7,10 +7,21 @@ export interface FrameScheduler {
   cancelAnimationFrame(id: number): void;
 }
 
+/** How to draw one path on a frame of a transition. */
+export interface MorphFrame {
+  /** The path to show: a blend while it morphs, or the target while it crossfades. */
+  path: PathCommand[];
+  /** The path that fades out while `path` fades in, when the two can't morph. */
+  fadingPath?: PathCommand[];
+  /** Opacity of `path`. `fadingPath` shows at `1 - opacity`. */
+  opacity: number;
+}
+
 export interface PathMorph {
   /**
    * Morphs every path from the shape it shows now to its new commands. A path
-   * that can't morph, such as one with a different point count, jumps.
+   * that can't morph, such as one with a different point count, crossfades.
+   * A path with nothing shown before it, or an empty one, jumps.
    */
   start(paths: PathCommand[][]): void;
   /** Cancels the running morph and leaves every path where it is. */
@@ -26,23 +37,34 @@ const MAX_FRAME_GAP = 64;
 
 /**
  * Morphs paths on a frame loop with the spring AnimatedLineGraph uses. `draw`
- * runs only while a morph runs: show the target paths yourself otherwise.
+ * runs only while a transition runs, and once more when a new set of paths
+ * jumps over a running one: show the target paths yourself otherwise.
  */
 export function createPathMorph(
   scheduler: FrameScheduler,
-  draw: (paths: PathCommand[][]) => void
+  draw: (frames: MorphFrame[]) => void
 ): PathMorph {
   let from: PathCommand[][] = [];
   let to: PathCommand[][] = [];
+  let isCrossfade: boolean[] = [];
   let progress = 1;
   let elapsed = 0;
   let lastTimestamp: number | undefined;
   let frame: number | undefined;
 
-  const getShownPaths = (): PathCommand[][] =>
-    to.map((path, index) =>
-      progress < 1 ? interpolatePath(from[index] ?? path, path, progress) : path
-    );
+  const getFrames = (): MorphFrame[] =>
+    to.map((path, index) => {
+      const start = from[index] ?? path;
+      if (progress >= 1) return { path, opacity: 1 };
+      if (isCrossfade[index]) {
+        return { path, fadingPath: start, opacity: progress };
+      }
+      return { path: interpolatePath(start, path, progress), opacity: 1 };
+    });
+
+  // The path that shows most now: the blend, or the more opaque side of a crossfade.
+  const getVisiblePath = ({ path, fadingPath, opacity }: MorphFrame) =>
+    fadingPath != null && opacity < 0.5 ? fadingPath : path;
 
   const tick = (timestamp: number): void => {
     if (lastTimestamp != null)
@@ -53,7 +75,7 @@ export function createPathMorph(
     lastTimestamp = timestamp;
     progress = getMorphSpringProgress(elapsed);
     frame = progress < 1 ? scheduler.requestAnimationFrame(tick) : undefined;
-    draw(getShownPaths());
+    draw(getFrames());
   };
 
   const stop = (): void => {
@@ -63,26 +85,32 @@ export function createPathMorph(
   };
 
   const start = (paths: PathCommand[][]): void => {
-    const shownPaths = getShownPaths();
+    const shownPaths = getFrames().map(getVisiblePath);
+    const wasRunning = frame != null;
     stop();
-    let canMorph = false;
-    from = paths.map((path, index) => {
+    let isAnimating = false;
+    from = [];
+    isCrossfade = [];
+    paths.forEach((path, index) => {
       const shownPath = shownPaths[index];
-      if (shownPath == null || path.length === 0) return path;
-      if (!isInterpolatable(shownPath, path)) return path;
-      canMorph = true;
-      return shownPath;
+      const canAnimate =
+        shownPath != null && shownPath.length > 0 && path.length > 0;
+      from.push(canAnimate ? shownPath : path);
+      isCrossfade.push(canAnimate && !isInterpolatable(shownPath, path));
+      isAnimating ||= canAnimate;
     });
     to = paths;
-    if (!canMorph) {
+    if (!isAnimating) {
       progress = 1;
+      // Settle what the interrupted transition left on screen, such as a half-faded path.
+      if (wasRunning) draw(getFrames());
       return;
     }
     progress = 0;
     elapsed = 0;
     lastTimestamp = undefined;
     frame = scheduler.requestAnimationFrame(tick);
-    draw(from);
+    draw(getFrames());
   };
 
   return { start, stop };
