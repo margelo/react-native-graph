@@ -9,6 +9,11 @@ import {
   hasDrawableArea,
 } from './core/CreateGraphPath';
 import type { GraphProps, StaticGraphProps } from './core/GraphProps';
+import {
+  createGridLinesPath,
+  DEFAULT_GRID_LINE_COLOR,
+  DEFAULT_GRID_LINE_THICKNESS,
+} from './core/GridLines';
 import { createPathMorph } from './core/MorphPaths';
 import type { MorphFrame, PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
@@ -58,6 +63,7 @@ export function LineGraph({
   lineThickness = 3,
   checkExactPoints = true,
   curve = 'bezier',
+  gridLines,
   // The graph has a transparent background, which Android's default 'layer' composite doesn't show.
   composite = 'texture',
   layout,
@@ -91,6 +97,18 @@ export function LineGraph({
     curve,
   ]);
   const linePath = useMemo(() => toSvgPath(lineCommands), [lineCommands]);
+  const gridPath = useMemo(() => {
+    if (gridLines == null) return undefined;
+    const commands = createGridLinesPath({
+      horizontalCount: gridLines.horizontal ?? 0,
+      verticalCount: gridLines.vertical ?? 0,
+      canvasWidth: canvas.width,
+      canvasHeight: canvas.height,
+      horizontalPadding: lineThickness,
+      verticalPadding: lineThickness,
+    });
+    return commands.length > 0 ? toSvgPath(commands) : undefined;
+  }, [gridLines, canvas.width, canvas.height, lineThickness]);
   const fillPath = useMemo(() => toSvgPath(fillCommands), [fillCommands]);
   const fillPaint = getGradientFill(gradientFillColors);
   const shouldFillGradient = fillPaint != null;
@@ -142,6 +160,14 @@ export function LineGraph({
 
   return (
     <Canvas layout={canvas.layout} style={style} composite={composite}>
+      {gridPath != null && (
+        <Path
+          path={gridPath}
+          color={gridLines?.color ?? DEFAULT_GRID_LINE_COLOR}
+          style="stroke"
+          strokeWidth={gridLines?.thickness ?? DEFAULT_GRID_LINE_THICKNESS}
+        />
+      )}
       {animated && (
         <Path ref={fadingLineNode} path="" opacity={0} {...lineProps} />
       )}

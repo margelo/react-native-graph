@@ -37,6 +37,9 @@ export const linearGraph = <LineGraph {...props} curve="linear" />;
 export const animatedLinearGraph = (
   <LineGraph {...props} animated curve="linear" />
 );
+export const gridGraph = (
+  <LineGraph {...props} gridLines={{ horizontal: 4, vertical: 5 }} />
+);
 // @ts-expect-error
 export const unknownCurve = <LineGraph {...props} curve="step" />;
 // The layout type stays NitroUI's own; the path sizes itself from its numeric keys only.

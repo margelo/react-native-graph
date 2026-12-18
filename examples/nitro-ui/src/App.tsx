@@ -14,6 +14,7 @@ const POINT_COUNT = 100;
 const GRAPH_HEIGHT = 300;
 const COLOR = '#4484B2';
 const SECOND_COLOR = '#DA8051';
+const GRID_LINES = { horizontal: 4, vertical: 5 };
 // The second line starts later, to show series sharing one time scale.
 const SECOND_LINE_FIRST_DAY = 20;
 const LIGHT_BACKGROUND = { background: '#ffffff' };
@@ -36,6 +37,7 @@ export function App() {
   const [isGradientEnabled, setIsGradientEnabled] = useState(true);
   const [showMultipleLines, setShowMultipleLines] = useState(false);
   const [isLinearCurve, setIsLinearCurve] = useState(false);
+  const [isGridEnabled, setIsGridEnabled] = useState(false);
   const series = useMemo(
     () => [
       { points, color: COLOR },
@@ -69,6 +71,7 @@ export function App() {
           color={COLOR}
           animated
           curve={isLinearCurve ? 'linear' : 'bezier'}
+          gridLines={isGridEnabled ? GRID_LINES : undefined}
           gradientFillColors={
             isGradientEnabled ? [`${COLOR}5D`, `${COLOR}00`] : undefined
           }
@@ -101,6 +104,11 @@ export function App() {
           label={isLinearCurve ? 'Bezier curve' : 'Linear curve'}
           color={textColor}
           onTap={() => setIsLinearCurve((enabled) => !enabled)}
+        />
+        <Button
+          label={isGridEnabled ? 'Hide grid' : 'Show grid'}
+          color={textColor}
+          onTap={() => setIsGridEnabled((enabled) => !enabled)}
         />
       </View>
     </View>
