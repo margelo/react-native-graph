@@ -82,6 +82,7 @@ export function validateReleaseVersions(version: string): void {
       'packages/react-native-graph/package.json',
       ['version', 'dependencies.react-native-graph-skia'],
     ],
+    ['packages/nitro-ui-graph/package.json', ['version']],
   ] satisfies [string, string[]][]) {
     const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
     for (const field of fields) {
