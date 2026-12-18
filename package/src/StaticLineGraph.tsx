@@ -63,6 +63,10 @@ export function StaticLineGraph({
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
 
+  if (width <= 0 || height <= 0) {
+    return <View {...props} style={style} onLayout={onLayout} />;
+  }
+
   return (
     <View {...props} style={style} onLayout={onLayout}>
       <Canvas style={styles.svg}>

@@ -22,7 +22,6 @@ import Reanimated, {
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import {
-  Canvas,
   LinearGradient,
   Path,
   vec,
@@ -44,6 +43,7 @@ import {
   getPointsInRange,
   hasDrawableArea,
 } from './CreateGraphPath';
+import { GraphCanvas } from './GraphCanvas';
 import type { GraphPathRange } from './CreateGraphPath';
 import { getSixDigitHex } from './utils/getSixDigitHex';
 import { usePanGesture } from './hooks/usePanGesture';
@@ -494,7 +494,7 @@ export function AnimatedLineGraph({
 
           {/* Actual Skia Graph */}
           <View style={styles.container} onLayout={onLayout}>
-            <Canvas style={styles.svg}>
+            <GraphCanvas width={width} height={height}>
               <Group>
                 {canDrawGraph && (
                   <>
@@ -565,7 +565,7 @@ export function AnimatedLineGraph({
                   />
                 </Group>
               )}
-            </Canvas>
+            </GraphCanvas>
           </View>
 
           {/* Bottom Label (min price) */}
@@ -581,9 +581,6 @@ export function AnimatedLineGraph({
 }
 
 const styles = StyleSheet.create({
-  svg: {
-    flex: 1,
-  },
   container: {
     flex: 1,
   },
