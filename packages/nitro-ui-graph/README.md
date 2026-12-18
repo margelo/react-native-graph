@@ -3,7 +3,9 @@
 Line graphs for [NitroUI](https://github.com/margelo/nitro-ui), drawn with [`nitro-ui-tgfx`](https://github.com/margelo/react-native-tgfx). It shares its path math with [`react-native-graph`](../react-native-graph).
 
 > [!NOTE]
-> This package is in development and not published yet. It draws a static graph. Animations, the pan gesture, the selection dot, and the end indicator aren't supported yet. See [#154](https://github.com/margelo/react-native-graph/issues/154).
+> This package is in development and not published yet. It draws a static graph, or morphs the line and the gradient fill to new points with `animated`. The other animations, the pan gesture, the selection dot, and the end indicator aren't supported yet. See [#154](https://github.com/margelo/react-native-graph/issues/154).
+>
+> `SelectionDot` and `SelectionDotProps` define the dot that will mark the selected point. A custom dot gets plain values and draws around (0, 0), because the graph moves it. The graph can't show it until NitroUI reports touch locations ([margelo/nitro-ui#1108](https://github.com/margelo/nitro-ui/pull/1108)).
 
 ```tsx
 import { LineGraph } from 'nitro-ui-graph'
@@ -13,10 +15,13 @@ import { LineGraph } from 'nitro-ui-graph'
   width={360}
   height={300}
   color="#4484B2"
+  animated
   gradientFillColors={['#4484B25D', '#4484B200']}
 />
 ```
 
-NitroUI has no layout callback yet, so the graph can't measure itself. Pass its `width` and `height` in points.
+NitroUI has no layout callback yet, so the graph can't measure itself. Pass its `width` and `height` in points: the path is drawn at that size, and the graph throws without them. The `layout` prop applies over them, and numeric `width` and `height` there override the props, clamped by numeric min and max sizes, so the path and the canvas match. Sizes the parent computes, such as percentages, `flex`, `flexGrow`, `flexShrink`, and `aspectRatio`, still size the canvas as before, but the path can't follow them until NitroUI reports a view's measured size. With those, keep `width` and `height` equal to the size the canvas ends up at, or the line is stretched short or cut off.
+
+To follow screen size changes, such as a rotation, read the root view's size with `ViewController.addOnSizeChangedListener` and `View.getFrame()`, and subtract any horizontal margins around the graph. The example's [`useRootSize`](../../examples/nitro-ui/src/useRootSize.ts) does this and keeps its snapshot while the size stays the same. The graph rebuilds its path only when `width` or `height` changes.
 
 See [`examples/nitro-ui`](../../examples/nitro-ui) for a runnable app.
