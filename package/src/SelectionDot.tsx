@@ -12,12 +12,14 @@ import type { SelectionDotProps } from './LineGraphProps';
 export const CIRCLE_RADIUS = 5;
 export const CIRCLE_RADIUS_MULTIPLIER = 6;
 
-export function SelectionDot({
-  isActive,
-  color,
-  circleX,
-  circleY,
-}: SelectionDotProps): React.ReactElement {
+export function SelectionDot(props: SelectionDotProps): React.ReactElement {
+  const {
+    isActive,
+    color,
+    circleX,
+    circleY,
+    shadowColor = '#333333',
+  }: SelectionDotProps & { shadowColor?: string } = props;
   const circleRadius = useSharedValue(0);
   const circleStrokeRadius = useDerivedValue(
     () => circleRadius.value * CIRCLE_RADIUS_MULTIPLIER,
@@ -51,7 +53,7 @@ export function SelectionDot({
         cx={circleX}
         cy={circleY}
         r={circleStrokeRadius}
-        color="#333333"
+        color={shadowColor}
       />
       <Circle cx={circleX} cy={circleY} r={circleRadius} color={color}>
         <Shadow dx={0} dy={0} color="rgba(0,0,0,0.5)" blur={4} />
