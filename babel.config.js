@@ -1,1 +1,1 @@
-module.exports = require('./packages/react-native-graph/babel.config');
+module.exports = require('./packages/react-native-graph-skia/babel.config');

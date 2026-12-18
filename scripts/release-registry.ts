@@ -6,7 +6,10 @@ import {
 } from './release-plan.ts';
 
 /** Packages published together, in dependency order. Each package lives in packages/<name>. */
-export const releasePackages = ['react-native-graph'];
+export const releasePackages = [
+  'react-native-graph-skia',
+  'react-native-graph',
+];
 
 /** Select the channel without moving latest backwards on maintenance releases.
  * Prereleases use their named identifiers without the trailing number, so 2.0.0-beta.2 uses beta.
