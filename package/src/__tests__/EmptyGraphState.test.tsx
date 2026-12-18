@@ -58,19 +58,23 @@ jest.mock('react-native-reanimated', () => {
 });
 
 jest.mock('@shopify/react-native-skia', () => {
-  const makePath = () => ({
-    toCmds: () => [],
+  const makePath = (hasPoints: boolean) => ({
+    toCmds: () => (hasPoints ? [[0, 0, 0]] : []),
     isInterpolatable: () => true,
     interpolate(): unknown {
       return this;
     },
   });
   const makeBuilder = () => {
+    let hasPoints = false;
     const builder = {
-      moveTo: () => builder,
+      moveTo: () => {
+        hasPoints = true;
+        return builder;
+      },
       lineTo: () => builder,
       cubicTo: () => builder,
-      build: makePath,
+      build: () => makePath(hasPoints),
     };
     return builder;
   };
@@ -241,21 +245,25 @@ describe('StaticLineGraph', () => {
   }
 
   it('draws a path only with points and a drawable area', () => {
+    const visiblePaths = () =>
+      renderer.root
+        .findAllByType('Path' as never)
+        .filter((node) => node.props.path.toCmds().length > 0);
     let renderer!: ReactTestRenderer;
     act(() => {
       renderer = create(renderStaticGraph(POINTS));
     });
-    expect(getDrawing(renderer).pathCount).toBe(0);
+    expect(visiblePaths()).toHaveLength(0);
 
     layout(renderer, 6, 100);
-    expect(getDrawing(renderer).pathCount).toBe(0);
+    expect(visiblePaths()).toHaveLength(0);
 
     layout(renderer, 200, 100);
-    expect(getDrawing(renderer).pathCount).toBe(1);
+    expect(visiblePaths()).toHaveLength(1);
 
     act(() => {
       renderer.update(renderStaticGraph([]));
     });
-    expect(getDrawing(renderer).pathCount).toBe(0);
+    expect(visiblePaths()).toHaveLength(0);
   });
 });

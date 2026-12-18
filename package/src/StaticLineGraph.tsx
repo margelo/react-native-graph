@@ -7,7 +7,6 @@ import {
   createGraphPath,
   getGraphPathRange,
   getPointsInRange,
-  hasDrawableArea,
 } from './CreateGraphPath';
 import type { GraphPathRange } from './CreateGraphPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
@@ -38,10 +37,10 @@ export function StaticLineGraph({
     [allPoints, range]
   );
 
-  const pointsInRange = useMemo(
-    () => getPointsInRange(allPoints, pathRange),
-    [allPoints, pathRange]
-  );
+  const pointsInRange = useMemo(() => {
+    if (width <= 2 * lineThickness || height <= 2 * lineThickness) return [];
+    return getPointsInRange(allPoints, pathRange);
+  }, [allPoints, height, lineThickness, pathRange, width]);
 
   const path = useMemo(
     () =>
@@ -63,18 +62,6 @@ export function StaticLineGraph({
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
-
-  if (
-    pointsInRange.length === 0 ||
-    !hasDrawableArea({
-      canvasWidth: width,
-      canvasHeight: height,
-      horizontalPadding: lineThickness,
-      verticalPadding: lineThickness,
-    })
-  ) {
-    return <View {...props} style={style} onLayout={onLayout} />;
-  }
 
   return (
     <View {...props} style={style} onLayout={onLayout}>
