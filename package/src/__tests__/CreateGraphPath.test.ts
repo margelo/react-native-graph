@@ -233,6 +233,47 @@ it('preserves a dense spike that the default sampling skips', () => {
   ).toBe(true);
 });
 
+it('closes the gradient at the first plotted x when Skia.PathBuilder is missing', () => {
+  const gradientCopy = { lineTo: jest.fn() };
+  mockPath.copy.mockReturnValueOnce(gradientCopy);
+
+  createGraphPathWithGradient({
+    pointsInRange: [
+      { date: new Date(3), value: 9 },
+      { date: new Date(9), value: 5 },
+    ],
+    range: {
+      x: { min: new Date(0), max: new Date(10) },
+      y: { min: 0, max: 10 },
+    },
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+  });
+
+  expect(gradientCopy.lineTo).toHaveBeenNthCalledWith(1, 90, 100);
+  expect(gradientCopy.lineTo).toHaveBeenNthCalledWith(2, 30, 100);
+});
+
+it('returns empty line and gradient paths when Skia.PathBuilder is missing', () => {
+  const result = createGraphPathWithGradient({
+    pointsInRange: [],
+    range: {
+      x: { min: new Date(0), max: new Date(10) },
+      y: { min: 0, max: 10 },
+    },
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+  });
+
+  expect(result).toEqual({ path: mockPath, gradientPath: mockPath });
+  expect(mockPath.moveTo).not.toHaveBeenCalled();
+  expect(mockPath.lineTo).not.toHaveBeenCalled();
+});
+
 it('fills the same full-point path when a gradient is requested', () => {
   const points = [
     { date: new Date(0), value: 0 },
@@ -290,45 +331,4 @@ it('uses every same-date point only when sampling is explicitly disabled', () =>
         call.every(Number.isFinite)
     )
   ).toBe(true);
-});
-
-it('closes the gradient at the first plotted x when Skia.PathBuilder is missing', () => {
-  const gradientCopy = { lineTo: jest.fn() };
-  mockPath.copy.mockReturnValueOnce(gradientCopy);
-
-  createGraphPathWithGradient({
-    pointsInRange: [
-      { date: new Date(3), value: 9 },
-      { date: new Date(9), value: 5 },
-    ],
-    range: {
-      x: { min: new Date(0), max: new Date(10) },
-      y: { min: 0, max: 10 },
-    },
-    horizontalPadding: 0,
-    verticalPadding: 0,
-    canvasHeight: 100,
-    canvasWidth: 100,
-  });
-
-  expect(gradientCopy.lineTo).toHaveBeenNthCalledWith(1, 90, 100);
-  expect(gradientCopy.lineTo).toHaveBeenNthCalledWith(2, 30, 100);
-});
-
-it('returns empty line and gradient paths when Skia.PathBuilder is missing', () => {
-  const result = createGraphPathWithGradient({
-    pointsInRange: [],
-    range: {
-      x: { min: new Date(0), max: new Date(10) },
-      y: { min: 0, max: 10 },
-    },
-    horizontalPadding: 0,
-    verticalPadding: 0,
-    canvasHeight: 100,
-    canvasWidth: 100,
-  });
-
-  expect(result).toEqual({ path: mockPath, gradientPath: mockPath });
-  expect(mockPath.moveTo).not.toHaveBeenCalled();
-  expect(mockPath.lineTo).not.toHaveBeenCalled();
 });
