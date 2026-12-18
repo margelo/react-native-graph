@@ -3,87 +3,91 @@ import { PathVerb, vec } from '@shopify/react-native-skia';
 
 // code from William Candillon
 
+const SOLVER_TOLERANCE = 1e-8;
+
 const round = (value: number, precision = 0): number => {
   'worklet';
 
-  const p = Math.pow(10, precision);
-  return Math.round(value * p) / p;
+  const factor = Math.pow(10, precision);
+  return Math.round(value * factor) / factor;
 };
 
 // https://stackoverflow.com/questions/27176423/function-to-solve-cubic-equation-analytically
-const cuberoot = (x: number): number => {
+const cubeRoot = (x: number): number => {
   'worklet';
 
   const y = Math.pow(Math.abs(x), 1 / 3);
   return x < 0 ? -y : y;
 };
 
+const solveQuadratic = (a: number, b: number, c: number): number[] => {
+  'worklet';
+
+  if (Math.abs(a) < SOLVER_TOLERANCE) {
+    if (Math.abs(b) < SOLVER_TOLERANCE) return [];
+    return [-c / b];
+  }
+
+  const discriminant = b * b - 4 * a * c;
+  if (Math.abs(discriminant) < SOLVER_TOLERANCE) return [-b / (2 * a)];
+  if (discriminant > 0) {
+    const squareRoot = Math.sqrt(discriminant);
+    return [(-b + squareRoot) / (2 * a), (-b - squareRoot) / (2 * a)];
+  }
+  return [];
+};
+
+const solveReducedCubic = (p: number, q: number): number[] => {
+  'worklet';
+
+  if (Math.abs(p) < SOLVER_TOLERANCE) return [cubeRoot(-q)];
+  if (Math.abs(q) < SOLVER_TOLERANCE) {
+    if (p < 0) {
+      const root = Math.sqrt(-p);
+      return [0, root, -root];
+    }
+    return [0];
+  }
+
+  const discriminant = (q * q) / 4 + (p * p * p) / 27;
+  if (Math.abs(discriminant) < SOLVER_TOLERANCE) {
+    return [(-1.5 * q) / p, (3 * q) / p];
+  }
+  if (discriminant > 0) {
+    const u = cubeRoot(-q / 2 - Math.sqrt(discriminant));
+    return [u - p / (3 * u)];
+  }
+
+  const radius = 2 * Math.sqrt(-p / 3);
+  const angle = Math.acos((3 * q) / p / radius) / 3;
+  const step = (2 * Math.PI) / 3;
+  return [
+    radius * Math.cos(angle),
+    radius * Math.cos(angle - step),
+    radius * Math.cos(angle - 2 * step),
+  ];
+};
+
 const solveCubic = (a: number, b: number, c: number, d: number): number[] => {
   'worklet';
 
-  if (Math.abs(a) < 1e-8) {
-    // Quadratic case, ax^2+bx+c=0
-    a = b;
-    b = c;
-    c = d;
-    if (Math.abs(a) < 1e-8) {
-      // Linear case, ax+b=0
-      a = b;
-      b = c;
-      if (Math.abs(a) < 1e-8) {
-        // Degenerate case
-        return [];
-      }
-      return [-b / a];
-    }
-
-    const D = b * b - 4 * a * c;
-    if (Math.abs(D) < 1e-8) return [-b / (2 * a)];
-    if (D > 0)
-      return [(-b + Math.sqrt(D)) / (2 * a), (-b - Math.sqrt(D)) / (2 * a)];
-
-    return [];
-  }
+  if (Math.abs(a) < SOLVER_TOLERANCE) return solveQuadratic(b, c, d);
 
   // Convert to depressed cubic t^3+pt+q = 0 (subst x = t - b/3a)
   const p = (3 * a * c - b * b) / (3 * a * a);
   const q = (2 * b * b * b - 9 * a * b * c + 27 * a * a * d) / (27 * a * a * a);
-  let roots;
+  const roots = solveReducedCubic(p, q);
 
-  if (Math.abs(p) < 1e-8) {
-    // p = 0 -> t^3 = -q -> t = -q^1/3
-    roots = [cuberoot(-q)];
-  } else if (Math.abs(q) < 1e-8) {
-    // q = 0 -> t^3 + pt = 0 -> t(t^2+p)=0
-    roots = [0].concat(p < 0 ? [Math.sqrt(-p), -Math.sqrt(-p)] : []);
-  } else {
-    const D = (q * q) / 4 + (p * p * p) / 27;
-    if (Math.abs(D) < 1e-8) {
-      // D = 0 -> two roots
-      roots = [(-1.5 * q) / p, (3 * q) / p];
-    } else if (D > 0) {
-      // Only one real root
-      const u = cuberoot(-q / 2 - Math.sqrt(D));
-      roots = [u - p / (3 * u)];
-    } else {
-      // D < 0, three roots, but needs to use complex numbers/trigonometric solution
-      const u = 2 * Math.sqrt(-p / 3);
-      const t = Math.acos((3 * q) / p / u) / 3; // D < 0 implies p < 0 and acos argument in [-1..1]
-      const k = (2 * Math.PI) / 3;
-      roots = [u * Math.cos(t), u * Math.cos(t - k), u * Math.cos(t - 2 * k)];
-    }
-  }
-
-  // Convert back from depressed cubic
+  const offset = b / (3 * a);
   for (let i = 0; i < roots.length; i++) {
     const root = roots[i];
-    if (root !== undefined) roots[i] = root - b / (3 * a);
+    if (root !== undefined) roots[i] = root - offset;
   }
 
   return roots;
 };
 
-const cubicBezier = (
+const evaluateCubicBezier = (
   t: number,
   from: number,
   c1: number,
@@ -92,11 +96,11 @@ const cubicBezier = (
 ): number => {
   'worklet';
 
-  const term = 1 - t;
-  const a = 1 * term ** 3 * t ** 0 * from;
-  const b = 3 * term ** 2 * t ** 1 * c1;
-  const c = 3 * term ** 1 * t ** 2 * c2;
-  const d = 1 * term ** 0 * t ** 3 * to;
+  const remaining = 1 - t;
+  const a = remaining ** 3 * from;
+  const b = 3 * remaining ** 2 * t * c1;
+  const c = 3 * remaining * t ** 2 * c2;
+  const d = t ** 3 * to;
   return a + b + c + d;
 };
 
@@ -117,12 +121,13 @@ export const cubicBezierYForX = (
   const pb = 3 * a.x - 6 * b.x + 3 * c.x;
   const pc = -3 * a.x + 3 * b.x;
   const pd = a.x - x;
-  const ts = solveCubic(pa, pb, pc, pd)
-    .map((root) => round(root, precision))
-    .filter((root) => root >= 0 && root <= 1);
-  const t = ts[0];
-  if (t == null) return 0;
-  return cubicBezier(t, a.y, b.y, c.y, d.y);
+  for (const root of solveCubic(pa, pb, pc, pd)) {
+    const t = round(root, precision);
+    if (t >= 0 && t <= 1) {
+      return evaluateCubicBezier(t, a.y, b.y, c.y, d.y);
+    }
+  }
+  return 0;
 };
 
 interface Cubic {
@@ -173,8 +178,15 @@ export const getYForX = (
 ): number | undefined => {
   'worklet';
 
-  const c = selectCurve(cmds, x);
-  if (c == null) return undefined;
+  const curve = selectCurve(cmds, x);
+  if (curve == null) return undefined;
 
-  return cubicBezierYForX(x, c.from, c.c1, c.c2, c.to, precision);
+  return cubicBezierYForX(
+    x,
+    curve.from,
+    curve.c1,
+    curve.c2,
+    curve.to,
+    precision
+  );
 };

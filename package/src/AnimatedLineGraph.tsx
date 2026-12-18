@@ -59,6 +59,46 @@ const INDICATOR_PULSE_BLUR_RADIUS_SMALL =
 const INDICATOR_PULSE_BLUR_RADIUS_BIG =
   INDICATOR_RADIUS * INDICATOR_BORDER_MULTIPLIER + 20;
 
+interface PathTransition {
+  from?: SkPath;
+  to?: SkPath;
+}
+
+function getPathTransition(
+  previous: PathTransition,
+  next: SkPath,
+  progress: number,
+  baseline: SkPath
+): PathTransition {
+  let from = previous.to ?? baseline;
+  if (previous.from != null && progress < 1) {
+    from = from.interpolate(previous.from, progress) ?? from;
+  }
+  return { from: next.isInterpolatable(from) ? from : next, to: next };
+}
+
+function interpolatePath(
+  transition: PathTransition,
+  progress: number,
+  baseline: SkPath
+): SkPath {
+  'worklet';
+
+  const from = transition.from ?? baseline;
+  const to = transition.to ?? baseline;
+  return to.interpolate(from, progress) ?? to;
+}
+
+function createBaselinePath(width: number, height: number): SkPath {
+  const builder = makePathBuilder();
+  const centerY = height / 2;
+  builder.moveTo(0, centerY);
+  for (let pixelX = 0; pixelX < width - 1; pixelX += 2) {
+    builder.cubicTo(pixelX, centerY, pixelX, centerY, pixelX, centerY);
+  }
+  return builder.build();
+}
+
 export function AnimatedLineGraph({
   points: allPoints,
   color,
@@ -160,20 +200,12 @@ export function AnimatedLineGraph({
     []
   );
 
-  const straightLine = useMemo(() => {
-    const builder = makePathBuilder();
-    builder.moveTo(0, height / 2);
-    for (let i = 0; i < width - 1; i += 2) {
-      const x = i;
-      const y = height / 2;
-      builder.cubicTo(x, y, x, y, x, y);
-    }
-
-    return builder.build();
-  }, [height, width]);
-
-  const paths = useSharedValue<{ from?: SkPath; to?: SkPath }>({});
-  const gradientPaths = useSharedValue<{ from?: SkPath; to?: SkPath }>({});
+  const straightLine = useMemo(
+    () => createBaselinePath(width, height),
+    [height, width]
+  );
+  const paths = useSharedValue<PathTransition>({});
+  const gradientPaths = useSharedValue<PathTransition>({});
   const commands = useSharedValue<PathCommand[]>([]);
   const [commandsChanged, setCommandsChanged] = useState(0);
   const pointSelectedIndex = useRef<number | undefined>(undefined);
@@ -245,41 +277,19 @@ export function AnimatedLineGraph({
     commands.value = path.toCmds();
 
     if (gradientPath != null) {
-      const previous = gradientPaths.value;
-      let from: SkPath = previous.to ?? straightLine;
-      if (previous.from != null && interpolateProgress.value < 1)
-        from =
-          from.interpolate(previous.from, interpolateProgress.value) ?? from;
-
-      if (gradientPath.isInterpolatable(from)) {
-        gradientPaths.value = {
-          from,
-          to: gradientPath,
-        };
-      } else {
-        gradientPaths.value = {
-          from: gradientPath,
-          to: gradientPath,
-        };
-      }
+      gradientPaths.value = getPathTransition(
+        gradientPaths.value,
+        gradientPath,
+        interpolateProgress.value,
+        straightLine
+      );
     }
-
-    const previous = paths.value;
-    let from: SkPath = previous.to ?? straightLine;
-    if (previous.from != null && interpolateProgress.value < 1)
-      from = from.interpolate(previous.from, interpolateProgress.value) ?? from;
-
-    if (path.isInterpolatable(from)) {
-      paths.value = {
-        from,
-        to: path,
-      };
-    } else {
-      paths.value = {
-        from: path,
-        to: path,
-      };
-    }
+    paths.value = getPathTransition(
+      paths.value,
+      path,
+      interpolateProgress.value,
+      straightLine
+    );
 
     setCommandsChanged((c) => c + 1);
 
@@ -335,24 +345,17 @@ export function AnimatedLineGraph({
   }, [color, enableFadeInMask]);
 
   const path = useDerivedValue(
-    () => {
-      const from = paths.value.from ?? straightLine;
-      const to = paths.value.to ?? straightLine;
-
-      return to.interpolate(from, interpolateProgress.value) ?? to ?? from;
-    },
-    // RN Skia deals with deps differently. They are actually the required SkiaValues that the derived value listens to, not react values.
+    () => interpolatePath(paths.value, interpolateProgress.value, straightLine),
     [interpolateProgress]
   );
 
   const gradientPath = useDerivedValue(
-    () => {
-      const from = gradientPaths.value.from ?? straightLine;
-      const to = gradientPaths.value.to ?? straightLine;
-
-      return to.interpolate(from, interpolateProgress.value) ?? to ?? from;
-    },
-    // RN Skia deals with deps differently. They are actually the required SkiaValues that the derived value listens to, not react values.
+    () =>
+      interpolatePath(
+        gradientPaths.value,
+        interpolateProgress.value,
+        straightLine
+      ),
     [interpolateProgress]
   );
 
