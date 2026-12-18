@@ -1,0 +1,120 @@
+.stage {
+  --graph-line: #4484b2;
+  --loop: 9s;
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  user-select: none;
+}
+
+:global(.dark) .stage {
+  --graph-line: #7db4dc;
+}
+
+/* The pointer tilts the graph. HeroGraph sets --tilt-x and --tilt-y between -1 and 1. */
+.graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotateX(calc(var(--tilt-y, 0) * -3deg)) rotateY(calc(var(--tilt-x, 0) * 4deg));
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.plot { animation: plot-loop var(--loop) linear infinite; }
+
+.line {
+  fill: none;
+  stroke: var(--graph-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: line-draw var(--loop) infinite;
+}
+
+.fill { animation: fill-in var(--loop) linear infinite; }
+
+.head {
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+  animation: head-ride var(--loop) infinite;
+}
+
+.headDot {
+  fill: var(--graph-line);
+  stroke: var(--color-fd-background);
+  stroke-width: 3;
+}
+
+.pulse {
+  fill: var(--graph-line);
+  opacity: 0;
+  animation: pulse var(--loop) ease-out infinite;
+}
+
+/* The dot fades in but hides at once, or it would still show when the next loop starts. */
+.selection { opacity: 0; }
+.selection[data-visible] { opacity: 1; transition: opacity 150ms ease; }
+.selectionRing { fill: var(--color-fd-muted-foreground); opacity: 0.14; }
+.selectionDot { fill: var(--graph-line); stroke: var(--color-fd-background); stroke-width: 2.5; }
+
+.selectionLabel {
+  fill: var(--color-fd-foreground);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--color-fd-background);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* One loop: draw the line, hold it while the last point pulses twice, fade out, pause. */
+@keyframes line-draw {
+  0% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.3, 0.3, 0.4, 1); }
+  28%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes head-ride {
+  0% { offset-distance: 0%; animation-timing-function: cubic-bezier(0.3, 0.3, 0.4, 1); }
+  28%, 100% { offset-distance: 100%; }
+}
+
+@keyframes fill-in {
+  0%, 24% { opacity: 0; }
+  36%, 100% { opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 28% { opacity: 0; transform: scale(1); }
+  28.1% { opacity: 0.4; transform: scale(1); }
+  40% { opacity: 0; transform: scale(4.6); }
+  40.1% { opacity: 0.4; transform: scale(1); }
+  52%, 100% { opacity: 0; transform: scale(4.6); }
+}
+
+/* Visibility switches together with the line. Opacity alone can restart a frame earlier and flash the finished graph. */
+@keyframes plot-loop {
+  0%, 80% { opacity: 1; visibility: visible; }
+  87%, 100% { opacity: 0; visibility: hidden; }
+}
+
+@media (max-width: 1100px) {
+  .stage {
+    position: relative;
+    inset: auto;
+    /* The graph covers the stage, so a taller stage crops more of the line's flat start. */
+    height: clamp(280px, 76vw, 480px);
+  }
+}
+
+@media (max-width: 650px) {
+  .line { stroke-width: 4.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot, .line, .fill, .head, .pulse { animation: none; }
+  .graph { transform: none; transition: none; }
+}

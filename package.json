@@ -5,11 +5,13 @@
   "packageManager": "bun@1.3.1",
   "workspaces": [
     "package",
-    "example"
+    "example",
+    "docs"
   ],
   "scripts": {
     "graph": "bun --cwd package",
     "example": "bun --cwd example",
+    "docs": "bun run --cwd docs",
     "clean": "bun graph clean",
     "prepare": "bun graph prepare",
     "typecheck": "tsc --build",

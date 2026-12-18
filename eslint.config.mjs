@@ -30,6 +30,8 @@ export default defineConfig([
       'package/lib/',
       '.tsbuild/',
       'example/dist/',
+      // The documentation site follows its own Prettier settings in docs/.prettierrc.json.
+      'docs/',
     ],
   },
 ]);
