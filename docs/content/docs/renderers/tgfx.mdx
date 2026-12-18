@@ -1,0 +1,57 @@
+---
+title: TGFX
+description: Draw the graph on React Native with react-native-tgfx, on iOS and Android.
+---
+
+`react-native-graph-tgfx` draws the graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx). It runs on iOS and Android with the New Architecture. To install it, follow [Install on React Native](/docs/react-native#install-with-tgfx), and see the [API reference](/api/react-native-graph-tgfx) for every export.
+
+react-native-tgfx is a [Nitro module](https://nitro.margelo.com), so your app needs a native build. In an Expo app, that is a development build. See [Use the graph with Expo](/docs/guides/expo).
+
+## Draw a custom selection dot
+
+The graph draws the selection dot inside its react-native-tgfx canvas, so a custom `SelectionDot` returns react-native-tgfx elements. This one draws a flat circle that grows when the gesture starts:
+
+```tsx
+import { useCallback } from 'react'
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated'
+import { Circle } from 'react-native-tgfx'
+import type { SelectionDotProps } from 'react-native-graph-tgfx'
+
+export function FlatSelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+}: SelectionDotProps) {
+  const radius = useSharedValue(0)
+
+  const setIsActive = useCallback(
+    (active: boolean) => {
+      radius.value = withSpring(active ? 5 : 0, {
+        mass: 1,
+        stiffness: 1000,
+        damping: 50,
+        velocity: 0,
+      })
+    },
+    [radius],
+  )
+
+  useAnimatedReaction(
+    () => isActive.value,
+    (active) => {
+      runOnJS(setIsActive)(active)
+    },
+    [isActive, setIsActive],
+  )
+
+  return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
+}
+```
+
+Pass it as `SelectionDot={FlatSelectionDot}` on an animated graph with `enablePanGesture`. See [Customize the selection dot](/docs/guides/selection-dot).

@@ -1,0 +1,139 @@
+---
+title: Draw your first graph
+description: Draw a price history as a line graph in a NitroUI app, then animate new points and fill the area under the line.
+---
+
+This page draws a week of prices as a line graph in a NitroUI app. You start with a static graph at a fixed size, then animate it when a new day arrives and fill the area under the line.
+
+Before you start, [install nitro-ui-graph](/docs/nitro-ui) and rebuild your app.
+
+## Draw a static graph
+
+The graph takes an array of `GraphPoint` objects. Each point has a `date`, which sets its horizontal position, and a numeric `value`, which sets its vertical position. Order the points from oldest to newest.
+
+```tsx
+import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
+
+const PRICE_HISTORY: GraphPoint[] = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-30T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-31T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-09-01T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-09-02T00:00:00Z'), value: 3.67 },
+]
+
+export function PriceGraph() {
+  return (
+    <LineGraph
+      points={PRICE_HISTORY}
+      width={360}
+      height={200}
+      color="#4484B2"
+    />
+  )
+}
+```
+
+Render `PriceGraph` anywhere in your app's view tree. The graph draws a smooth line through the seven prices in a canvas 360 layout points wide and 200 tall. The first date sits at the left edge, the last date at the right edge, the lowest price at the bottom and the highest price at the top.
+
+### Why the size is required
+
+NitroUI can't report a view's measured size yet, so the graph draws the line for the `width` and `height` you pass. Both props are required. If either one is missing or isn't a number, the graph throws `nitro-ui-graph: LineGraph needs numeric width and height props`.
+
+A fixed width of 360 points is wider than some phone screens, and the line is cut off there. To fit the graph to the screen and follow rotations, read the root view's size and pass it as `width`. [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) shows how.
+
+## Animate new points and fill the area
+
+Turn on `animated`, and the line animates to its new shape whenever `points` change. Pass `gradientFillColors`, and the graph fills the area under the line with a vertical gradient, from the first color at the top to the last color at the bottom. The fill animates together with the line.
+
+This screen adds a button that moves the week forward by one day. It drops the oldest price and appends the next one:
+
+```tsx
+import { useMemo, useState } from 'react'
+import {
+  TapGestureRecognizer,
+  Text,
+  View,
+  useSafeAreaInsets,
+} from 'nitro-ui-renderer'
+import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
+
+const DAY = 24 * 60 * 60 * 1000
+const COLOR = '#4484B2'
+
+const PRICE_HISTORY: GraphPoint[] = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-30T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-31T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-09-01T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-09-02T00:00:00Z'), value: 3.67 },
+]
+
+export function PriceScreen() {
+  const insets = useSafeAreaInsets()
+  const [points, setPoints] = useState(PRICE_HISTORY)
+
+  const nextDayGestures = useMemo(() => {
+    const tap = new TapGestureRecognizer()
+    tap.onTap = () => {
+      setPoints((current) => {
+        const last = current[current.length - 1]
+        if (last == null) return current
+        const nextDay = {
+          date: new Date(last.date.getTime() + DAY),
+          value: last.value + (Math.random() - 0.5) * 0.2,
+        }
+        return [...current.slice(1), nextDay]
+      })
+    }
+    return [tap]
+  }, [])
+
+  return (
+    <View layout={{ flex: 1, paddingTop: insets.top + 16 }}>
+      <LineGraph
+        points={points}
+        width={360}
+        height={200}
+        color={COLOR}
+        animated
+        gradientFillColors={[`${COLOR}5D`, `${COLOR}00`]}
+      />
+      <Text
+        color={COLOR}
+        layout={{ margin: 16 }}
+        gestureRecognizers={nextDayGestures}
+      >
+        Next day
+      </Text>
+    </View>
+  )
+}
+```
+
+When the screen appears, the graph draws the prices with a fill that fades from the line color to transparent. Each tap on **Next day** morphs the line and the fill to the new week. This works because the example always shows seven points. When the number of points changes, the graph crossfades to the new line instead. See [Animate data changes](/docs/guides/animate-data-changes).
+
+The colors here are the line color with an alpha byte appended: `5D` for about 36 percent opacity at the top, `00` for transparent at the bottom. Pass one color for a solid fill.
+
+## If the graph doesn't show
+
+**The app throws about `width` and `height`.** Pass both as numbers. A size from a percentage or `flex` in `layout` sizes the canvas, but the line still draws at the `width` and `height` props. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+
+**The line doubles back, or points are missing.** The graph takes the x-axis range from the first and the last point in the array, and joins the points in array order. Sort the points from oldest to newest before you pass them:
+
+```ts
+const sortedPoints = [...points].sort(
+  (a, b) => a.date.getTime() - b.date.getTime(),
+)
+```
+
+## Next steps
+
+- [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) fits the graph to the screen.
+- [Fill the area under the line](/docs/guides/gradient-fill) covers the fill colors in more detail.
+- [Animate data changes](/docs/guides/animate-data-changes) explains when the line morphs.
+- [Install on NitroUI](/docs/nitro-ui#props) lists every prop.
