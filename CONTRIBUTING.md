@@ -93,7 +93,15 @@ Remember to add tests for your change if possible. Run the unit tests by:
 bun run test
 ```
 
+### Documentation
 
+The documentation site lives in [`docs/`](docs/), a Next.js and Fumadocs app in the root workspace. Its pages are MDX files in `docs/content/docs/`. Start the site locally with:
+
+```sh
+bun docs dev
+```
+
+CI typechecks and builds the site. Run the same checks locally with `bun docs typecheck` and `bun docs build`. See the [documentation README](docs/README.md) for editions and deployment.
 
 ### Publishing to npm
 
