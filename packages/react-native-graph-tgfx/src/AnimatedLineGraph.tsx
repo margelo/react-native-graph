@@ -77,6 +77,7 @@ export function AnimatedLineGraph({
   panGestureDelay = 300,
   panGestureHorizontalSlop,
   SelectionDot = DefaultSelectionDot,
+  selectionDotShadowColor,
   enableIndicator = false,
   indicatorPulsating = false,
   horizontalPadding = enableIndicator
@@ -513,6 +514,9 @@ export function AnimatedLineGraph({
                   lineThickness={lineThickness}
                   circleX={circleX}
                   circleY={circleY}
+                  {...(SelectionDot === DefaultSelectionDot && {
+                    shadowColor: selectionDotShadowColor,
+                  })}
                 />
               )}
 
