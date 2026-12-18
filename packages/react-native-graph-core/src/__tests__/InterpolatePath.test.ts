@@ -37,3 +37,17 @@ it('leaves the input paths untouched', () => {
   expect(from).toEqual(fromCopy);
   expect(to).toEqual(toCopy);
 });
+
+it('lands exactly on both endpoints and still extrapolates', () => {
+  const start = [[PathVerb.Move, 200, -3]];
+  const end = [[PathVerb.Move, 1 / 6, 0.1]];
+  expect(interpolatePath(start, end, 0)).toEqual(start);
+  expect(interpolatePath(start, end, 1)).toEqual(end);
+  expect(interpolatePath(start, end, 1)).not.toBe(end);
+  expect(interpolatePath(start, end, 1)[0]).not.toBe(end[0]);
+  expect(interpolatePath(start, end, 2)[0]).toEqual([
+    PathVerb.Move,
+    1 / 3 - 200,
+    3.2,
+  ]);
+});
