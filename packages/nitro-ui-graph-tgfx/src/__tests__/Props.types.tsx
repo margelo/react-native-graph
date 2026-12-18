@@ -1,8 +1,12 @@
 // Type-level checks: compile with the NitroUI example's TypeScript setup.
 import React from 'react';
 import { Circle } from 'nitro-ui-tgfx';
-import { LineGraph } from '../index';
-import type { LineGraphProps, SelectionDotProps } from '../index';
+import { LineGraph, MultiLineGraph } from '../index';
+import type {
+  LineGraphProps,
+  LineGraphSeries,
+  SelectionDotProps,
+} from '../index';
 
 const points = [
   { value: 1, date: new Date('2026-01-01T00:00:00.000Z') },
@@ -32,6 +36,17 @@ export const animatedGraph = <LineGraph {...props} animated />;
 export const laidOutGraph = (
   <LineGraph {...props} layout={{ width: '100%', marginHorizontal: 16 }} />
 );
+
+const series: LineGraphSeries[] = [
+  { points, color: '#4484B2' },
+  { points, color: '#DA8051', lineThickness: 2, enableFadeInMask: true },
+];
+export const multiGraph = (
+  <MultiLineGraph series={series} width={360} height={300} />
+);
+// NitroUI can't measure the canvas, so the multi-line graph needs a size too.
+// @ts-expect-error
+export const unsizedMultiGraph = <MultiLineGraph series={series} />;
 
 function print(): void {}
 

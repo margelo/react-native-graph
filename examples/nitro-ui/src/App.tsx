@@ -6,13 +6,16 @@ import {
   useColorScheme,
   useSafeAreaInsets,
 } from 'nitro-ui-renderer';
-import { LineGraph } from 'nitro-ui-graph';
+import { LineGraph, MultiLineGraph } from 'nitro-ui-graph';
 import { generateRandomGraphData } from './data';
 import { useRootSize } from './useRootSize';
 
 const POINT_COUNT = 100;
 const GRAPH_HEIGHT = 300;
 const COLOR = '#4484B2';
+const SECOND_COLOR = '#DA8051';
+// The second line starts later, to show series sharing one time scale.
+const SECOND_LINE_FIRST_DAY = 20;
 const LIGHT_BACKGROUND = { background: '#ffffff' };
 const DARK_BACKGROUND = { background: '#000000' };
 const BUTTON_STYLE = {
@@ -27,7 +30,18 @@ export function App() {
   const [points, setPoints] = useState(() =>
     generateRandomGraphData(POINT_COUNT)
   );
+  const [secondPoints, setSecondPoints] = useState(() =>
+    generateRandomGraphData(POINT_COUNT, SECOND_LINE_FIRST_DAY)
+  );
   const [isGradientEnabled, setIsGradientEnabled] = useState(true);
+  const [showMultipleLines, setShowMultipleLines] = useState(false);
+  const series = useMemo(
+    () => [
+      { points, color: COLOR },
+      { points: secondPoints, color: SECOND_COLOR, enableFadeInMask: true },
+    ],
+    [points, secondPoints]
+  );
   const textColor = isDarkMode ? 'white' : 'black';
 
   return (
@@ -43,7 +57,10 @@ export function App() {
       >
         NitroUI Graph
       </Text>
-      {width > 0 && (
+      {width > 0 && showMultipleLines && (
+        <MultiLineGraph series={series} width={width} height={GRAPH_HEIGHT} />
+      )}
+      {width > 0 && !showMultipleLines && (
         <LineGraph
           points={points}
           width={width}
@@ -55,16 +72,28 @@ export function App() {
           }
         />
       )}
-      <View layout={{ flexDirection: 'row', margin: 16, gap: 12 }}>
+      <View
+        layout={{ flexDirection: 'row', flexWrap: 'wrap', margin: 16, gap: 12 }}
+      >
         <Button
           label="Refresh"
           color={textColor}
-          onTap={() => setPoints(generateRandomGraphData(POINT_COUNT))}
+          onTap={() => {
+            setPoints(generateRandomGraphData(POINT_COUNT));
+            setSecondPoints(
+              generateRandomGraphData(POINT_COUNT, SECOND_LINE_FIRST_DAY)
+            );
+          }}
         />
         <Button
           label={isGradientEnabled ? 'Hide gradient' : 'Show gradient'}
           color={textColor}
           onTap={() => setIsGradientEnabled((enabled) => !enabled)}
+        />
+        <Button
+          label={showMultipleLines ? 'Single line' : 'Multiple lines'}
+          color={textColor}
+          onTap={() => setShowMultipleLines((enabled) => !enabled)}
         />
       </View>
     </View>

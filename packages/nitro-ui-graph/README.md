@@ -28,6 +28,21 @@ import { LineGraph } from 'nitro-ui-graph'
 />
 ```
 
+`MultiLineGraph` draws several static lines on one shared scale, like `react-native-graph`'s. It takes `series`, `range`, `lineThickness` and `checkExactPoints`, and the same `width`, `height` and `layout` as `LineGraph`:
+
+```tsx
+import { MultiLineGraph } from 'nitro-ui-graph'
+
+<MultiLineGraph
+  series={[
+    { points: actual, color: '#4484B2' },
+    { points: forecast, color: '#DA8051', lineThickness: 2 },
+  ]}
+  width={360}
+  height={300}
+/>
+```
+
 NitroUI has no layout callback yet, so the graph can't measure itself. Pass its `width` and `height` in points: the path is drawn at that size, and the graph throws without them. The `layout` prop applies over them, and numeric `width` and `height` there override the props, clamped by numeric min and max sizes, so the path and the canvas match. Sizes the parent computes, such as percentages, `flex`, `flexGrow`, `flexShrink`, and `aspectRatio`, still size the canvas as before, but the path can't follow them until NitroUI reports a view's measured size. With those, keep `width` and `height` equal to the size the canvas ends up at, or the line is stretched short or cut off.
 
 To follow screen size changes, such as a rotation, read the root view's size with `ViewController.addOnSizeChangedListener` and `View.getFrame()`, and subtract any horizontal margins around the graph. The example's [`useRootSize`](https://github.com/margelo/react-native-graph/blob/v2/examples/nitro-ui/src/useRootSize.ts) does this and keeps its snapshot while the size stays the same. The graph rebuilds its path only when `width` or `height` changes.
