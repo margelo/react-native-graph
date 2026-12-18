@@ -122,6 +122,7 @@ export function GraphPage() {
         enableFadeInMask={enableFadeInEffect}
         onGestureStart={hapticFeedback}
         SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
+        selectionDotShadowColor={COLOR}
         range={range}
         enableIndicator={enableIndicator}
         horizontalPadding={enableIndicator ? 15 : 0}

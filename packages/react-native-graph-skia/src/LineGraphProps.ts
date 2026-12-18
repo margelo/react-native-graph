@@ -13,6 +13,11 @@ export interface SelectionDotProps {
   lineThickness: BaseLineGraphProps['lineThickness'];
   circleX: SharedValue<number>;
   circleY: SharedValue<number>;
+  /**
+   * Color of the halo around the selection dot, from `selectionDotShadowColor`.
+   * `undefined` when the graph has no `selectionDotShadowColor`.
+   */
+  shadowColor?: AnimatedGraphProps['selectionDotShadowColor'];
 }
 
 interface BaseLineGraphProps extends ViewProps, GraphProps {
