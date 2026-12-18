@@ -188,6 +188,59 @@ export const getYInRange = (
   return Math.floor(height * getYPositionInRange(value, yRange));
 };
 
+/**
+ * Returns the y coordinate of a value inside a canvas of `canvasHeight`,
+ * with the same normalization and rounding the graph uses for its points.
+ */
+export const getYCoordinate = (
+  canvasHeight: number,
+  value: number,
+  yRange: GraphYRange,
+  verticalPadding: number
+): number => {
+  const drawingHeight = canvasHeight - 2 * verticalPadding;
+  return (
+    drawingHeight - getYInRange(drawingHeight, value, yRange) + verticalPadding
+  );
+};
+
+export interface YForValueConfig {
+  /** The value to place, such as `points[index].value`. */
+  value: number;
+  /** The `points` passed to the graph. They define the default y range. */
+  points: GraphPoint[];
+  /** The `range` passed to the graph, if any. */
+  range?: GraphRange;
+  /**
+   * Height of the graph canvas, for example from `onLayout`. It is rounded to
+   * whole points, as the graph rounds the height it measures.
+   */
+  canvasHeight: number;
+  /** The graph's vertical padding. Defaults to `lineThickness` in the graph. */
+  verticalPadding: number;
+}
+
+/**
+ * Returns the y coordinate of a data value on the graph canvas, measured from
+ * its top edge. This is where the graph places the data point. The drawn line
+ * is smoothed, so it can pass slightly above or below this coordinate.
+ */
+export function getYForValue({
+  value,
+  points,
+  range,
+  canvasHeight,
+  verticalPadding,
+}: YForValueConfig): number {
+  const yRange = getGraphPathRange(points, range).y;
+  return getYCoordinate(
+    Math.round(canvasHeight),
+    value,
+    yRange,
+    verticalPadding
+  );
+}
+
 export const getPointsInRange = (
   allPoints: GraphPoint[],
   range: GraphPathRange
@@ -226,7 +279,6 @@ function createGraphPathBase({
   const path: PathCommand[] = [];
 
   const drawingWidth = width - 2 * horizontalPadding;
-  const drawingHeight = height - 2 * verticalPadding;
 
   if (graphData[0] == null)
     return shouldFillGradient ? { path, gradientPath: [] } : path;
@@ -240,11 +292,12 @@ function createGraphPathBase({
     horizontalPadding;
 
   const addPoint = (index: number, x: number) => {
-    const value = graphData[index]!.value;
-    const y =
-      drawingHeight -
-      getYInRange(drawingHeight, value, range.y) +
-      verticalPadding;
+    const y = getYCoordinate(
+      height,
+      graphData[index]!.value,
+      range.y,
+      verticalPadding
+    );
 
     points.push({ x, y });
   };

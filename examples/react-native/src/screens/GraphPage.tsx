@@ -1,8 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet, Text, Button, ScrollView } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
+import { getYForValue } from 'react-native-graph';
 // import StaticSafeAreaInsets from 'react-native-static-safe-area-insets'
-import type { LineGraphSeries } from 'react-native-graph';
-import type { GraphRange } from '../../../../packages/react-native-graph-skia/src/LineGraphProps';
+import type {
+  GraphPoint,
+  GraphRange,
+  LineGraphSeries,
+} from 'react-native-graph';
 import { Toggle } from '../components/Toggle';
 import {
   generateRandomGraphData,
@@ -20,6 +25,21 @@ const SECOND_COLOR = '#e7a36a';
 const GRADIENT_FILL_COLORS = ['#7476df5D', '#7476df4D', '#7476df00'];
 const SMALL_POINTS = generateSinusGraphData(9);
 const GRID_LINES = { horizontal: 4, vertical: 5 };
+// The graph's default verticalPadding, which equals the default lineThickness.
+const GRAPH_VERTICAL_PADDING = 3;
+
+function getMinMaxPoints(points: GraphPoint[]): GraphPoint[] {
+  const [first] = points;
+  if (first == null) return [];
+
+  let min = first;
+  let max = first;
+  for (const point of points) {
+    if (point.value < min.value) min = point;
+    if (point.value > max.value) max = point;
+  }
+  return [min, max];
+}
 const HAS_TGFX = 'tgfx' in RENDERERS;
 
 export function GraphPage() {
@@ -41,6 +61,8 @@ export function GraphPage() {
   const [useTgfx, setUseTgfx] = useState(false);
   const [showMultipleLines, setShowMultipleLines] = useState(false);
   const [enableGridLines, setEnableGridLines] = useState(false);
+  const [enableMinMaxLines, setEnableMinMaxLines] = useState(false);
+  const [graphHeight, setGraphHeight] = useState(0);
 
   const { LineGraph, MultiLineGraph, SelectionDot } =
     useTgfx && 'tgfx' in RENDERERS ? RENDERERS.tgfx : RENDERERS.Skia;
@@ -101,6 +123,16 @@ export function GraphPage() {
     }
   }, [enableRange, highestDate, points]);
 
+  const minMaxPoints = useMemo(() => getMinMaxPoints(points), [points]);
+  const onGraphLayout = useCallback(
+    ({ nativeEvent }: LayoutChangeEvent) =>
+      setGraphHeight(nativeEvent.layout.height),
+    []
+  );
+  // The axis label rows sit outside the canvas, so the guides would miss the line.
+  const showMinMaxLines =
+    enableMinMaxLines && !showMultipleLines && !enableAxisLabels;
+
   const TopAxisLabel = useCallback(
     () => (
       <Text style={[styles.axisLabel, { color: colors.foreground }]}>
@@ -134,38 +166,62 @@ export function GraphPage() {
 
       <View style={styles.spacer} />
 
-      {showMultipleLines ? (
-        <MultiLineGraph
-          style={styles.graph}
-          series={series}
-          checkExactPoints={!drawEveryPoint}
-          range={range}
-        />
-      ) : (
-        <LineGraph
-          style={styles.graph}
-          animated={isAnimated}
-          color={COLOR}
-          points={points}
-          checkExactPoints={!drawEveryPoint}
-          // curve only applies to the static renderer.
-          curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
-          gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
-          enablePanGesture={enablePanGesture}
-          panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
-          enableFadeInMask={enableFadeInEffect}
-          onGestureStart={hapticFeedback}
-          SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
-          selectionDotShadowColor={COLOR}
-          range={range}
-          enableIndicator={enableIndicator}
-          horizontalPadding={enableIndicator ? 15 : 0}
-          indicatorPulsating={indicatorPulsating}
-          TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
-          BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
-          gridLines={enableGridLines ? GRID_LINES : undefined}
-        />
-      )}
+      <View style={styles.graph} onLayout={onGraphLayout}>
+        {showMultipleLines ? (
+          <MultiLineGraph
+            style={styles.fill}
+            series={series}
+            checkExactPoints={!drawEveryPoint}
+            range={range}
+          />
+        ) : (
+          <LineGraph
+            style={styles.fill}
+            animated={isAnimated}
+            color={COLOR}
+            points={points}
+            checkExactPoints={!drawEveryPoint}
+            // curve only applies to the static renderer.
+            curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
+            gradientFillColors={
+              enableGradient ? GRADIENT_FILL_COLORS : undefined
+            }
+            enablePanGesture={enablePanGesture}
+            panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
+            enableFadeInMask={enableFadeInEffect}
+            onGestureStart={hapticFeedback}
+            SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
+            selectionDotShadowColor={COLOR}
+            range={range}
+            enableIndicator={enableIndicator}
+            horizontalPadding={enableIndicator ? 15 : 0}
+            indicatorPulsating={indicatorPulsating}
+            TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
+            BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
+            gridLines={enableGridLines ? GRID_LINES : undefined}
+          />
+        )}
+        {showMinMaxLines &&
+          minMaxPoints.map((point, index) => (
+            <View
+              key={index}
+              pointerEvents="none"
+              style={[
+                styles.guideLine,
+                {
+                  borderColor: colors.foreground,
+                  top: getYForValue({
+                    value: point.value,
+                    points,
+                    range,
+                    canvasHeight: graphHeight,
+                    verticalPadding: GRAPH_VERTICAL_PADDING,
+                  }),
+                },
+              ]}
+            />
+          ))}
+      </View>
 
       <Button title="Refresh" onPress={refreshData} />
 
@@ -250,6 +306,11 @@ export function GraphPage() {
           isEnabled={enableGridLines}
           setIsEnabled={setEnableGridLines}
         />
+        <Toggle
+          title="Min/max lines:"
+          isEnabled={enableMinMaxLines}
+          setIsEnabled={setEnableMinMaxLines}
+        />
       </ScrollView>
 
       <View style={styles.spacer} />
@@ -280,6 +341,16 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1.4,
     marginVertical: 20,
+  },
+  fill: {
+    flex: 1,
+  },
+  guideLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderStyle: 'dashed',
   },
   axisLabel: {
     fontSize: 12,
