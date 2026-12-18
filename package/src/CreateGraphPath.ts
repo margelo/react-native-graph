@@ -21,6 +21,15 @@ interface GraphPathBuilder {
 // SkPath before Skia v3, where paths are mutated in place.
 type MutableSkPath = SkPath & Omit<GraphPathBuilder, 'build'>;
 
+// The Skia type has no PathBuilder before @shopify/react-native-skia 2.6.0,
+// so it is declared optional here. Path keeps this from being a weak type.
+type SkiaPathFactories = Pick<typeof Skia, 'Path'> & {
+  readonly PathBuilder?: {
+    Make(): GraphPathBuilder;
+    MakeFromPath(path: SkPath): GraphPathBuilder;
+  };
+};
+
 /**
  * Creates a path builder, optionally starting from an existing path.
  *
@@ -29,13 +38,14 @@ type MutableSkPath = SkPath & Omit<GraphPathBuilder, 'build'>;
  * Skia.PathBuilder, so we fall back to the mutable SkPath API there.
  */
 export function makePathBuilder(from?: SkPath): GraphPathBuilder {
-  if (Skia.PathBuilder != null) {
+  const skia: SkiaPathFactories = Skia;
+  if (skia.PathBuilder != null) {
     return from == null
-      ? Skia.PathBuilder.Make()
-      : Skia.PathBuilder.MakeFromPath(from);
+      ? skia.PathBuilder.Make()
+      : skia.PathBuilder.MakeFromPath(from);
   }
 
-  const path = (from == null ? Skia.Path.Make() : from.copy()) as MutableSkPath;
+  const path = (from == null ? skia.Path.Make() : from.copy()) as MutableSkPath;
   return {
     moveTo: (x, y) => path.moveTo(x, y),
     lineTo: (x, y) => path.lineTo(x, y),
