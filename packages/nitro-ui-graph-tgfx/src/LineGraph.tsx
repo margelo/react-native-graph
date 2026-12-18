@@ -15,6 +15,12 @@ import {
   DEFAULT_GRID_LINE_THICKNESS,
 } from './core/GridLines';
 import { createPathMorph } from './core/MorphPaths';
+import {
+  createTickMarksPath,
+  getTickMarkXs,
+  TICK_MARK_OPACITY,
+  TICK_MARK_THICKNESS,
+} from './core/TickMarks';
 import type { MorphFrame, PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
 import { getCanvasLayout } from './getCanvasLayout';
@@ -64,14 +70,18 @@ export function LineGraph({
   checkExactPoints = true,
   curve = 'bezier',
   gridLines,
+  tickMarks,
   // The graph has a transparent background, which Android's default 'layer' composite doesn't show.
   composite = 'texture',
   layout,
   style,
 }: LineGraphProps): React.ReactElement {
   const canvas = getCanvasLayout(layout, width, height);
+  const pathRange = useMemo(
+    () => getGraphPathRange(points, range),
+    [points, range]
+  );
   const { lineCommands, fillCommands } = useMemo(() => {
-    const pathRange = getGraphPathRange(points, range);
     const config = {
       pointsInRange: getPointsInRange(points, pathRange),
       range: pathRange,
@@ -89,7 +99,7 @@ export function LineGraph({
     return { lineCommands: path, fillCommands: gradientPath };
   }, [
     points,
-    range,
+    pathRange,
     canvas.width,
     canvas.height,
     lineThickness,
@@ -110,6 +120,18 @@ export function LineGraph({
     return commands.length > 0 ? toSvgPath(commands) : undefined;
   }, [gridLines, canvas.width, canvas.height, lineThickness]);
   const fillPath = useMemo(() => toSvgPath(fillCommands), [fillCommands]);
+  const tickPath = useMemo(() => {
+    if (tickMarks == null) return undefined;
+    const xs = getTickMarkXs({
+      dates: tickMarks,
+      xRange: pathRange.x,
+      canvasWidth: canvas.width,
+      horizontalPadding: lineThickness,
+    });
+    return xs.length > 0
+      ? toSvgPath(createTickMarksPath(xs, canvas.height))
+      : undefined;
+  }, [tickMarks, pathRange.x, canvas.width, canvas.height, lineThickness]);
   const fillPaint = getGradientFill(gradientFillColors);
   const shouldFillGradient = fillPaint != null;
 
@@ -184,6 +206,15 @@ export function LineGraph({
           ref={animated ? fillNode : undefined}
           path={fillPath}
           {...fillProps}
+        />
+      )}
+      {tickPath != null && (
+        <Path
+          path={tickPath}
+          color={color}
+          opacity={TICK_MARK_OPACITY}
+          style="stroke"
+          strokeWidth={TICK_MARK_THICKNESS}
         />
       )}
     </Canvas>

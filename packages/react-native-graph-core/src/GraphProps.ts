@@ -33,6 +33,12 @@ export interface GraphProps {
    * padding. Nothing is drawn when omitted.
    */
   gridLines?: GraphGridLines;
+  /**
+   * Dates at which to draw small tick marks along the bottom edge of the graph.
+   * They are placed on the graph's time axis, so they line up with the points.
+   * Dates outside the x range are skipped.
+   */
+  tickMarks?: Date[];
 }
 
 export interface GraphGridLines {

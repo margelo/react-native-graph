@@ -34,6 +34,7 @@ import {
 import type { AnimatedLineGraphProps } from './LineGraphProps';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
 import { GridLines } from './GridLines';
+import { TickMarks } from './TickMarks';
 import {
   createGraphPath,
   createGraphPathWithGradient,
@@ -91,6 +92,7 @@ export function AnimatedLineGraph({
   BottomAxisLabel,
   checkExactPoints = true,
   gridLines,
+  tickMarks,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
   const gradientFillColors = useMemo(
@@ -603,6 +605,17 @@ export function AnimatedLineGraph({
                   </>
                 )}
               </Group>
+
+              {tickMarks != null && (
+                <TickMarks
+                  dates={tickMarks}
+                  xRange={pathRange.x}
+                  canvasWidth={width}
+                  canvasHeight={height}
+                  horizontalPadding={horizontalPadding}
+                  color={color}
+                />
+              )}
 
               {canDrawGraph && SelectionDot != null && (
                 <SelectionDot
