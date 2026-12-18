@@ -1,14 +1,13 @@
-import { LinearGradient, Path, vec } from '@shopify/react-native-skia';
+import { Canvas, LinearGradient, Path, vec } from '@shopify/react-native-skia';
 import { getSixDigitHex } from './utils/getSixDigitHex';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import {
   createGraphPath,
   getGraphPathRange,
   getPointsInRange,
 } from './CreateGraphPath';
-import { GraphCanvas } from './GraphCanvas';
 import type { GraphPathRange } from './CreateGraphPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 
@@ -64,9 +63,13 @@ export function StaticLineGraph({
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
 
+  if (width <= 0 || height <= 0) {
+    return <View {...props} style={style} onLayout={onLayout} />;
+  }
+
   return (
     <View {...props} style={style} onLayout={onLayout}>
-      <GraphCanvas width={width} height={height}>
+      <Canvas style={styles.svg}>
         <Path
           path={path}
           strokeWidth={lineThickness}
@@ -83,7 +86,13 @@ export function StaticLineGraph({
             />
           )}
         </Path>
-      </GraphCanvas>
+      </Canvas>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  svg: {
+    flex: 1,
+  },
+});
