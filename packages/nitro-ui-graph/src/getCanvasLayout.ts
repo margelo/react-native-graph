@@ -19,12 +19,19 @@ export interface GraphCanvas {
  * and `height` from `layout` over the props, clamped by numeric min and max sizes the way Yoga
  * does. NitroUI has no per-view layout callback yet, so a size the parent computes can't reach
  * the path: it draws at the `width` and `height` props instead.
+ *
+ * @throws If `width` or `height` isn't a finite number of points, zero or more.
  */
 export function getCanvasLayout(
   layout: CanvasLayout | undefined,
   width: number,
   height: number
 ): GraphCanvas {
+  // TODO: measure the canvas and make `width` and `height` optional once NitroUI has onLayout (margelo/nitro-ui#1330).
+  if (!isSize(width) || !isSize(height))
+    throw new Error(
+      `nitro-ui-graph: LineGraph needs numeric width and height props (got ${width} x ${height}). NitroUI can't report a view's size yet, so the graph can't measure itself.`
+    );
   return {
     layout: { width, height, ...layout },
     width: clampSize(
@@ -47,6 +54,10 @@ function clampSize(
   maxSize: number | undefined
 ): number {
   return Math.max(minSize ?? -Infinity, Math.min(maxSize ?? Infinity, size));
+}
+
+function isSize(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
 function toNumber(value: unknown): number | undefined {

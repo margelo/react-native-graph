@@ -63,3 +63,17 @@ test('lets an explicit undefined size in layout leave the canvas to the parent',
   assert.deepEqual(canvas.layout, { width: undefined, height: 300, flex: 1 });
   assert.equal(canvas.width, 360);
 });
+
+test('throws without a numeric width and height', () => {
+  for (const [width, height] of [
+    [undefined, 300],
+    [360, Number.NaN],
+    [-1, 300],
+    [360, Infinity],
+  ])
+    assert.throws(
+      () => getCanvasLayout(undefined, width as number, height as number),
+      /LineGraph needs numeric width and height props/
+    );
+  assert.doesNotThrow(() => getCanvasLayout(undefined, 0, 0));
+});
