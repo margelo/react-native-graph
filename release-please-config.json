@@ -7,7 +7,7 @@
       "draft": true,
       "force-tag-creation": true,
       "pull-request-title-pattern": "chore: release ${version}",
-      "pull-request-header": "This release updates the workspace and library versions together and records the changes below.",
+      "pull-request-header": "Publishing requires a matching version across all packages. This release updates their versions together and records the changes below.",
       "changelog-sections": [
         { "type": "chore", "section": "🛠️ Dependency Upgrades", "scope": "deps" },
         { "type": "feat", "section": "✨ Features" },

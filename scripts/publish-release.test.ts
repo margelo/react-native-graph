@@ -13,82 +13,188 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { validateRepositoryMetadata } from './publish-release.ts';
+import { releasePackages } from './release-registry.ts';
 
 const script = fileURLToPath(new URL('./publish-release.ts', import.meta.url));
-const stage =
-  'npm:stage publish --access public --provenance --tag latest --workspaces=false --ignore-scripts';
+const firstPackage = releasePackages[0] ?? '';
+const lastPackage = releasePackages.at(-1) ?? '';
+const stageCommand = (name: string, tag: string) =>
+  `npm:${name}:stage publish --access public --provenance --tag ${tag} --workspaces=false --ignore-scripts`;
 
-test('publishing builds the library and checks its publisher before staging it', () => {
+test('publishing validates all packages and publishers before publishing in dependency order', () => {
   const result = runPublication();
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.calls, [
-    'bun:run check:lockfile',
-    'bun:run prepare',
-    'trusted:react-native-graph',
-    stage,
-  ]);
+  const publish = result.calls.findIndex((line) => line.startsWith('npm:'));
+  assert.ok(publish > 0);
+  const preflight = result.calls.slice(0, publish);
+  for (const name of releasePackages) {
+    assert.ok(preflight.includes(`bun:${name}:run typecheck`), name);
+    assert.ok(preflight.includes(`bun:${name}:run lint`), name);
+    assert.ok(preflight.includes(`bun:${name}:run prepublishOnly`), name);
+    assert.ok(preflight.includes(`trusted:${name}`), name);
+  }
+  assert.deepEqual(
+    result.calls.filter((line) => line.startsWith('npm:')),
+    releasePackages.map((name) => stageCommand(name, 'latest'))
+  );
 });
 
-test('a prerelease stages to its channel tag', () => {
-  const result = runPublication({}, '2.0.0-beta.0');
+test('every package is staged before the first verification', () => {
+  const result = runPublication();
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(result.calls.at(-1)?.includes(' --tag beta '));
+  const firstVerification = result.calls.findIndex((line) =>
+    line.startsWith('verified:')
+  );
+  assert.ok(firstVerification > 0);
+  assert.equal(
+    result.calls
+      .slice(firstVerification)
+      .some((line) => line.startsWith('npm:')),
+    false
+  );
+  assert.deepEqual(
+    result.calls.filter((line) => line.startsWith('verified:')),
+    releasePackages.map((name) => `verified:${name}`)
+  );
 });
 
-test('an npm without staged publishing prevents the upload', () => {
+test('a package without a lint script still typechecks and builds', () => {
+  const result = runPublication({}, '1.0.0', undefined, lastPackage);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(!result.calls.includes(`bun:${lastPackage}:run lint`));
+  assert.ok(result.calls.includes(`bun:${lastPackage}:run typecheck`));
+  assert.ok(result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
+});
+
+test('a prerelease publishes every package to its channel tag', () => {
+  const result = runPublication({}, '2.0.0-alpha.0');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    result.calls.filter((line) => line.startsWith('npm:')),
+    releasePackages.map((name) => stageCommand(name, 'alpha'))
+  );
+});
+
+test('a prerelease of packages without a stable release publishes to latest and then tags its channel', () => {
+  const result = runPublication(
+    { PUBLISH_TEST_PRERELEASE_ONLY: lastPackage },
+    '2.0.0-alpha.1'
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const npm = result.calls.filter((line) => line.startsWith('npm:'));
+  for (const name of releasePackages)
+    assert.ok(
+      npm.includes(
+        stageCommand(name, name === lastPackage ? 'latest' : 'alpha')
+      ),
+      name
+    );
+  assert.deepEqual(
+    npm.filter((line) => line.includes(':dist-tag ')),
+    [
+      `npm:${lastPackage}:dist-tag add ${lastPackage}@2.0.0-alpha.1 alpha --workspaces=false`,
+    ]
+  );
+  // The channel moves only after every package is staged and verified.
+  assert.ok(result.calls.at(-1)?.includes(':dist-tag '));
+});
+
+test('an npm without staged publishing and trusted dist-tag support prevents every upload', () => {
   const result = runPublication({ PUBLISH_TEST_NPM_VERSION: '11.19.1' });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /npm 11\.19\.1 cannot stage packages/);
-  assert.equal(result.calls.includes(stage), false);
+  assert.equal(
+    result.calls.some((line) => line.startsWith('npm:')),
+    false
+  );
 });
 
-test('a failed library build prevents the upload', () => {
-  const result = runPublication({ PUBLISH_TEST_FAIL_BUILD: '1' });
+test('a failed prepublish build prevents every npm upload', () => {
+  const result = runPublication({ PUBLISH_TEST_FAIL_BUILD: lastPackage });
   assert.notEqual(result.status, 0);
-  assert.ok(result.calls.includes('bun:run prepare'));
-  assert.equal(result.calls.includes(stage), false);
+  assert.ok(result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
+  assert.equal(
+    result.calls.some((line) => line.startsWith('npm:')),
+    false
+  );
 });
 
-test('a missing trusted publisher prevents the upload', () => {
-  const result = runPublication({ PUBLISH_TEST_FAIL_OIDC: '1' });
+test('a validation failure prevents publishing any package', () => {
+  const result = runPublication({ PUBLISH_TEST_FAIL_VALIDATION: lastPackage });
+  assert.notEqual(result.status, 0);
+  assert.ok(result.calls.includes(`bun:${lastPackage}:run typecheck`));
+  assert.equal(
+    result.calls.some((line) => line.startsWith('npm:')),
+    false
+  );
+});
+
+test('a trusted publisher failure prevents publishing any package', () => {
+  const result = runPublication({ PUBLISH_TEST_FAIL_OIDC: lastPackage });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /OIDC exchange failed/);
-  assert.equal(result.calls.includes(stage), false);
+  assert.ok(result.calls.includes(`trusted:${lastPackage}`));
+  assert.equal(
+    result.calls.some((line) => line.startsWith('npm:')),
+    false
+  );
 });
 
-test('a retry skips a version already published from the selected commit', () => {
-  const result = runPublication({ PUBLISH_TEST_EXISTING: '1' });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.calls.includes(stage), false);
-  assert.equal(result.calls.includes('trusted:react-native-graph'), false);
-});
-
-test('a version from a different commit prevents the upload', () => {
+test('retry skips a package already published from the selected commit', () => {
   const result = runPublication({
-    PUBLISH_TEST_EXISTING: '1',
+    PUBLISH_TEST_EXISTING_PACKAGE: firstPackage,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    result.calls
+      .filter((line) => line.startsWith('npm:'))
+      .map((line) => line.split(':')[1]),
+    releasePackages.slice(1)
+  );
+});
+
+test('retry skips publication and the publisher check of a package already published from the selected commit', () => {
+  const result = runPublication({
+    PUBLISH_TEST_EXISTING_PACKAGE: lastPackage,
+    PUBLISH_TEST_FAIL_OIDC: lastPackage,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.calls.some((line) => line.startsWith(`npm:${lastPackage}:`)),
+    false
+  );
+  assert.equal(result.calls.includes(`trusted:${lastPackage}`), false);
+});
+
+test('a version from a different commit prevents publishing any package', () => {
+  const result = runPublication({
+    PUBLISH_TEST_EXISTING_PACKAGE: lastPackage,
     PUBLISH_TEST_EXISTING_COMMIT: 'different-commit',
   });
   assert.notEqual(result.status, 0);
   assert.match(
     result.stderr,
-    /react-native-graph@1.0.0 belongs to a different commit/
+    new RegExp(`${lastPackage}@1\\.0\\.0 belongs to a different commit`)
   );
-  assert.equal(result.calls.includes(stage), false);
+  assert.equal(
+    result.calls.some((line) => line.startsWith('npm:')),
+    false
+  );
 });
 
 test('a retry continues when npm still processes a version from the same commit', () => {
-  const result = runPublication({ PUBLISH_TEST_STAGED: '1' });
+  const result = runPublication({ PUBLISH_TEST_STAGED: firstPackage });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stderr, /previously staged version/);
+  assert.deepEqual(
+    result.calls
+      .filter((line) => line.startsWith('npm:'))
+      .map((line) => line.split(':')[1]),
+    releasePackages
+  );
 });
 
-test('other npm publish failures fail the release', () => {
-  const result = runPublication({ PUBLISH_TEST_NPM_FAILS: '1' });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /react-native-graph: npm stage publish failed/);
-});
-
-test('the library names this repository and its directory', () => {
+test('every published package names this repository and its directory', () => {
   const original = process.cwd();
   try {
     process.chdir(fileURLToPath(new URL('..', import.meta.url)));
@@ -98,20 +204,37 @@ test('the library names this repository and its directory', () => {
   }
 });
 
-test('a library without repository metadata prevents the upload', () => {
-  const result = runPublication({}, '1.0.0', false);
+test('a package without repository metadata prevents publishing any package', () => {
+  const result = runPublication({}, '1.0.0', lastPackage);
   assert.notEqual(result.status, 0);
   assert.match(
     result.stderr,
-    /Error: react-native-graph: repository must have url git\+https:\/\/github\.com\/margelo\/react-native-graph\.git/
+    new RegExp(
+      `Error: ${lastPackage}: repository must have url git\\+https://github\\.com/margelo/react-native-graph\\.git`
+    )
   );
   assert.deepEqual(result.calls, []);
 });
 
+test('other npm publish failures stop before the next package', () => {
+  const result = runPublication({ PUBLISH_TEST_NPM_FAILS: firstPackage });
+  assert.notEqual(result.status, 0);
+  assert.match(
+    result.stderr,
+    new RegExp(`${firstPackage}: npm stage publish failed`)
+  );
+  assert.equal(
+    result.calls.filter((line) => line.startsWith('npm:')).length,
+    1
+  );
+});
+
+/** Run publication for the real releasePackages in a disposable repository with stubbed bun, npm and registry. */
 function runPublication(
   extraEnv: Record<string, string> = {},
   version = '1.0.0',
-  hasRepository = true
+  packageWithoutRepository?: string,
+  packageWithoutLint?: string
 ) {
   const directory = mkdtempSync(join(tmpdir(), 'graph-publish-test-'));
   const project = join(directory, 'project');
@@ -119,28 +242,33 @@ function runPublication(
   const log = join(directory, 'calls.log');
   const preload = join(directory, 'network.mjs');
   try {
-    mkdirSync(join(project, 'packages/react-native-graph'), {
-      recursive: true,
-    });
+    mkdirSync(project);
     mkdirSync(bin);
-    writeFileSync(
-      join(project, 'package.json'),
-      JSON.stringify({ name: 'workspace', version })
-    );
-    writeFileSync(
-      join(project, 'packages/react-native-graph/package.json'),
-      JSON.stringify({
-        name: 'react-native-graph',
-        version,
-        repository: hasRepository
-          ? {
-              type: 'git',
-              url: 'git+https://github.com/margelo/react-native-graph.git',
-              directory: 'packages/react-native-graph',
-            }
-          : undefined,
-      })
-    );
+    for (const [path, name] of [
+      ['.', 'workspace'],
+      ...releasePackages.map((listed) => [`packages/${listed}`, listed]),
+    ]) {
+      mkdirSync(join(project, path), { recursive: true });
+      writeFileSync(
+        join(project, path, 'package.json'),
+        JSON.stringify({
+          name,
+          version,
+          scripts: name === packageWithoutLint ? {} : { lint: 'eslint' },
+          dependencies: Object.fromEntries(
+            releasePackages.map((dependency) => [dependency, version])
+          ),
+          repository:
+            name === packageWithoutRepository
+              ? undefined
+              : {
+                  type: 'git',
+                  url: 'git+https://github.com/margelo/react-native-graph.git',
+                  directory: path,
+                },
+        })
+      );
+    }
     const git = (...args: string[]) =>
       execFileSync('git', args, { cwd: project, encoding: 'utf8' }).trim();
     git('init', '-b', 'main');
@@ -157,10 +285,12 @@ function runPublication(
         [
           '#!/bin/bash',
           'if [ "$*" = "--version" ]; then echo "${PUBLISH_TEST_NPM_VERSION:-11.21.3}"; exit 0; fi',
-          `printf "%s:%s\\n" "${command}" "$*" >> "$PUBLISH_TEST_LOG"`,
-          `if [ "${command}" = "bun" ] && [ "$*" = "run prepare" ] && [ -n "$PUBLISH_TEST_FAIL_BUILD" ]; then exit 1; fi`,
-          `if [ "${command}" = "npm" ] && [ -n "$PUBLISH_TEST_STAGED" ]; then echo 'npm error 409 Conflict - Cannot publish over previously staged version "${version}".' >&2; exit 1; fi`,
-          `if [ "${command}" = "npm" ] && [ -n "$PUBLISH_TEST_NPM_FAILS" ]; then echo "npm error 403 Forbidden" >&2; exit 1; fi`,
+          'package_name=$(node -p "require(process.cwd() + \'/package.json\').name")',
+          `printf "%s:%s:%s\\n" "${command}" "$package_name" "$*" >> "$PUBLISH_TEST_LOG"`,
+          `if [ "${command}" = "bun" ] && [ "$package_name" = "$PUBLISH_TEST_FAIL_VALIDATION" ] && [ "$*" = "run typecheck" ]; then exit 1; fi`,
+          `if [ "${command}" = "bun" ] && [ "$package_name" = "$PUBLISH_TEST_FAIL_BUILD" ] && [ "$*" = "run prepublishOnly" ]; then exit 1; fi`,
+          `if [ "${command}" = "npm" ] && [ "$package_name" = "$PUBLISH_TEST_STAGED" ]; then echo 'npm error 409 Conflict - Cannot publish over previously staged version "${version}".' >&2; exit 1; fi`,
+          `if [ "${command}" = "npm" ] && [ "$package_name" = "$PUBLISH_TEST_NPM_FAILS" ]; then echo "npm error 403 Forbidden" >&2; exit 1; fi`,
         ].join('\n'),
         { mode: 0o755 }
       );
@@ -172,16 +302,20 @@ function runPublication(
         'globalThis.fetch = async (input) => {',
         '  const url = String(input)',
         "  if (url.startsWith('https://oidc.example.invalid')) return Response.json({ value: 'fixture-identity' })",
+        "  const name = decodeURIComponent(url.split('/').at(url.includes('/token/exchange/') ? -1 : -2))",
         "  if (url.includes('/token/exchange/')) {",
-        "    appendFileSync(process.env.PUBLISH_TEST_LOG, 'trusted:' + decodeURIComponent(url.split('/').at(-1)) + '\\n')",
-        "    if (process.env.PUBLISH_TEST_FAIL_OIDC) return new Response('', { status: 403 })",
+        "    appendFileSync(process.env.PUBLISH_TEST_LOG, 'trusted:' + name + '\\n')",
+        "    if (name === process.env.PUBLISH_TEST_FAIL_OIDC) return new Response('', { status: 403 })",
         "    return Response.json({ token: 'fixture-exchange' })",
         '  }',
-        "  if (url.endsWith('/latest')) return Response.json({ version: '0.9.0' })",
+        "  if (url.endsWith('/latest')) return Response.json({ version: (process.env.PUBLISH_TEST_PRERELEASE_ONLY ?? '').split(',').includes(name) ? '2.0.0-alpha.0' : '0.9.0' })",
         "  if (url.endsWith('/' + process.env.PUBLISH_TEST_VERSION)) {",
         "    const calls = existsSync(process.env.PUBLISH_TEST_LOG) ? readFileSync(process.env.PUBLISH_TEST_LOG, 'utf8') : ''",
-        '    if (process.env.PUBLISH_TEST_EXISTING) return Response.json({ gitHead: process.env.PUBLISH_TEST_EXISTING_COMMIT ?? process.env.PUBLISH_TEST_COMMIT })',
-        "    if (calls.includes('npm:')) return Response.json({ gitHead: process.env.PUBLISH_TEST_COMMIT })",
+        '    if (name === process.env.PUBLISH_TEST_EXISTING_PACKAGE) return Response.json({ gitHead: process.env.PUBLISH_TEST_EXISTING_COMMIT ?? process.env.PUBLISH_TEST_COMMIT })',
+        "    if (calls.includes('npm:' + name + ':')) {",
+        "      appendFileSync(process.env.PUBLISH_TEST_LOG, 'verified:' + name + '\\n')",
+        '      return Response.json({ gitHead: process.env.PUBLISH_TEST_COMMIT })',
+        '    }',
         "    return new Response('', { status: 404 })",
         '  }',
         "  throw new Error('Unexpected network request: ' + url)",

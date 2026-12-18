@@ -190,11 +190,11 @@ jobs:
         run: node scripts/tag-release.ts
 
   publish:
-    name: Stage the npm package from the release tag
+    name: Publish packages from the release tag
     needs: [preflight, tag]
     if: ${{ always() && needs.preflight.result == 'success' && (needs.tag.result == 'success' || inputs.release_tag != '') }}
     runs-on: ubuntu-24.04
-    # npm can hide a new version for up to 20 minutes after a maintainer approves it.
+    # Checks and builds take a few minutes, and npm can hide new versions for up to 20 after a maintainer approves them.
     timeout-minutes: 45
     permissions:
       contents: write
@@ -229,10 +229,12 @@ jobs:
           bun run typecheck:release
       - name: Assemble announcement, changelog and contributors
         run: node scripts/generate-release-notes.ts "${RELEASE_TAG#v}" "$RUNNER_TEMP/release-notes.md"
-      - name: Install npm with staged publishing support
+      - name: Install npm with staged publishing and trusted dist-tag support
+        # Node 22.20.0 bundles npm 10.9.3. Staging and moving dist-tags with trusted publishing need npm 11.21.0 or newer.
         run: npm install -g npm@11.21.3
-      - name: Stage the package with trusted publishing
-        # react-native-graph must have a trusted publisher for release.yml on npmjs.com.
+      - name: Publish packages with trusted publishing
+        # Each package in releasePackages (scripts/release-registry.ts) must have a trusted publisher for release.yml.
+        # Packages without a stable release publish prereleases to latest first, so their publisher also needs "Allow npm dist-tag".
         run: node scripts/publish-release.ts "${RELEASE_TAG#v}"
         env:
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache
