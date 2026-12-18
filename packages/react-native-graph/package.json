@@ -55,7 +55,7 @@
   "bugs": {
     "url": "https://github.com/margelo/react-native-graph/issues"
   },
-  "homepage": "https://github.com/margelo/react-native-graph#readme",
+  "homepage": "https://graph.margelo.com",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },

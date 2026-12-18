@@ -30,6 +30,15 @@
 - 💰 Made for crypto apps and Wallets
 - ❌ Does not block navigation, press or scroll animations
 
+## Documentation
+
+Read the documentation at [graph.margelo.com](https://graph.margelo.com). It covers installation, a first graph, guides for each feature, and an API reference.
+
+| Version | Documentation |
+| --- | --- |
+| 1.5.x, the latest release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
+| 2.0, not released yet | [graph.margelo.com/docs/2.0-next](https://graph.margelo.com/docs/2.0-next) |
+
 ## Installation
 
 <pre>
