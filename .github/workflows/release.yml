@@ -160,6 +160,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.merge.outputs.sha || needs.release-please.outputs.sha || inputs.release_tag }}
+      resume: ${{ inputs.release_tag != '' }}
 
   tag:
     name: Tag the tested commit and create a draft release

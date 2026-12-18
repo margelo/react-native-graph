@@ -506,6 +506,19 @@ test('release checks build the requested commit', () => {
   }
 });
 
+test('only resumed tags without the new checks use the original release checks', () => {
+  const releaseWorkflow = readRepositoryFile('.github/workflows/release.yml');
+  const ci = readRepositoryFile('.github/workflows/ci.yml');
+  assert.match(
+    workflowJob(releaseWorkflow, 'preflight'),
+    /resume: \$\{\{ inputs\.release_tag != '' \}\}/
+  );
+  assert.match(
+    workflowJob(ci, 'checks'),
+    /!inputs\.resume \|\| hashFiles\('compat\/package\.json'\) != '' \}\}\s+run: bun run typecheck:compat/
+  );
+});
+
 function readRepositoryFile(path: string): string {
   return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 }
