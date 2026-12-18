@@ -35,10 +35,10 @@ export async function publishRelease(version: string): Promise<void> {
   for (const name of releasePackages) {
     const cwd = packageDirectory(name);
     execFileSync('bun', ['run', 'typecheck'], { cwd, stdio: 'inherit' });
-    // Packages without a lint script still run their typecheck and prepublish build.
-    if (hasScript(cwd, 'lint'))
-      execFileSync('bun', ['run', 'lint'], { cwd, stdio: 'inherit' });
-    execFileSync('bun', ['run', 'prepublishOnly'], { cwd, stdio: 'inherit' });
+    // Every package typechecks; lint and the prepublish build run where the package defines them.
+    for (const script of ['lint', 'prepublishOnly'])
+      if (hasScript(cwd, script))
+        execFileSync('bun', ['run', script], { cwd, stdio: 'inherit' });
   }
   if (git('status', '--porcelain', '--untracked-files=no'))
     throw new Error(
@@ -73,7 +73,7 @@ export async function publishRelease(version: string): Promise<void> {
         '--tag',
         prereleaseOnly.has(name) ? 'latest' : tag,
         '--workspaces=false',
-        // Every package's prepublishOnly hook ran before the first registry write.
+        // Every package's prepublishOnly hook, if any, ran before the first registry write.
         '--ignore-scripts',
       ],
       {

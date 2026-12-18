@@ -80,9 +80,21 @@ Let Expo pick the versions that match your SDK:
 npx expo install react-native-graph @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
 ```
 
-Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you.
+Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. `react-native-graph` works in Expo Go with Expo SDK 57.
 
-The [Expo example](https://github.com/margelo/react-native-graph/tree/main/example) runs in Expo Go with Expo SDK 57. Start it from its `example` directory and open it in Expo Go to try the graph without building a custom development client.
+The [Expo example](https://github.com/margelo/react-native-graph/tree/main/examples/react-native) also draws with the tgfx renderer, a native module that Expo Go doesn't include, so it runs as a development build: start it with `expo run:ios` or `expo run:android` from `examples/react-native`.
+
+### Choosing a renderer
+
+`react-native-graph` draws with [Skia](https://github.com/Shopify/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
+
+```tsx
+import { LineGraph } from 'react-native-graph-tgfx';
+```
+
+Pick tgfx if your app already ships react-native-tgfx, or Skia for Expo Go and web support. A custom `SelectionDot` draws with the renderer's own elements, Skia's or tgfx's.
+
+For [NitroUI](https://github.com/margelo/nitro-ui) apps, use [`nitro-ui-graph`](https://www.npmjs.com/package/nitro-ui-graph). It draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter.
 
 ## Usage
 

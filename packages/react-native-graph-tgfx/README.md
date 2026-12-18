@@ -1,6 +1,6 @@
 # react-native-graph-tgfx
 
-The [react-native-graph](https://github.com/margelo/react-native-graph#readme) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of Skia. It takes the same props as `react-native-graph`.
+The [`react-native-graph`](https://www.npmjs.com/package/react-native-graph) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of [Skia](https://www.npmjs.com/package/react-native-graph-skia). It takes the same props as `react-native-graph`.
 
 ## Installation
 
