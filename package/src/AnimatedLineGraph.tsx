@@ -29,6 +29,7 @@ import {
   mix,
   Circle,
   Shadow,
+  PathVerb,
 } from '@shopify/react-native-skia';
 import type { SkPath, PathCommand } from '@shopify/react-native-skia';
 
@@ -414,14 +415,22 @@ export function AnimatedLineGraph({
     (fingerX: number) => {
       'worklet';
 
-      const y = getYForX(commands.value, fingerX);
+      const pathCommands = commands.value;
+      const first = pathCommands[0];
+      const last = pathCommands[pathCommands.length - 1];
+      const startX = first?.[0] === PathVerb.Move ? first[1] : undefined;
+      const endX = last?.[0] === PathVerb.Cubic ? last[5] : undefined;
+      if (startX == null || endX == null) return;
+
+      const selectionX = Math.max(startX, Math.min(fingerX, endX));
+      const y = getYForX(pathCommands, selectionX);
 
       if (y != null) {
-        circleX.value = fingerX;
+        circleX.value = selectionX;
         circleY.value = y;
       }
 
-      if (isActive.value) pathEnd.value = fingerX / width;
+      if (isActive.value) pathEnd.value = selectionX / width;
     },
     // pathRange.x must be extra included in deps otherwise onPointSelected doesn't work, IDK why
     // eslint-disable-next-line react-hooks/exhaustive-deps
