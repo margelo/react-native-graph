@@ -77,7 +77,6 @@ export function StaticLineGraph({
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
-  const fillGradientTo = useMemo(() => vec(0, height), [height]);
 
   return (
     <View {...props} style={style} onLayout={onLayout}>
@@ -86,7 +85,7 @@ export function StaticLineGraph({
           <Path path={gradientPath}>
             <LinearGradient
               start={gradientFrom}
-              end={fillGradientTo}
+              end={vec(0, height)}
               colors={gradientFillColors}
             />
           </Path>
