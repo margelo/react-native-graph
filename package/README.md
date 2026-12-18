@@ -24,6 +24,15 @@ Beautiful, high-performance Graphs/Charts for React Native.
 - 💰 Made for crypto apps and Wallets
 - ❌ Does not block navigation, press or scroll animations
 
+## Documentation
+
+Read the documentation at [graph.margelo.com](https://graph.margelo.com). It covers installation, a first graph, guides for each feature, and an API reference.
+
+| Version | Documentation |
+| --- | --- |
+| 1.6, the latest stable release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
+| 2.0, in alpha | [graph.margelo.com/docs/2.0-alpha](https://graph.margelo.com/docs/2.0-alpha) |
+
 ## Installation
 
 <pre>
