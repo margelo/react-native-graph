@@ -16,6 +16,7 @@
     "tgfx": "bun --cwd packages/react-native-graph-tgfx",
     "graph": "bun --cwd packages/react-native-graph",
     "example:react-native": "bun --cwd examples/react-native",
+    "example:nitro-ui": "bun --cwd examples/nitro-ui",
     "clean": "bun skia clean && bun tgfx clean && bun graph clean",
     "prepare": "bun skia prepare && bun tgfx prepare && bun graph prepare",
     "typecheck": "tsc --build",
