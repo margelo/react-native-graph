@@ -365,9 +365,9 @@ export function AnimatedLineGraph({
 
   const setFingerPoint = useCallback(
     (fingerX: number) => {
-      if (!canDrawGraph) return;
-
       const fingerXInRange = Math.max(fingerX - horizontalPadding, 0);
+
+      if (!checkExactPoints && drawingWidth <= 0) return;
 
       const index = checkExactPoints
         ? Math.round(
@@ -398,7 +398,6 @@ export function AnimatedLineGraph({
       }
     },
     [
-      canDrawGraph,
       checkExactPoints,
       drawingWidth,
       horizontalPadding,
@@ -459,12 +458,12 @@ export function AnimatedLineGraph({
   useAnimatedReaction(
     () => x.value,
     (fingerX) => {
-      if (isActive.value || fingerX) {
+      if (canDrawGraph && (isActive.value || fingerX)) {
         setFingerX(fingerX);
         runOnJS(setFingerPoint)(fingerX);
       }
     },
-    [isActive, setFingerX, setFingerPoint, width, x]
+    [canDrawGraph, isActive, setFingerX, setFingerPoint, width, x]
   );
 
   useAnimatedReaction(
@@ -492,8 +491,7 @@ export function AnimatedLineGraph({
     paddingBottom: BottomAxisLabel != null ? 20 : 0,
   };
 
-  const indicatorVisible =
-    enableIndicator && canDrawGraph && commandsChanged > 0;
+  const indicatorVisible = enableIndicator && commandsChanged > 0;
 
   return (
     <View {...props}>
@@ -509,34 +507,36 @@ export function AnimatedLineGraph({
           {/* Actual Skia Graph */}
           <View style={styles.container} onLayout={onLayout}>
             <Canvas style={styles.svg}>
-              {canDrawGraph && (
-                <Group>
-                  <Path
-                    path={path}
-                    strokeWidth={lineThickness}
-                    style="stroke"
-                    strokeJoin="round"
-                    strokeCap="round"
-                  >
-                    <LinearGradient
-                      start={vec(0, 0)}
-                      end={vec(width, 0)}
-                      colors={gradientColors}
-                      positions={positions}
-                    />
-                  </Path>
-
-                  {shouldFillGradient && (
-                    <Path path={gradientPath}>
+              <Group>
+                {canDrawGraph && (
+                  <>
+                    <Path
+                      path={path}
+                      strokeWidth={lineThickness}
+                      style="stroke"
+                      strokeJoin="round"
+                      strokeCap="round"
+                    >
                       <LinearGradient
                         start={vec(0, 0)}
-                        end={vec(0, height)}
-                        colors={gradientFillColors}
+                        end={vec(width, 0)}
+                        colors={gradientColors}
+                        positions={positions}
                       />
                     </Path>
-                  )}
-                </Group>
-              )}
+
+                    {shouldFillGradient && (
+                      <Path path={gradientPath}>
+                        <LinearGradient
+                          start={vec(0, 0)}
+                          end={vec(0, height)}
+                          colors={gradientFillColors}
+                        />
+                      </Path>
+                    )}
+                  </>
+                )}
+              </Group>
 
               {canDrawGraph && SelectionDot != null && (
                 <SelectionDot
@@ -548,7 +548,7 @@ export function AnimatedLineGraph({
                 />
               )}
 
-              {indicatorVisible && (
+              {canDrawGraph && indicatorVisible && (
                 <Group>
                   {indicatorPulsating && (
                     <Circle

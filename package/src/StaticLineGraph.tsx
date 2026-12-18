@@ -43,30 +43,19 @@ export function StaticLineGraph({
     [allPoints, pathRange]
   );
 
-  const path = useMemo(() => {
-    const canvas = {
-      canvasHeight: height,
-      canvasWidth: width,
-      horizontalPadding: lineThickness,
-      verticalPadding: lineThickness,
-    };
-    if (pointsInRange.length === 0 || !hasDrawableArea(canvas))
-      return undefined;
-
-    return createGraphPath({
-      ...canvas,
-      pointsInRange: pointsInRange,
-      range: pathRange,
-      checkExactPoints,
-    });
-  }, [
-    checkExactPoints,
-    height,
-    lineThickness,
-    pathRange,
-    pointsInRange,
-    width,
-  ]);
+  const path = useMemo(
+    () =>
+      createGraphPath({
+        pointsInRange: pointsInRange,
+        range: pathRange,
+        canvasHeight: height,
+        canvasWidth: width,
+        horizontalPadding: lineThickness,
+        verticalPadding: lineThickness,
+        checkExactPoints,
+      }),
+    [checkExactPoints, height, lineThickness, pathRange, pointsInRange, width]
+  );
 
   const gradientColors = useMemo(
     () => [`${getSixDigitHex(color)}00`, `${getSixDigitHex(color)}ff`],
@@ -75,27 +64,37 @@ export function StaticLineGraph({
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
 
+  if (
+    pointsInRange.length === 0 ||
+    !hasDrawableArea({
+      canvasWidth: width,
+      canvasHeight: height,
+      horizontalPadding: lineThickness,
+      verticalPadding: lineThickness,
+    })
+  ) {
+    return <View {...props} style={style} onLayout={onLayout} />;
+  }
+
   return (
     <View {...props} style={style} onLayout={onLayout}>
       <Canvas style={styles.svg}>
-        {path != null && (
-          <Path
-            path={path}
-            strokeWidth={lineThickness}
-            color={enableFadeInMask ? undefined : color}
-            style="stroke"
-            strokeJoin="round"
-            strokeCap="round"
-          >
-            {enableFadeInMask && (
-              <LinearGradient
-                start={gradientFrom}
-                end={gradientTo}
-                colors={gradientColors}
-              />
-            )}
-          </Path>
-        )}
+        <Path
+          path={path}
+          strokeWidth={lineThickness}
+          color={enableFadeInMask ? undefined : color}
+          style="stroke"
+          strokeJoin="round"
+          strokeCap="round"
+        >
+          {enableFadeInMask && (
+            <LinearGradient
+              start={gradientFrom}
+              end={gradientTo}
+              colors={gradientColors}
+            />
+          )}
+        </Path>
       </Canvas>
     </View>
   );
