@@ -26,6 +26,7 @@ export function GraphPage() {
 
   const [isAnimated, setIsAnimated] = useState(true);
   const [drawEveryPoint, setDrawEveryPoint] = useState(false);
+  const [isLinearCurve, setIsLinearCurve] = useState(false);
   const [enablePanGesture, setEnablePanGesture] = useState(true);
   const [enableHorizontalPan, setEnableHorizontalPan] = useState(false);
   const [enableFadeInEffect, setEnableFadeInEffect] = useState(false);
@@ -145,6 +146,8 @@ export function GraphPage() {
           color={COLOR}
           points={points}
           checkExactPoints={!drawEveryPoint}
+          // curve only applies to the static renderer.
+          curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
           gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
           enablePanGesture={enablePanGesture}
           panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
@@ -188,6 +191,11 @@ export function GraphPage() {
           title="Draw every point:"
           isEnabled={drawEveryPoint}
           setIsEnabled={setDrawEveryPoint}
+        />
+        <Toggle
+          title="Linear curve (static):"
+          isEnabled={isLinearCurve}
+          setIsEnabled={setIsLinearCurve}
         />
         <Toggle
           title="Enable Gesture:"
