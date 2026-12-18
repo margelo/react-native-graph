@@ -13,6 +13,7 @@ import type { GraphPathRange } from './core/CreateGraphPath';
 import { getGradientColors } from './utils/getGradientColors';
 import { toSkPath } from './utils/toSkPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
+import { GridLines } from './GridLines';
 
 export function StaticLineGraph({
   points: allPoints,
@@ -25,6 +26,7 @@ export function StaticLineGraph({
   style,
   checkExactPoints = true,
   curve = 'bezier',
+  gridLines,
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
@@ -103,6 +105,15 @@ export function StaticLineGraph({
   return (
     <View {...props} style={style} onLayout={onLayout}>
       <Canvas style={styles.svg}>
+        {gridLines != null && (
+          <GridLines
+            {...gridLines}
+            canvasWidth={width}
+            canvasHeight={height}
+            horizontalPadding={lineThickness}
+            verticalPadding={lineThickness}
+          />
+        )}
         {gradientPath != null && fillColors != null && (
           <Path path={gradientPath}>
             <LinearGradient

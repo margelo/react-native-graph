@@ -28,6 +28,36 @@ export interface GraphProps {
    * @default true
    */
   checkExactPoints?: boolean;
+  /**
+   * Draws grid lines behind the graph line, aligned to the plot area after
+   * padding. Nothing is drawn when omitted.
+   */
+  gridLines?: GraphGridLines;
+}
+
+export interface GraphGridLines {
+  /**
+   * Number of horizontal lines, evenly spaced inside the plot area.
+   * Values above 100 are capped at 100.
+   *
+   * @default 0
+   */
+  horizontal?: number;
+  /**
+   * Number of vertical lines, evenly spaced inside the plot area.
+   * Values above 100 are capped at 100.
+   *
+   * @default 0
+   */
+  vertical?: number;
+  /**
+   * @default 'rgba(128, 128, 128, 0.3)'
+   */
+  color?: string;
+  /**
+   * @default 1
+   */
+  thickness?: number;
 }
 
 export type GraphCurve = 'bezier' | 'linear';

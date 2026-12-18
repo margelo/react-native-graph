@@ -133,6 +133,7 @@ function App() {
 | `checkExactPoints`        | `boolean`                                  | `true`                                             | Always            | Samples points to limit path density. Set to `false` to use every point at its date-derived horizontal position. Large datasets create larger paths. |
 | `curve`                   | `'bezier' \| 'linear'`                     | `'bezier'`                                         | `animated={false}` | Connects points with smooth Bézier curves or straight segments. `'linear'` draws every point in order and ignores `checkExactPoints`. |
 | `range`                   | `GraphRange`                               | `undefined`. Both axes are inferred from `points`. | Always            | Overrides all or part of the visible x-axis and y-axis ranges.                                                                         |
+| `gridLines`               | `GraphGridLines`                           | `undefined`. No grid lines are drawn.              | Always            | Draws evenly spaced grid lines behind the graph line, inside the plot area after padding. |
 | `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | Always            | Colors for the vertical gradient below the graph line.                                                                                 |
 | `lineThickness`           | `number`                                   | `3`                                                | Always            | The graph line width in points.                                                                                                        |
 | `enableFadeInMask`        | `boolean`                                  | `false`                                            | Always            | Fades in the start of the graph line.                                                                                                  |
@@ -166,6 +167,25 @@ interface GraphRange {
 ```
 
 You can provide either axis in `range` and let the graph infer the other one from `points`.
+
+```ts
+interface GraphGridLines {
+  horizontal?: number; // default 0, capped at 100
+  vertical?: number; // default 0, capped at 100
+  color?: string; // default 'rgba(128, 128, 128, 0.3)'
+  thickness?: number; // default 1
+}
+```
+
+`horizontal` and `vertical` lines split the plot area into `count + 1` equal sections, so lines never sit on the canvas edges. Grid lines don't change gestures or follow axis labels.
+
+```jsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  gridLines={{ horizontal: 4, vertical: 5, color: '#88888855' }}
+/>
+```
 
 ## Prop examples
 

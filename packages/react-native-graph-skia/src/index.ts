@@ -3,6 +3,7 @@ export * from './LineGraph';
 export * from './MultiLineGraph';
 export type {
   GraphCurve,
+  GraphGridLines,
   GraphPoint,
   LineGraphProps,
   LineGraphSeries,
