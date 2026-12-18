@@ -3,6 +3,8 @@ import type { PathCommand } from './PathCommand';
 
 /** Converts path commands to an SVG path string, such as tgfx's `<Path path>` prop takes. */
 export function toSvgPath(commands: PathCommand[]): string {
+  'worklet';
+
   let svg = '';
   for (const command of commands) {
     switch (command[0]) {

@@ -53,13 +53,12 @@ import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { isGestureTransition } from './utils/isGestureTransition';
 import { toSkPath } from './utils/toSkPath';
-
-const INDICATOR_RADIUS = 7;
-const INDICATOR_BORDER_MULTIPLIER = 1.3;
-const INDICATOR_PULSE_BLUR_RADIUS_SMALL =
-  INDICATOR_RADIUS * INDICATOR_BORDER_MULTIPLIER;
-const INDICATOR_PULSE_BLUR_RADIUS_BIG =
-  INDICATOR_RADIUS * INDICATOR_BORDER_MULTIPLIER + 20;
+import {
+  INDICATOR_BORDER_MULTIPLIER,
+  INDICATOR_PULSE_BLUR_RADIUS_BIG,
+  INDICATOR_PULSE_BLUR_RADIUS_SMALL,
+  INDICATOR_RADIUS,
+} from './core/Indicator';
 
 export function AnimatedLineGraph({
   points: allPoints,
