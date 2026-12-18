@@ -79,7 +79,7 @@ function App() {
 | `color`                   | `string`                                   | None. Required.                                    | Always            | The graph line color.                                                                                                                  |
 | `checkExactPoints`        | `boolean`                                  | `true`                                             | Always            | Samples points to limit path density. Set to `false` to use every point at its date-derived horizontal position. Large datasets create larger paths. |
 | `range`                   | `GraphRange`                               | `undefined`. Both axes are inferred from `points`. | Always            | Overrides all or part of the visible x-axis and y-axis ranges.                                                                         |
-| `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | Always            | Colors for the vertical gradient below the graph line.                                                                                 |
+| `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | `animated={true}` | Colors for the vertical gradient below the graph line.                                                                                 |
 | `lineThickness`           | `number`                                   | `3`                                                | Always            | The graph line width in points.                                                                                                        |
 | `enableFadeInMask`        | `boolean`                                  | `false`                                            | Always            | Fades in the start of the graph line.                                                                                                  |
 | `enablePanGesture`        | `boolean`                                  | `false`                                            | `animated={true}` | Lets the user press and scrub through graph points.                                                                                    |
@@ -89,7 +89,7 @@ function App() {
 | `onPointSelected`         | `(point: GraphPoint) => void`              | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing reaches a different point.                                                                                       |
 | `onGestureEnd`            | `() => void`                               | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing ends.                                                                                                            |
 | `SelectionDot`            | `ComponentType<SelectionDotProps> \| null` | Built-in `SelectionDot`                            | `animated={true}` | Renders the current scrub position. Pass `null` to hide it.                                                                            |
-| `selectionDotShadowColor` | `string`                                   | `#333333`                                          | `animated={true}` | Colors the halo around the selection dot. Custom `SelectionDot` components receive it as `shadowColor`. |
+| `selectionDotShadowColor` | `string`                                   | `undefined`                                        | `animated={true}` | Currently unused. This prop has no visual effect.                                                                                      |
 | `horizontalPadding`       | `number`                                   | `10` when the indicator is enabled, otherwise `0`  | `animated={true}` | Adds space to both horizontal edges of the drawing area.                                                                               |
 | `verticalPadding`         | `number`                                   | The value of `lineThickness`                       | `animated={true}` | Adds space to both vertical edges of the drawing area.                                                                                 |
 | `enableIndicator`         | `boolean`                                  | `false`                                            | `animated={true}` | Shows an indicator at the last graph point.                                                                                            |
@@ -243,7 +243,7 @@ Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `nul
 
 > Requires `animated` and `enablePanGesture` to be `true`.
 
-A custom selection-dot component receives these props from `LineGraph`. All except `shadowColor` are required and have no defaults when you render `SelectionDot` directly.
+A custom selection-dot component receives these props from `LineGraph`. They are all required and have no defaults when you render `SelectionDot` directly.
 
 | Prop            | Type                   | Default         | Description                                                 |
 | --------------- | ---------------------- | --------------- | ----------------------------------------------------------- |
@@ -252,7 +252,6 @@ A custom selection-dot component receives these props from `LineGraph`. All exce
 | `lineThickness` | `number \| undefined`  | None. Required. | The resolved graph line width when supplied by `LineGraph`. |
 | `circleX`       | `SharedValue<number>`  | None. Required. | The selected point's x-coordinate.                          |
 | `circleY`       | `SharedValue<number>`  | None. Required. | The selected point's y-coordinate.                          |
-| `shadowColor`   | `string \| undefined`  | `undefined`     | The `selectionDotShadowColor` passed to `LineGraph`.        |
 
 Example:
 

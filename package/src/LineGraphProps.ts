@@ -17,11 +17,6 @@ export interface SelectionDotProps {
   lineThickness: BaseLineGraphProps['lineThickness'];
   circleX: SharedValue<number>;
   circleY: SharedValue<number>;
-  /**
-   * Color of the halo around the selection dot, from `selectionDotShadowColor`.
-   * `undefined` when the graph has no `selectionDotShadowColor`.
-   */
-  shadowColor?: AnimatedLineGraphProps['selectionDotShadowColor'];
 }
 
 interface BaseLineGraphProps extends ViewProps {
@@ -70,10 +65,7 @@ export type AnimatedLineGraphProps = BaseLineGraphProps & {
    */
   enablePanGesture?: boolean;
   /**
-   * Color of the default selection dot's halo while the user is panning the graph.
-   * Custom `SelectionDot` components receive it as `shadowColor`.
-   *
-   * @default '#333333'
+   * The color of the selection dot when the user is panning the graph.
    */
   selectionDotShadowColor?: string;
   /**

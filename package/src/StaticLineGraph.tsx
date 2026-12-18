@@ -5,7 +5,6 @@ import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import {
   createGraphPath,
-  createGraphPathWithGradient,
   getGraphPathRange,
   getPointsInRange,
 } from './CreateGraphPath';
@@ -16,12 +15,12 @@ export function StaticLineGraph({
   points: allPoints,
   range,
   color,
-  gradientFillColors,
   lineThickness = 3,
   enableFadeInMask,
+  gradientFillColors: _gradientFillColors,
+  onLayout: onGraphLayout,
   style,
   checkExactPoints = true,
-  onLayout: onGraphLayout,
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
@@ -46,30 +45,19 @@ export function StaticLineGraph({
     [allPoints, pathRange]
   );
 
-  const shouldFillGradient =
-    gradientFillColors != null && pointsInRange.length > 0;
-
-  const { path, gradientPath } = useMemo(() => {
-    const config = {
-      pointsInRange: pointsInRange,
-      range: pathRange,
-      canvasHeight: height,
-      canvasWidth: width,
-      horizontalPadding: lineThickness,
-      verticalPadding: lineThickness,
-      checkExactPoints,
-    };
-    if (shouldFillGradient) return createGraphPathWithGradient(config);
-    return { path: createGraphPath(config), gradientPath: undefined };
-  }, [
-    checkExactPoints,
-    height,
-    lineThickness,
-    pathRange,
-    pointsInRange,
-    shouldFillGradient,
-    width,
-  ]);
+  const path = useMemo(
+    () =>
+      createGraphPath({
+        pointsInRange: pointsInRange,
+        range: pathRange,
+        canvasHeight: height,
+        canvasWidth: width,
+        horizontalPadding: lineThickness,
+        verticalPadding: lineThickness,
+        checkExactPoints,
+      }),
+    [checkExactPoints, height, lineThickness, pathRange, pointsInRange, width]
+  );
 
   const gradientColors = useMemo(
     () => [`${getSixDigitHex(color)}00`, `${getSixDigitHex(color)}ff`],
@@ -81,15 +69,6 @@ export function StaticLineGraph({
   return (
     <View {...props} style={style} onLayout={onLayout}>
       <Canvas style={styles.svg}>
-        {gradientPath != null && gradientFillColors != null && (
-          <Path path={gradientPath}>
-            <LinearGradient
-              start={gradientFrom}
-              end={vec(0, height)}
-              colors={gradientFillColors}
-            />
-          </Path>
-        )}
         <Path
           path={path}
           strokeWidth={lineThickness}
