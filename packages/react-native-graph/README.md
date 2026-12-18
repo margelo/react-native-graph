@@ -130,7 +130,7 @@ function App() {
 | `onPointSelected`         | `(point: GraphPoint) => void`              | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing reaches a different point.                                                                                       |
 | `onGestureEnd`            | `() => void`                               | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing ends.                                                                                                            |
 | `SelectionDot`            | `ComponentType<SelectionDotProps> \| null` | Built-in `SelectionDot`                            | `animated={true}` | Renders the current scrub position. Pass `null` to hide it.                                                                            |
-| `selectionDotShadowColor` | `string`                                   | `#333333`                                          | `animated={true}` | Colors the halo around the built-in selection dot. Custom `SelectionDot` components don't receive it.                                 |
+| `selectionDotShadowColor` | `string`                                   | `#333333`                                          | `animated={true}` | Colors the halo around the built-in selection dot. Custom `SelectionDot` components receive it as `shadowColor`.                       |
 | `horizontalPadding`       | `number`                                   | `10` when the indicator is enabled, otherwise `0`  | `animated={true}` | Adds space to both horizontal edges of the drawing area.                                                                               |
 | `verticalPadding`         | `number`                                   | The value of `lineThickness`                       | `animated={true}` | Adds space to both vertical edges of the drawing area.                                                                                 |
 | `enableIndicator`         | `boolean`                                  | `false`                                            | `animated={true}` | Shows an indicator at the last graph point.                                                                                            |
@@ -284,7 +284,7 @@ Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `nul
 
 > Requires `animated` and `enablePanGesture` to be `true`.
 
-A custom selection-dot component receives these props from `LineGraph`. They are all required and have no defaults when you render `SelectionDot` directly.
+A custom selection-dot component receives these props from `LineGraph`. All except `shadowColor` are required and have no defaults when you render `SelectionDot` directly.
 
 | Prop            | Type                   | Default         | Description                                                 |
 | --------------- | ---------------------- | --------------- | ----------------------------------------------------------- |
@@ -293,6 +293,7 @@ A custom selection-dot component receives these props from `LineGraph`. They are
 | `lineThickness` | `number \| undefined`  | None. Required. | The resolved graph line width when supplied by `LineGraph`. |
 | `circleX`       | `SharedValue<number>`  | None. Required. | The selected point's x-coordinate.                          |
 | `circleY`       | `SharedValue<number>`  | None. Required. | The selected point's y-coordinate.                          |
+| `shadowColor`   | `string \| undefined`  | `undefined`     | The `selectionDotShadowColor` passed to `LineGraph`.        |
 
 Example:
 

@@ -38,7 +38,7 @@ export interface AnimatedGraphProps {
   enablePanGesture?: boolean;
   /**
    * Color of the built-in selection dot's halo while the user is panning the graph.
-   * Custom `SelectionDot` components don't receive it.
+   * Custom `SelectionDot` components receive it as `shadowColor`.
    *
    * @default '#333333'
    */

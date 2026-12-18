@@ -582,9 +582,7 @@ export function AnimatedLineGraph({
                   lineThickness={lineThickness}
                   circleX={circleX}
                   circleY={circleY}
-                  {...(SelectionDot === DefaultSelectionDot && {
-                    shadowColor: selectionDotShadowColor,
-                  })}
+                  shadowColor={selectionDotShadowColor}
                 />
               )}
 
