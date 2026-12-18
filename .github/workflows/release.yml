@@ -229,6 +229,10 @@ jobs:
           bun run typecheck:release
       - name: Assemble announcement, changelog and contributors
         run: node scripts/generate-release-notes.ts "${RELEASE_TAG#v}" "$RUNNER_TEMP/release-notes.md"
+      - name: Install the NitroUI example
+        # nitro-ui-graph isn't a root workspace, so its typecheck runs in the example, with the example's own Bun version.
+        working-directory: examples/nitro-ui
+        run: npx --yes "$(node -p "require('./package.json').packageManager")" install --frozen-lockfile
       - name: Install npm with staged publishing and trusted dist-tag support
         # Node 22.20.0 bundles npm 10.9.3. Staging and moving dist-tags with trusted publishing need npm 11.21.0 or newer.
         run: npm install -g npm@11.21.3
