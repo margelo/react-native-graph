@@ -5,6 +5,7 @@
     "react-native",
     "renderers",
     "nitro-ui",
-    "concepts"
+    "concepts",
+    "guides"
   ]
 }

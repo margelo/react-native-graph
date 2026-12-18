@@ -2,6 +2,62 @@
 
 > react-native-graph draws line graphs from a list of dated points, on React Native and on NitroUI. These docs cover 2.0, which is in alpha. The npm `latest` tag installs 1.x.
 
+Every page is also available as Markdown: put `/markdown` in front of its path, for example [/markdown/docs](/markdown/docs).
+
 ## Documentation (2.0)
 
-- [Getting started](/docs) explains what the graph draws. Each page is also available as Markdown at [/markdown/docs](/markdown/docs).
+- [Getting started](/docs) links to the setup for React Native and for NitroUI.
+- [Supported platforms](/docs/supported-platforms) lists where each package runs, the versions it needs, and its features.
+
+## React Native
+
+- [Install on React Native](/docs/react-native) installs react-native-graph (Skia) or react-native-graph-tgfx (TGFX).
+- [Draw your first graph](/docs/react-native/first-graph) renders a LineGraph, animates it, and adds the pan gesture.
+- [Choose a renderer](/docs/renderers) compares Skia and TGFX.
+- [Skia](/docs/renderers/skia) covers react-native-graph, including the web setup.
+- [TGFX](/docs/renderers/tgfx) covers react-native-graph-tgfx.
+
+## NitroUI
+
+- [Install on NitroUI](/docs/nitro-ui) installs nitro-ui-graph and lists the props of LineGraph.
+- [Draw your first graph](/docs/nitro-ui/first-graph) renders a LineGraph with a numeric width and height, and animates it.
+
+## Concepts
+
+- [Points and ranges](/docs/concepts/points-and-ranges) explains GraphPoint, point order, and how a range maps points to the graph.
+- [Paths and sampling](/docs/concepts/paths-and-sampling) explains the smooth curve, curve and checkExactPoints.
+- [Static and animated graphs](/docs/concepts/static-and-animated-graphs) explains what the animated prop changes and which props need it.
+- [Layout and sizing](/docs/concepts/layout-and-sizing) explains how the graph gets its size, and its padding.
+- [Gestures and selection](/docs/concepts/gestures-and-selection) explains the pan gesture on React Native and which point it selects.
+
+## Guides for every platform
+
+- [Animate data changes](/docs/guides/animate-data-changes) moves the line to new points, and covers when it morphs and when it crossfades.
+- [Set a custom range](/docs/guides/custom-range) fixes the time frame or the value scale.
+- [Draw several lines](/docs/guides/multiple-lines) covers MultiLineGraph.
+- [Style the line](/docs/guides/line-style) covers color, lineThickness, lineColors, curve and enableFadeInMask.
+- [Fill the area under the line](/docs/guides/gradient-fill) sets gradientFillColors.
+- [Add grid lines and tick marks](/docs/guides/grid-lines) covers gridLines, tickMarks and getYForValue.
+- [Draw large datasets and many graphs](/docs/guides/large-datasets) covers checkExactPoints and static graphs in lists.
+
+## Guides for React Native
+
+- [Scrub through points with the pan gesture](/docs/guides/pan-gesture) covers enablePanGesture, its callbacks, persistSelectedDot, and graphs inside a vertical scroll view.
+- [Customize the selection dot](/docs/guides/selection-dot) recolors, hides or replaces the dot.
+- [Add axis labels](/docs/guides/axis-labels) renders TopAxisLabel and BottomAxisLabel.
+- [Show an indicator at the last point](/docs/guides/indicator) covers enableIndicator, indicatorPulsating and the padding they need.
+- [Use the graph with Expo](/docs/guides/expo) covers Expo Go, development builds and the web export.
+
+## Guides for NitroUI
+
+- [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) covers width, height and layout, and following the root view's size.
+
+## Project
+
+- [Upgrade from 1.x to 2.0](/docs/guides/upgrade-to-v2) lists what looks different and what 2.0 adds.
+- [Use AI coding agents](/docs/guides/ai-agents) explains the Markdown pages and what to check in generated graph code.
+- [Release the packages](/docs/guides/releasing) explains how maintainers publish every package at one version.
+
+## API reference
+
+- [API reference](/api) documents the components, props and types of every package.
