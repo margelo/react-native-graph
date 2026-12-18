@@ -40,6 +40,9 @@ export const animatedLinearGraph = (
 export const gridGraph = (
   <LineGraph {...props} gridLines={{ horizontal: 4, vertical: 5 }} />
 );
+export const tickGraph = (
+  <LineGraph {...props} tickMarks={[new Date('2026-01-02T00:00:00.000Z')]} />
+);
 // @ts-expect-error
 export const unknownCurve = <LineGraph {...props} curve="step" />;
 // The layout type stays NitroUI's own; the path sizes itself from its numeric keys only.

@@ -30,7 +30,7 @@ import { LineGraph } from 'nitro-ui-graph'
 
 `curve="linear"` connects every point with straight segments, as in `react-native-graph`. NitroUI has no pan gesture yet, so unlike there it also works with `animated`.
 
-`gridLines` draws grid lines behind the line, as in `react-native-graph`.
+`gridLines` draws grid lines behind the line, and `tickMarks` draws a tick at the bottom edge for each date, as in `react-native-graph`.
 
 `getYForValue` returns where the graph places a value, measured from the top of the canvas, as in `react-native-graph`. Pass the graph's `height` as `canvasHeight` and its `lineThickness` as `verticalPadding`.
 
