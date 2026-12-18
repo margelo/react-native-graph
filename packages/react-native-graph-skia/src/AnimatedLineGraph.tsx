@@ -22,6 +22,7 @@ import Reanimated, {
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import {
+  Blend,
   LinearGradient,
   Path,
   vec,
@@ -51,6 +52,7 @@ import type { PathCommand } from './core/PathCommand';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getGradientColors } from './utils/getGradientColors';
+import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { isGestureTransition } from './utils/isGestureTransition';
@@ -98,6 +100,7 @@ export function AnimatedLineGraph({
   points: allPoints,
   color,
   gradientFillColors: fillColors,
+  lineColors,
   lineThickness = 3,
   range,
   enableFadeInMask,
@@ -323,6 +326,10 @@ export function AnimatedLineGraph({
     if (!shouldFillGradient) gradientPaths.value = {};
   }, [gradientPaths, shouldFillGradient]);
 
+  const strokeColors = useMemo(
+    () => getGradientColors(lineColors),
+    [lineColors]
+  );
   const gradientColors = useMemo(() => {
     if (enableFadeInMask) {
       return [
@@ -578,12 +585,31 @@ export function AnimatedLineGraph({
                         strokeJoin="round"
                         strokeCap="round"
                       >
-                        <LinearGradient
-                          start={vec(0, 0)}
-                          end={vec(width, 0)}
-                          colors={gradientColors}
-                          positions={positions}
-                        />
+                        {strokeColors != null ? (
+                          // dstIn keeps the line colors and takes alpha from the fade/selection mask.
+                          <Blend mode="dstIn">
+                            <LinearGradient
+                              start={vec(0, 0)}
+                              end={vec(width, 0)}
+                              colors={strokeColors}
+                            />
+                            <LinearGradient
+                              start={vec(0, 0)}
+                              end={vec(width, 0)}
+                              colors={
+                                enableFadeInMask ? FADE_IN_LINE_MASK : LINE_MASK
+                              }
+                              positions={positions}
+                            />
+                          </Blend>
+                        ) : (
+                          <LinearGradient
+                            start={vec(0, 0)}
+                            end={vec(width, 0)}
+                            colors={gradientColors}
+                            positions={positions}
+                          />
+                        )}
                       </Path>
                     ))}
 

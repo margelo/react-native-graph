@@ -1,4 +1,10 @@
-import { Canvas, LinearGradient, Path, vec } from '@shopify/react-native-skia';
+import {
+  Blend,
+  Canvas,
+  LinearGradient,
+  Path,
+  vec,
+} from '@shopify/react-native-skia';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
@@ -15,11 +21,13 @@ import { toSkPath } from './utils/toSkPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 import { GridLines } from './GridLines';
 import { TickMarks } from './TickMarks';
+import { FADE_IN_MASK } from './core/LineMask';
 
 export function StaticLineGraph({
   points: allPoints,
   range,
   color,
+  lineColors,
   lineThickness = 3,
   enableFadeInMask,
   gradientFillColors,
@@ -98,6 +106,12 @@ export function StaticLineGraph({
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
+  const lineColorsTo = useMemo(() => vec(width, 0), [width]);
+  const strokeColors = useMemo(
+    () => getGradientColors(lineColors),
+    [lineColors]
+  );
+  const isSolidLine = !enableFadeInMask && strokeColors == null;
   const gradientFillTo = useMemo(() => vec(0, height), [height]);
 
   if (width <= 0 || height <= 0) {
@@ -128,12 +142,34 @@ export function StaticLineGraph({
         <Path
           path={path}
           strokeWidth={lineThickness}
-          color={enableFadeInMask ? undefined : color}
+          color={isSolidLine ? color : undefined}
           style="stroke"
           strokeJoin="round"
           strokeCap="round"
         >
-          {enableFadeInMask && (
+          {strokeColors != null && enableFadeInMask && (
+            // dstIn keeps the line colors and takes alpha from the fade mask.
+            <Blend mode="dstIn">
+              <LinearGradient
+                start={gradientFrom}
+                end={lineColorsTo}
+                colors={strokeColors}
+              />
+              <LinearGradient
+                start={gradientFrom}
+                end={gradientTo}
+                colors={FADE_IN_MASK}
+              />
+            </Blend>
+          )}
+          {strokeColors != null && !enableFadeInMask && (
+            <LinearGradient
+              start={gradientFrom}
+              end={lineColorsTo}
+              colors={strokeColors}
+            />
+          )}
+          {strokeColors == null && enableFadeInMask && (
             <LinearGradient
               start={gradientFrom}
               end={gradientTo}

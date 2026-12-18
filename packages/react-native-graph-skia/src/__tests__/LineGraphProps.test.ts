@@ -44,4 +44,24 @@ describe('LineGraphProps', () => {
 
     expect(props.animated).toBeUndefined();
   });
+
+  it('accepts lineColors alongside color on both renderers', () => {
+    const lineColors = ['#FF0000', '#00FF00', '#0000FF'];
+    const staticProps = acceptLineGraphProps({
+      points,
+      color: '#4484B2',
+      lineColors,
+    });
+    const animatedProps = acceptLineGraphProps({
+      points,
+      color: '#4484B2',
+      lineColors,
+      animated: true,
+      gradientFillColors: ['#4484B25D', '#4484B200'],
+    });
+
+    expect(staticProps.lineColors).toBe(lineColors);
+    expect(animatedProps.lineColors).toBe(lineColors);
+    expect(animatedProps.color).toBe('#4484B2');
+  });
 });
