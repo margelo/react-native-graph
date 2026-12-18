@@ -1,13 +1,14 @@
-import { Canvas, LinearGradient, Path, vec } from '@shopify/react-native-skia';
+import { LinearGradient, Path, vec } from '@shopify/react-native-skia';
 import { getSixDigitHex } from './utils/getSixDigitHex';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import {
   createGraphPath,
   getGraphPathRange,
   getPointsInRange,
 } from './CreateGraphPath';
+import { GraphCanvas } from './GraphCanvas';
 import type { GraphPathRange } from './CreateGraphPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 
@@ -62,38 +63,27 @@ export function StaticLineGraph({
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
   const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
-  // Older react-native-skia versions on iOS log "Could not retrieve drawable
-  // from CAMetalLayer" for every frame of a zero-sized Canvas (#120).
-  const hasDrawableSize = width > 0 && height > 0;
 
   return (
     <View {...props} style={style} onLayout={onLayout}>
-      {hasDrawableSize && (
-        <Canvas style={styles.svg}>
-          <Path
-            path={path}
-            strokeWidth={lineThickness}
-            color={enableFadeInMask ? undefined : color}
-            style="stroke"
-            strokeJoin="round"
-            strokeCap="round"
-          >
-            {enableFadeInMask && (
-              <LinearGradient
-                start={gradientFrom}
-                end={gradientTo}
-                colors={gradientColors}
-              />
-            )}
-          </Path>
-        </Canvas>
-      )}
+      <GraphCanvas width={width} height={height}>
+        <Path
+          path={path}
+          strokeWidth={lineThickness}
+          color={enableFadeInMask ? undefined : color}
+          style="stroke"
+          strokeJoin="round"
+          strokeCap="round"
+        >
+          {enableFadeInMask && (
+            <LinearGradient
+              start={gradientFrom}
+              end={gradientTo}
+              colors={gradientColors}
+            />
+          )}
+        </Path>
+      </GraphCanvas>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  svg: {
-    flex: 1,
-  },
-});
