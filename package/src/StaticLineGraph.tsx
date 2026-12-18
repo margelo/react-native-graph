@@ -1,5 +1,5 @@
 import { Canvas, LinearGradient, Path, vec } from '@shopify/react-native-skia';
-import { getSixDigitHex } from './utils/getSixDigitHex';
+import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
@@ -57,7 +57,7 @@ export function StaticLineGraph({
   );
 
   const gradientColors = useMemo(
-    () => [`${getSixDigitHex(color)}00`, `${getSixDigitHex(color)}ff`],
+    () => [getColorWithAlpha(color, 0), getColorWithAlpha(color, 1)],
     [color]
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
