@@ -3,11 +3,11 @@
   "version": "1.5.0",
   "description": "📈 Beautiful, high-performance Graphs and Charts for React Native",
   "main": "./lib/module/index.js",
-  "types": "./lib/typescript/src/index.d.ts",
+  "types": "./src/index.ts",
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "types": "./lib/typescript/src/index.d.ts",
+      "types": "./src/index.ts",
       "default": "./lib/module/index.js"
     },
     "./package.json": "./package.json"
@@ -15,19 +15,13 @@
   "files": [
     "src",
     "lib",
-    "!**/__tests__",
-    "!**/__fixtures__",
-    "!**/__mocks__",
     "!**/.*"
   ],
   "scripts": {
     "clean": "del-cli lib",
-    "prepare": "node ../react-native-graph-core/scripts/sync-core.mjs && ../../node_modules/.bin/bob build",
+    "prepare": "../../node_modules/.bin/bob build",
     "prepublishOnly": "bun run prepare",
-    "sync-core": "node ../react-native-graph-core/scripts/sync-core.mjs",
-    "typecheck": "node ../react-native-graph-core/scripts/sync-core.mjs && tsc --build",
-    "test": "jest",
-    "lint": "eslint \"**/*.{js,ts,tsx}\""
+    "typecheck": "tsc --build"
   },
   "keywords": [
     "react-native",
@@ -65,12 +59,8 @@
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
-  "peerDependencies": {
-    "@shopify/react-native-skia": ">=0.1.233",
-    "react": "*",
-    "react-native": "*",
-    "react-native-gesture-handler": ">=2.5.0",
-    "react-native-reanimated": "*"
+  "dependencies": {
+    "react-native-graph-skia": "1.5.0"
   },
   "react-native-builder-bob": {
     "source": "src",
@@ -81,34 +71,7 @@
         {
           "esm": true
         }
-      ],
-      [
-        "typescript",
-        {
-          "tsc": "../../node_modules/.bin/tsc",
-          "project": "tsconfig.build.json"
-        }
       ]
     ]
-  },
-  "jest": {
-    "preset": "@react-native/jest-preset",
-    "modulePathIgnorePatterns": [
-      "<rootDir>/lib/"
-    ],
-    "testPathIgnorePatterns": [
-      "/node_modules/",
-      "<rootDir>/../../.tsbuild/"
-    ]
-  },
-  "create-react-native-library": {
-    "type": "library",
-    "languages": "js",
-    "tools": [
-      "release-it",
-      "jest",
-      "eslint"
-    ],
-    "version": "0.57.2"
   }
 }

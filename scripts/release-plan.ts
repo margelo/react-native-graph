@@ -76,7 +76,11 @@ export function validateReleaseVersions(version: string): void {
   parseVersion(version);
   for (const [path, fields] of [
     ['package.json', ['version']],
-    ['packages/react-native-graph/package.json', ['version']],
+    ['packages/react-native-graph-skia/package.json', ['version']],
+    [
+      'packages/react-native-graph/package.json',
+      ['version', 'dependencies.react-native-graph-skia'],
+    ],
   ] satisfies [string, string[]][]) {
     const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
     for (const field of fields) {

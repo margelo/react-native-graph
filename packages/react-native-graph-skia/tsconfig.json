@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/react-native-graph-skia",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "tsBuildInfoFile": "../../.tsbuild/react-native-graph-skia/tsconfig.tsbuildinfo",
+    "types": ["jest", "node"]
+  }
+}

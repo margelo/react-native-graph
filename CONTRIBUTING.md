@@ -9,13 +9,14 @@ We want this community to be friendly and respectful to each other. Please follo
 This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/install/workspaces). It contains the following packages:
 
 - `packages/react-native-graph-core`: the platform-independent core. It holds the path and point math that doesn't depend on React Native or Skia.
-- `packages/react-native-graph`: the React Native library, rendered with Skia.
+- `packages/react-native-graph-skia`: the React Native library, rendered with Skia.
+- `packages/react-native-graph`: re-exports `react-native-graph-skia`, so apps that install `react-native-graph` keep working.
 - `examples/react-native`: the React Native example app.
 
-The core isn't published on its own. The React Native library copies `packages/react-native-graph-core/src` into its own `src/core`, which Git ignores. Edit the files in the core package, never the copy. To keep the React Native library's copy in sync while the example app runs, start the watcher:
+The core isn't published on its own. The Skia library copies `packages/react-native-graph-core/src` into its own `src/core`, which Git ignores. Edit the files in the core package, never the copy. To keep the Skia library's copy in sync while the example app runs, start the watcher:
 
 ```sh
-bun graph sync-core --watch
+bun skia sync-core --watch
 ```
 
 To get started, install Bun 1.3.1 and the version of [Node.js](https://nodejs.org/) specified in [`.nvmrc`](./.nvmrc).
