@@ -1,0 +1,92 @@
+---
+title: Fill the area under the line
+description: Draw a vertical gradient below the graph line with gradientFillColors, and pick colors each renderer accepts.
+---
+
+`gradientFillColors` fills the area between the line and the bottom of the graph with a vertical gradient. The first color sits at the top of the graph and the last at the bottom. On an animated graph, the fill morphs with the line. This works in `react-native-graph`, `react-native-graph-tgfx` and `nitro-ui-graph`.
+
+## Before you start
+
+| Package | Needs `animated` | Color formats | Fewer than two colors |
+| --- | --- | --- | --- |
+| `react-native-graph` | Yes | Skia colors, such as `#4484B25D` or `rgba(68, 132, 178, 0.36)` | One color fills solid, an empty array draws no fill |
+| `react-native-graph-tgfx` | Yes | CSS color strings, `0xAARRGGBB` numbers, or `[r, g, b, a]` components | TGFX paints them black, pass two or more |
+| `nitro-ui-graph` | No | Color strings | One color fills solid, an empty list draws no fill |
+
+On React Native, the static graph draws no fill. The gradient spans the full height of the graph's canvas, not the space between the line and the bottom.
+
+## Fade the line color out
+
+The most common fill is the line color fading to transparent. With hex colors, append the alpha as two extra digits: `5D` is about 36% opacity and `00` is transparent.
+
+```tsx
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const GRADIENT_FILL_COLORS = ['#4484B25D', '#4484B200']
+
+export function PriceGraph({ points }: { points: GraphPoint[] }) {
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      animated={true}
+      color="#4484B2"
+      gradientFillColors={GRADIENT_FILL_COLORS}
+    />
+  )
+}
+```
+
+The example app uses three stops, `['#7476df5D', '#7476df4D', '#7476df00']`, to keep the fill stronger near the top.
+
+Use semi-transparent colors. The graph draws the fill after the line, so an opaque fill covers the line.
+
+## TGFX colors
+
+`react-native-graph-tgfx` passes the list to `react-native-tgfx`, so you can also use its number and component formats:
+
+```tsx
+import { LineGraph } from 'react-native-graph-tgfx'
+
+<LineGraph
+  style={{ height: 200 }}
+  points={points}
+  animated={true}
+  color="#4484B2"
+  gradientFillColors={[0x5d4484b2, 0x004484b2]}
+/>
+```
+
+## NitroUI
+
+`nitro-ui-graph` fills static and animated graphs. It takes color strings only.
+
+```tsx
+import { LineGraph } from 'nitro-ui-graph'
+
+<LineGraph
+  points={points}
+  width={360}
+  height={240}
+  color="#4484B2"
+  gradientFillColors={['#4484B25D', '#4484B200']}
+/>
+```
+
+Pass one color for a solid fill. An empty list draws no fill, as does leaving the prop out. With `animated`, the fill morphs with the line.
+
+## Turn the fill off
+
+Pass `undefined`. The example app switches the fill with:
+
+```tsx
+gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
+```
+
+On `react-native-graph`, an empty array also draws no fill, and removing the colors from a mounted animated graph clears the fill. On `react-native-graph-tgfx`, any array turns the fill on, so an empty array fills black.
+
+## Troubleshooting
+
+- **No fill on React Native.** Set `animated={true}`. The static graph draws no fill.
+- **The line looks faded or hidden.** The fill covers the line. Lower the fill's opacity.
+- **The fill is black on TGFX.** TGFX paints a gradient with fewer than two colors black. Pass at least two colors, or `undefined` for no fill. For a solid fill on TGFX, pass the same color twice.
