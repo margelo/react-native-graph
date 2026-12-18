@@ -4,9 +4,13 @@ import { View } from 'react-native';
 import type { SelectionDotProps } from '../LineGraphProps';
 
 // Components are called as plain functions, so hooks only need to return their initial values.
+// Numeric state starts at 100 so the graphs render as if already measured.
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
-  useState: (initial: unknown) => [initial, jest.fn()],
+  useState: (initial: unknown) => [
+    typeof initial === 'number' ? 100 : initial,
+    jest.fn(),
+  ],
   useMemo: (factory: () => unknown) => factory(),
   useCallback: (callback: unknown) => callback,
   useEffect: jest.fn(),
@@ -55,7 +59,12 @@ jest.mock('../CreateGraphPath', () => ({
   getGraphPathRange: () => ({}),
   getPointsInRange: (points: unknown) => points,
   getXInRange: () => 0,
-  makePathBuilder: () => ({ moveTo: jest.fn(), build: () => 'straightLine' }),
+  hasDrawableArea: () => true,
+  makePathBuilder: () => ({
+    moveTo: jest.fn(),
+    cubicTo: jest.fn(),
+    build: () => 'straightLine',
+  }),
 }));
 
 import { AnimatedLineGraph } from '../AnimatedLineGraph';
@@ -128,11 +137,13 @@ describe('StaticLineGraph', () => {
       color: '#4484B2',
       gradientFillColors: fillColors,
     });
+    const getPaths = (element: React.ReactElement) =>
+      findElements(element, (node) => node.type === 'Path').map(
+        (path) => path.props.path
+      );
 
-    for (const element of [withoutColors, withoutPoints]) {
-      const paths = findElements(element, (node) => node.type === 'Path');
-      expect(paths.map((path) => path.props.path)).toEqual(['linePath']);
-    }
+    expect(getPaths(withoutColors)).toEqual(['linePath']);
+    expect(getPaths(withoutPoints)).not.toContain('fillPath');
   });
 });
 

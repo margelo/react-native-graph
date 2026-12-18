@@ -21,19 +21,19 @@ export function StaticLineGraph({
   enableFadeInMask,
   style,
   checkExactPoints = true,
-  onLayout,
+  onLayout: onGraphLayout,
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
 
-  const handleLayout = useCallback(
+  const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
       setWidth(Math.round(event.nativeEvent.layout.width));
       setHeight(Math.round(event.nativeEvent.layout.height));
-      onLayout?.(event);
+      onGraphLayout?.(event);
     },
-    [onLayout]
+    [onGraphLayout]
   );
 
   const pathRange: GraphPathRange = useMemo(
@@ -46,7 +46,6 @@ export function StaticLineGraph({
     [allPoints, pathRange]
   );
 
-  // Without points, createGraphPathWithGradient returns a bare path.
   const shouldFillGradient =
     gradientFillColors != null && pointsInRange.length > 0;
 
@@ -81,7 +80,7 @@ export function StaticLineGraph({
   const fillGradientTo = useMemo(() => vec(0, height), [height]);
 
   return (
-    <View {...props} style={style} onLayout={handleLayout}>
+    <View {...props} style={style} onLayout={onLayout}>
       <Canvas style={styles.svg}>
         {gradientPath != null && gradientFillColors != null && (
           <Path path={gradientPath}>
