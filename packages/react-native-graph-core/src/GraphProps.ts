@@ -165,6 +165,17 @@ export interface AnimatedGraphProps {
    * parent vertical ScrollView can scroll. Replaces `panGestureDelay` when set.
    */
   panGestureHorizontalSlop?: number;
+  /**
+   * Keeps the selection dot and the line fade at the last selected point after
+   * the pan gesture ends, instead of returning to the end of the graph. The end
+   * indicator stays hidden while the dot is shown. When the points or layout
+   * change, the dot moves onto the same point, or clears once that point is no
+   * longer in the graph. A custom `SelectionDot` sees `isActive` stay `true`
+   * while the dot is shown.
+   *
+   * @default false
+   */
+  persistSelectedDot?: boolean;
 
   /**
    * Called for each point while the user is scrubbing/panning through the graph

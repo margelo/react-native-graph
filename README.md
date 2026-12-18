@@ -239,6 +239,8 @@ The pan gesture can be configured using these props:
 
 - `panGestureHorizontalSlop` starts the gesture as soon as the finger moves this many points sideways, without a hold. If the finger moves this far vertically first, the gesture fails so a parent vertical `ScrollView` can scroll. When set, `panGestureDelay` is ignored.
 
+- `persistSelectedDot` keeps the selection dot and the line fade at the last selected point after the user releases the graph, instead of jumping back to the end. The end indicator stays hidden while the dot is shown. `onGestureEnd` still fires on release, and `onPointSelected` fires only while panning, so keep the selected point's label when the gesture ends. When `points`, `range` or the layout change, the dot moves onto the same point, or clears once that point is no longer in the graph. Defaults to `false`.
+
 Example:
 
 ```jsx

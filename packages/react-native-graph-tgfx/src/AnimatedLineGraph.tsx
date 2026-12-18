@@ -32,7 +32,8 @@ import {
   Path,
 } from 'react-native-tgfx';
 
-import type { AnimatedLineGraphProps } from './LineGraphProps';
+import type { AnimatedLineGraphProps, GraphPoint } from './LineGraphProps';
+import { getPersistedPointX } from './core/utils/getPersistedPointX';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
 import { GridLines } from './GridLines';
 import { TickMarks } from './TickMarks';
@@ -69,6 +70,13 @@ import {
   INDICATOR_RADIUS,
 } from './core/Indicator';
 
+const INDICATOR_SPRING = {
+  mass: 1,
+  stiffness: 1000,
+  damping: 50,
+  velocity: 0,
+};
+
 export function AnimatedLineGraph({
   points: allPoints,
   color,
@@ -96,6 +104,7 @@ export function AnimatedLineGraph({
   checkExactPoints = true,
   gridLines,
   tickMarks,
+  persistSelectedDot = false,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
   const gradientFillColors = useMemo(
@@ -133,12 +142,18 @@ export function AnimatedLineGraph({
   const circleX = useSharedValue(0);
   const circleY = useSharedValue(0);
   const pathEnd = useSharedValue(1);
+  const isSelectionDotVisible = useSharedValue(false);
+  // The canvas x of a dot kept after the gesture ended, or null without one.
+  const persistedX = useSharedValue<number | null>(null);
   const indicatorRadius = useSharedValue(INDICATOR_RADIUS);
   const indicatorBorderRadius = useDerivedValue(
     () => indicatorRadius.value * INDICATOR_BORDER_MULTIPLIER
   );
 
-  const pulseTrigger = useDerivedValue(() => (isActive.value ? 1 : 0));
+  // A persisted dot hides the indicator, so it hides the pulse ring too.
+  const pulseTrigger = useDerivedValue(() =>
+    isSelectionDotVisible.value ? 1 : 0
+  );
   const indicatorPulseAnimation = useSharedValue(0);
   const indicatorPulseRadius = useDerivedValue(() => {
     if (pulseTrigger.value === 0) {
@@ -182,6 +197,9 @@ export function AnimatedLineGraph({
   const commands = useSharedValue<PathCommand[]>([]);
   const [commandsChanged, setCommandsChanged] = useState(0);
   const pointSelectedIndex = useRef<number | undefined>(undefined);
+  // The point last reported to onPointSelected, and the one a persisted dot shows.
+  const selectedPoint = useRef<GraphPoint | undefined>(undefined);
+  const persistedPoint = useRef<GraphPoint | undefined>(undefined);
 
   const drawingWidth = useMemo(
     () => width - 2 * horizontalPadding,
@@ -220,6 +238,7 @@ export function AnimatedLineGraph({
       gradientPaths.value = {};
       commands.value = [];
       pointSelectedIndex.current = undefined;
+      selectedPoint.current = undefined;
       setCommandsChanged(0);
       return;
     }
@@ -402,6 +421,7 @@ export function AnimatedLineGraph({
         pointSelectedIndex.current = pointIndex;
 
         if (dataPoint != null && isActive.value) {
+          selectedPoint.current = dataPoint;
           onPointSelected?.(dataPoint);
         }
       }
@@ -419,10 +439,11 @@ export function AnimatedLineGraph({
 
   useAnimatedReaction(
     () => {
-      if (!canDrawGraph || !isActive.value) return null;
+      const selectionX = isActive.value ? x.value : persistedX.value;
+      if (!canDrawGraph || selectionX == null) return null;
 
       return {
-        fingerX: x.value,
+        fingerX: selectionX,
         morphingPath:
           interpolateProgress.value === 1
             ? null
@@ -463,39 +484,90 @@ export function AnimatedLineGraph({
       isActive,
       paths,
       pathEnd,
+      persistedX,
       straightLine,
       width,
       x,
     ]
   );
 
+  const resetSelection = useCallback(() => {
+    persistedPoint.current = undefined;
+    persistedX.value = null;
+    // A new gesture may already have shown the dot again on the UI thread.
+    if (!isActive.value) isSelectionDotVisible.value = false;
+    indicatorRadius.value = withSpring(INDICATOR_RADIUS, INDICATOR_SPRING);
+    pathEnd.value = 1;
+    if (shouldPulsate) startPulsating();
+  }, [
+    indicatorRadius,
+    isActive,
+    isSelectionDotVisible,
+    pathEnd,
+    persistedX,
+    shouldPulsate,
+    startPulsating,
+  ]);
+
+  const updatePersistedSelection = useCallback(() => {
+    const point = persistedPoint.current;
+    if (point == null) return;
+
+    const pointX = persistSelectedDot
+      ? getPersistedPointX({
+          point,
+          pointsInRange,
+          drawingWidth,
+          horizontalPadding,
+          xRange: pathRange.x,
+        })
+      : undefined;
+    if (pointX == null) {
+      resetSelection();
+      return;
+    }
+
+    persistedX.value = pointX;
+  }, [
+    drawingWidth,
+    horizontalPadding,
+    pathRange.x,
+    persistSelectedDot,
+    persistedX,
+    pointsInRange,
+    resetSelection,
+  ]);
+
   const setIsActive = useCallback(
     (active: boolean) => {
-      indicatorRadius.value = withSpring(!active ? INDICATOR_RADIUS : 0, {
-        mass: 1,
-        stiffness: 1000,
-        damping: 50,
-        velocity: 0,
-      });
-
       if (active) {
+        persistedPoint.current = undefined;
+        persistedX.value = null;
+        indicatorRadius.value = withSpring(0, INDICATOR_SPRING);
         onGestureStart?.();
         stopPulsating();
-      } else {
-        onGestureEnd?.();
-        pointSelectedIndex.current = undefined;
-        pathEnd.value = 1;
-        if (shouldPulsate) startPulsating();
+        return;
       }
+
+      onGestureEnd?.();
+      pointSelectedIndex.current = undefined;
+      // The data can shift during a pan. Keep the point reported to the caller.
+      persistedPoint.current = persistSelectedDot
+        ? selectedPoint.current
+        : undefined;
+      selectedPoint.current = undefined;
+      if (persistedPoint.current == null) resetSelection();
+      else updatePersistedSelection();
     },
     [
       indicatorRadius,
       onGestureEnd,
       onGestureStart,
-      pathEnd,
-      shouldPulsate,
-      startPulsating,
+      persistSelectedDot,
+      persistedX,
+      resetSelection,
       stopPulsating,
+      updatePersistedSelection,
     ]
   );
 
@@ -513,9 +585,10 @@ export function AnimatedLineGraph({
     () => isActive.value,
     (active, previous) => {
       if (!isGestureTransition(active, previous)) return;
+      if (active || !persistSelectedDot) isSelectionDotVisible.value = active;
       runOnJS(setIsActive)(active);
     },
-    [isActive, setIsActive]
+    [isActive, isSelectionDotVisible, persistSelectedDot, setIsActive]
   );
 
   useEffect(() => {
@@ -523,8 +596,13 @@ export function AnimatedLineGraph({
   }, [pathEnd, pointsInRange.length]);
 
   useEffect(() => {
-    // A gesture in progress restarts the pulse from setIsActive when it ends.
-    if (shouldPulsate && !isActive.value) startPulsating();
+    updatePersistedSelection();
+  }, [commandsChanged, updatePersistedSelection]);
+
+  useEffect(() => {
+    // setIsActive and resetSelection restart the pulse once a gesture or a persisted dot ends.
+    if (shouldPulsate && !isActive.value && persistedPoint.current == null)
+      startPulsating();
     return stopPulsating;
   }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
@@ -645,7 +723,7 @@ export function AnimatedLineGraph({
 
               {canDrawGraph && SelectionDot != null && (
                 <SelectionDot
-                  isActive={isActive}
+                  isActive={isSelectionDotVisible}
                   color={color}
                   lineThickness={lineThickness}
                   circleX={circleX}
