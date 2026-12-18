@@ -8,6 +8,13 @@ const mockPan = {
   isActive: { value: false },
 };
 const mockPulse = { starts: 0, isRunning: false };
+const mockMorph = { progress: 1, startProgress: 1 };
+const mockJSDispatch = jest.fn();
+type MockSkPath = {
+  toCmds(): number[][];
+  isInterpolatable(path: MockSkPath): boolean;
+  interpolate(path: MockSkPath, weight: number): MockSkPath | null;
+};
 
 jest.mock('../hooks/usePanGesture', () => ({
   usePanGesture: () => {
@@ -31,10 +38,22 @@ jest.mock('react-native-reanimated', () => {
   const passValue = (value: unknown) => value;
   // Only the indicator pulse uses withRepeat, so its result marks a running pulse.
   const pulse = {};
+  const morph = {};
   return {
     __esModule: true,
     default: { View: jest.requireActual('react-native').View },
-    useSharedValue: (initial: unknown) => useRef({ value: initial }).current,
+    useSharedValue: (initial: unknown) => {
+      const stored = useRef(initial);
+      return useRef({
+        get value() {
+          return stored.current === morph ? mockMorph.progress : stored.current;
+        },
+        set value(next: unknown) {
+          stored.current = next;
+          if (next === morph) mockMorph.progress = mockMorph.startProgress;
+        },
+      }).current;
+    },
     useDerivedValue: (compute: () => unknown) => ({
       get value() {
         return compute();
@@ -52,11 +71,16 @@ jest.mock('react-native-reanimated', () => {
         previous.current = next;
       });
     },
-    runOnJS: passValue,
+    runOnJS:
+      (callback: (...args: unknown[]) => unknown) =>
+      (...args: unknown[]) => {
+        mockJSDispatch();
+        return callback(...args);
+      },
     cancelAnimation: (sharedValue: { value: unknown }) => {
       if (sharedValue.value === pulse) mockPulse.isRunning = false;
     },
-    withSpring: passValue,
+    withSpring: (value: unknown) => (value === 1 ? morph : value),
     withTiming: passValue,
     withRepeat: () => {
       mockPulse.starts++;
@@ -70,11 +94,27 @@ jest.mock('react-native-reanimated', () => {
 
 jest.mock('@shopify/react-native-skia', () => {
   const PathVerb = { Move: 0, Line: 1, Quad: 2, Conic: 3, Cubic: 4, Close: 5 };
-  const makePath = (commands: number[][]) => ({
+  const makePath = (commands: number[][]): MockSkPath => ({
     toCmds: () => commands,
-    isInterpolatable: () => true,
-    interpolate(): unknown {
-      return this;
+    isInterpolatable: (path) => {
+      const other = path.toCmds();
+      return (
+        commands.length === other.length &&
+        commands.every((command, index) => command[0] === other[index]?.[0])
+      );
+    },
+    interpolate(from, weight) {
+      if (!this.isInterpolatable(from)) return null;
+      const previous = from.toCmds();
+      return makePath(
+        commands.map((command, commandIndex) =>
+          command.map((coordinate, index) => {
+            if (index === 0) return coordinate;
+            const start = previous[commandIndex]?.[index] ?? coordinate;
+            return Math.fround(start + (coordinate - start) * weight);
+          })
+        )
+      );
     },
   });
   const makeBuilder = (path?: { toCmds(): number[][] }) => {
@@ -156,6 +196,9 @@ beforeEach(() => {
   mockPan.isActive.value = false;
   mockPulse.starts = 0;
   mockPulse.isRunning = false;
+  mockMorph.progress = 1;
+  mockMorph.startProgress = 1;
+  mockJSDispatch.mockClear();
 });
 
 describe('AnimatedLineGraph', () => {
@@ -185,6 +228,11 @@ describe('AnimatedLineGraph', () => {
         function scrub(fingerX: number) {
           mockPan.isActive.value = true;
           mockPan.x.value = fingerX;
+          return update();
+        }
+
+        function update(points?: GraphPoint[]) {
+          if (points != null) props.points = points;
           act(() => renderer.update(renderAnimatedGraph(props)));
           const { circleX, circleY } =
             renderer.root.findByType(SelectionDot).props;
@@ -202,9 +250,56 @@ describe('AnimatedLineGraph', () => {
         return {
           onPointSelected,
           scrub,
+          update,
           unmount: () => act(() => renderer.unmount()),
         };
       }
+
+      it.each`
+        fingerX | initialX | halfwayX | interruptedX | finalX
+        ${0}    | ${30}    | ${20}    | ${35}        | ${50}
+        ${45}   | ${45}    | ${45}    | ${45}        | ${50}
+        ${100}  | ${70}    | ${60}    | ${75}        | ${90}
+      `(
+        'tracks the visible curve at a stationary x=$fingerX through interrupted morphs',
+        ({ fingerX, initialX, halfwayX, interruptedX, finalX }) => {
+          const line = (start: number, end: number, value: number) => [
+            { date: new Date(start), value },
+            { date: new Date(end), value },
+          ];
+          const graph = renderSelection({
+            points: line(3, 7, 25),
+            range: {
+              x: { min: new Date(0), max: new Date(10) },
+              y: { min: 0, max: 100 },
+            },
+            verticalPadding: 0,
+          });
+          const position = (x: number, y: number) => ({
+            x,
+            y: expect.closeTo(y),
+            fade: x / 100,
+          });
+          graph.scrub(50);
+          expect(graph.scrub(fingerX)).toEqual(position(initialX, 75));
+          mockJSDispatch.mockClear();
+          graph.onPointSelected.mockClear();
+
+          mockMorph.startProgress = 0;
+          expect(graph.update(line(1, 5, 75))).toEqual(position(initialX, 75));
+          mockMorph.progress = 0.5;
+          expect(graph.update()).toEqual(position(halfwayX, 50));
+
+          expect(graph.update(line(5, 9, 5))).toEqual(position(halfwayX, 50));
+          mockMorph.progress = 0.5;
+          expect(graph.update()).toEqual(position(interruptedX, 72.5));
+          mockMorph.progress = 1;
+          expect(graph.update()).toEqual(position(finalX, 95));
+          expect(mockJSDispatch).not.toHaveBeenCalled();
+          expect(graph.onPointSelected).not.toHaveBeenCalled();
+          graph.unmount();
+        }
+      );
 
       it.each([
         { horizontalPadding: 0, firstX: 30, lastX: 70 },
