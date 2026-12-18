@@ -52,6 +52,7 @@ export function GraphPage() {
   const [isLinearCurve, setIsLinearCurve] = useState(false);
   const [enablePanGesture, setEnablePanGesture] = useState(true);
   const [enableHorizontalPan, setEnableHorizontalPan] = useState(false);
+  const [persistSelectedDot, setPersistSelectedDot] = useState(false);
   const [enableFadeInEffect, setEnableFadeInEffect] = useState(false);
   const [enableCustomSelectionDot, setEnableCustomSelectionDot] =
     useState(false);
@@ -210,6 +211,7 @@ export function GraphPage() {
             }
             enablePanGesture={enablePanGesture}
             panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
+            persistSelectedDot={persistSelectedDot}
             enableFadeInMask={enableFadeInEffect}
             onGestureStart={hapticFeedback}
             SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
@@ -288,6 +290,11 @@ export function GraphPage() {
           title="Horizontal Pan:"
           isEnabled={enableHorizontalPan}
           setIsEnabled={setEnableHorizontalPan}
+        />
+        <Toggle
+          title="Persist Selected Dot:"
+          isEnabled={persistSelectedDot}
+          setIsEnabled={setPersistSelectedDot}
         />
         <Toggle
           title="Enable Fade-in effect:"
