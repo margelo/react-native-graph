@@ -19,6 +19,7 @@ import {
   getGraphPathRange,
   getPointsInRange,
 } from '../CreateGraphPath';
+import { getClosestPointIndex } from '../utils/getClosestPointIndex';
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -290,4 +291,176 @@ it('uses every same-date point only when sampling is explicitly disabled', () =>
         call.every(Number.isFinite)
     )
   ).toBe(true);
+});
+
+// Second dataset from issue #42: daily closes with weekend and holiday gaps.
+const issue42Points = (
+  [
+    ['2022-08-08', 164.87],
+    ['2022-08-09', 164.92],
+    ['2022-08-10', 169.24],
+    ['2022-08-11', 168.49],
+    ['2022-08-12', 172.1],
+    ['2022-08-15', 173.19],
+    ['2022-08-16', 173.03],
+    ['2022-08-17', 174.55],
+    ['2022-08-18', 174.15],
+    ['2022-08-19', 171.52],
+    ['2022-08-22', 167.57],
+    ['2022-08-23', 167.23],
+    ['2022-08-24', 167.53],
+    ['2022-08-25', 170.03],
+    ['2022-08-26', 163.62],
+    ['2022-08-29', 161.38],
+    ['2022-08-30', 158.91],
+    ['2022-08-31', 157.22],
+    ['2022-09-01', 157.96],
+    ['2022-09-02', 155.81],
+    ['2022-09-06', 154.53],
+    ['2022-09-07', 155.96],
+    ['2022-09-08', 154.46],
+  ] as const
+).map(([day, value]) => ({ date: new Date(`${day}T04:00:00.000Z`), value }));
+
+// Static graphs pad by lineThickness and animated graphs by 0, both 3 tall.
+const STATIC_PADDING = 3;
+const ANIMATED_PADDING = 0;
+
+function getDrawnYValues(
+  config: Parameters<typeof createGraphPath>[0]
+): number[] {
+  jest.clearAllMocks();
+  createGraphPath(config);
+  return [
+    mockPath.moveTo.mock.calls[0]![1],
+    ...mockPath.cubicTo.mock.calls.flatMap((call) => [
+      call[1],
+      call[3],
+      call[5],
+    ]),
+  ];
+}
+
+it.each([STATIC_PADDING, ANIMATED_PADDING])(
+  'keeps an irregularly spaced peak with horizontal padding %i',
+  (horizontalPadding) => {
+    const points = [
+      { date: new Date(0), value: 0 },
+      { date: new Date(1), value: 100 },
+      { date: new Date(10), value: 0 },
+    ];
+
+    createGraphPath({
+      pointsInRange: points,
+      range: getGraphPathRange(points),
+      horizontalPadding,
+      verticalPadding: 0,
+      canvasHeight: 100,
+      canvasWidth: 100,
+    });
+
+    const peakX = Math.floor((100 - 2 * horizontalPadding) / 10);
+    expect(mockPath.cubicTo).toHaveBeenCalledTimes(3);
+    expect(mockPath.cubicTo).toHaveBeenNthCalledWith(
+      2,
+      horizontalPadding + peakX / 3,
+      200 / 3,
+      horizontalPadding + (2 * peakX) / 3,
+      100 / 3,
+      expect.any(Number),
+      200 / 6
+    );
+  }
+);
+
+it.each([260, 375])(
+  'draws the same issue #42 points for static and animated padding at width %i',
+  (canvasWidth) => {
+    const config = {
+      pointsInRange: issue42Points,
+      range: getGraphPathRange(issue42Points),
+      verticalPadding: 3,
+      canvasHeight: 200,
+      canvasWidth,
+    };
+
+    const animatedYValues = getDrawnYValues({
+      ...config,
+      horizontalPadding: ANIMATED_PADDING,
+    });
+    expect(mockPath.cubicTo).toHaveBeenCalledTimes(issue42Points.length);
+    expect(
+      getDrawnYValues({ ...config, horizontalPadding: STATIC_PADDING })
+    ).toEqual(animatedYValues);
+  }
+);
+
+it('samples dense irregular data to the same bounded subset for any padding', () => {
+  const canvasWidth = 100;
+  const points = Array.from({ length: 10_000 }, (_, index) => ({
+    date: new Date(index ** 1.5),
+    value: index % 7,
+  }));
+  const config = {
+    pointsInRange: points,
+    range: getGraphPathRange(points),
+    verticalPadding: 3,
+    canvasHeight: 200,
+    canvasWidth,
+  };
+
+  const animatedYValues = getDrawnYValues({
+    ...config,
+    horizontalPadding: ANIMATED_PADDING,
+  });
+  // One point every two pixels, plus the boundary points and closing curve.
+  expect(mockPath.cubicTo.mock.calls.length).toBeLessThanOrEqual(
+    canvasWidth / 2 + 2
+  );
+  expect(
+    getDrawnYValues({ ...config, horizontalPadding: STATIC_PADDING })
+  ).toEqual(animatedYValues);
+});
+
+it.each([
+  [0, 0],
+  [50, 0],
+  [55, 0],
+  [65, 1],
+  [90, 2],
+  [100, 2],
+])(
+  'selects by date at x %s when the x-range starts before the first point',
+  (x, index) => {
+    const xRange = { min: new Date(0), max: new Date(10) };
+    const points = [5, 6, 10].map((timestamp) => ({
+      date: new Date(timestamp),
+      value: timestamp,
+    }));
+
+    expect(getClosestPointIndex(points, x, 100, xRange, true)).toBe(index);
+  }
+);
+
+it('selects points at the same floored x coordinates used to draw them', () => {
+  const xRange = { min: new Date(0), max: new Date(10000) };
+  const points = [0, 999, 1002].map((time, index) => ({
+    date: new Date(time),
+    value: index === 2 ? 100 : 0,
+  }));
+  const select = (x: number) =>
+    getClosestPointIndex(points, x, 100, xRange, true);
+  expect(select(9)).toBe(1);
+  expect(select(10)).toBe(2);
+  expect(getClosestPointIndex(points, 10, 100, xRange, false)).toBe(2);
+});
+
+it('scrubs across the indices up to a shared date at the center', () => {
+  const date = new Date(123);
+  const xRange = { min: date, max: date };
+  const points = [2, 9, 5].map((value) => ({ date, value }));
+  const select = (x: number) =>
+    getClosestPointIndex(points, x, 100, xRange, true);
+  expect([-5, 0, 25, 50, 100].map(select)).toEqual([0, 0, 1, 2, 2]);
+  expect(getClosestPointIndex(points, 50, 100, xRange, false)).toBe(0);
 });
