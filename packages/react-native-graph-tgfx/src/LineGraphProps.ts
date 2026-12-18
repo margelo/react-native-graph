@@ -40,6 +40,11 @@ interface BaseLineGraphProps extends ViewProps, GraphProps {
    */
   gradientFillColors?: Color[];
   /**
+   * (Optional) Colors for a horizontal gradient along the graph line. Overrides
+   * `color` for the line only; the selection dot and indicator keep `color`.
+   */
+  lineColors?: Color[];
+  /**
    * Enable the Fade-In Gradient Effect at the beginning of the Graph
    */
   enableFadeInMask?: boolean;
