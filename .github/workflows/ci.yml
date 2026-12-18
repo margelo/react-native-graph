@@ -108,3 +108,29 @@ jobs:
         run: |
           bun example:react-native export:web
           bun example:react-native test:web
+
+  nitro-ui:
+    name: Typecheck NitroUI example
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.ref }}
+
+      # The example has its own lockfile and Bun version, separate from the repository root.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: examples/nitro-ui/package.json
+
+      - name: Install dependencies and generate the native projects
+        working-directory: examples/nitro-ui
+        run: bun install --frozen-lockfile
+
+      # Also typechecks nitro-ui-graph, which the root workspaces leave out.
+      - name: Typecheck the example and nitro-ui-graph
+        working-directory: examples/nitro-ui
+        run: bun run typecheck
