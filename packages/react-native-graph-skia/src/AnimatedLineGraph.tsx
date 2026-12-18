@@ -34,6 +34,7 @@ import type { SkPath } from '@shopify/react-native-skia';
 
 import type { AnimatedLineGraphProps } from './LineGraphProps';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
+import { GridLines } from './GridLines';
 import {
   createGraphPath,
   createGraphPathWithGradient,
@@ -116,6 +117,7 @@ export function AnimatedLineGraph({
   TopAxisLabel,
   BottomAxisLabel,
   checkExactPoints = true,
+  gridLines,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
   const gradientFillColors = useMemo(
@@ -545,6 +547,15 @@ export function AnimatedLineGraph({
           {/* Actual Skia Graph */}
           <View style={styles.container} onLayout={onLayout}>
             <GraphCanvas width={width} height={height}>
+              {gridLines != null && (
+                <GridLines
+                  {...gridLines}
+                  canvasWidth={width}
+                  canvasHeight={height}
+                  horizontalPadding={horizontalPadding}
+                  verticalPadding={verticalPadding}
+                />
+              )}
               <Group>
                 {canDrawGraph && (
                   <>

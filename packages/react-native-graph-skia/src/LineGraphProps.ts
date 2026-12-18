@@ -6,13 +6,20 @@ import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
 import type {
   AnimatedGraphProps,
   GraphCurve,
+  GraphGridLines,
   GraphProps,
   LineGraphSeries,
   MultiGraphProps,
   StaticGraphProps,
 } from './core/GraphProps';
 
-export type { GraphCurve, GraphPoint, GraphRange, LineGraphSeries };
+export type {
+  GraphCurve,
+  GraphGridLines,
+  GraphPoint,
+  GraphRange,
+  LineGraphSeries,
+};
 
 export interface SelectionDotProps {
   isActive: SharedValue<boolean>;
