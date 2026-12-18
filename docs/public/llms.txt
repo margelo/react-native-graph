@@ -2,6 +2,54 @@
 
 > react-native-graph draws line graphs in React Native with Skia or TGFX, and in NitroUI with TGFX. These docs cover 2.0, which is not released. The npm `latest` tag of react-native-graph installs 1.5.0, which draws with Skia on React Native only.
 
+Every page is also available as Markdown: put `/markdown` in front of its path, for example [/markdown/docs](/markdown/docs).
+
 ## Documentation (2.0)
 
-- [Getting started](/docs) chooses the package for your platform and renderer: react-native-graph (Skia), react-native-graph-tgfx (TGFX) or nitro-ui-graph (NitroUI). Each page is also available as Markdown at [/markdown/docs](/markdown/docs).
+- [Getting started](/docs) chooses the package for your platform and renderer: react-native-graph (Skia), react-native-graph-tgfx (TGFX) or nitro-ui-graph (NitroUI).
+- [Supported platforms](/docs/supported-platforms) lists where each package runs, the versions the repository tests with, and the features of each package.
+
+## React Native
+
+- [Install on React Native](/docs/react-native) installs react-native-graph or react-native-graph-tgfx and their peer dependencies.
+- [Draw your first graph](/docs/react-native/first-graph) renders a LineGraph from a list of dated points.
+
+## NitroUI
+
+- [Install on NitroUI](/docs/nitro-ui) installs nitro-ui-graph in a NitroUI app and lists what it draws.
+- [Draw your first graph](/docs/nitro-ui/first-graph) renders a nitro-ui-graph LineGraph with a numeric width and height.
+
+## Renderers
+
+- [Choose a renderer](/docs/renderers) compares Skia and TGFX on React Native.
+- [Skia](/docs/renderers/skia) covers react-native-graph, which draws with React Native Skia and runs in Expo Go and on the web.
+- [TGFX](/docs/renderers/tgfx) covers react-native-graph-tgfx, which needs the New Architecture and a native build.
+
+## Concepts
+
+- [Points and ranges](/docs/concepts/points-and-ranges) explains GraphPoint, point order, and how a range maps points to the canvas.
+- [Paths and sampling](/docs/concepts/paths-and-sampling) explains how the graph builds its path and samples points with checkExactPoints.
+- [Static and animated graphs](/docs/concepts/static-and-animated-graphs) explains what the animated prop changes and which props need it.
+- [Packages and renderers](/docs/concepts/packages-and-renderers) explains how the published packages relate to each other.
+- [Gestures and selection](/docs/concepts/gestures-and-selection) explains the pan gesture and how the graph picks the selected point.
+- [Layout and sizing](/docs/concepts/layout-and-sizing) explains how the graph gets its size on React Native and on NitroUI.
+
+## Guides
+
+- [Animate data changes](/docs/guides/animate-data-changes) morphs the line to new points with animated, and covers when the line jumps instead.
+- [Scrub through points with the pan gesture](/docs/guides/pan-gesture) covers enablePanGesture, its callbacks, the start delay, and graphs inside a vertical scroll view.
+- [Customize the selection dot](/docs/guides/selection-dot) hides the dot or draws a custom one with Skia or TGFX elements.
+- [Add axis labels](/docs/guides/axis-labels) renders TopAxisLabel and BottomAxisLabel, such as the highest and lowest price.
+- [Set a custom range](/docs/guides/custom-range) fixes the time frame or the value scale, and covers points outside the range.
+- [Fill the area under the line](/docs/guides/gradient-fill) sets gradientFillColors and the color formats each renderer accepts.
+- [Show an indicator at the last point](/docs/guides/indicator) covers enableIndicator, indicatorPulsating, the padding they need, and enableFadeInMask.
+- [Draw large datasets and many graphs](/docs/guides/large-datasets) covers checkExactPoints, static graphs in lists, and stable points arrays.
+- [Use the graph with Expo](/docs/guides/expo) covers Skia in Expo Go, TGFX in a development build, and the web export.
+- [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) covers the width, height and layout props and following the root view's size.
+- [Upgrade from 1.x to 2.0](/docs/guides/upgrade-to-v2) lists what stays the same, what draws differently, and the new packages.
+- [Use AI coding agents](/docs/guides/ai-agents) explains the Markdown pages and what to check in generated graph code.
+- [Release the packages](/docs/guides/releasing) explains how maintainers publish every package at one version.
+
+## API reference
+
+- [API reference](/api) documents the exports and props of react-native-graph, react-native-graph-skia, react-native-graph-tgfx and nitro-ui-graph.

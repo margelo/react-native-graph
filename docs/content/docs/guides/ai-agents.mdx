@@ -1,0 +1,30 @@
+---
+title: Use AI coding agents
+description: Give coding agents the docs as Markdown, and check generated graph code for the mistakes agents make most.
+---
+
+Coding agents write better graph code when they read these docs instead of guessing from older versions of the library. Every page here is available as plain Markdown, and the site lists all pages in one file for agents.
+
+## Give the agent the docs
+
+- **`/llms.txt`** lists every page with a one-line summary. Point the agent at `https://graph.margelo.com/llms.txt` first, so it can pick the pages it needs.
+- **Markdown pages.** Every guide is available as Markdown under `/markdown/docs/...`, and every API reference page under `/markdown/api/...`. Put `/markdown` in front of any page's path to get its Markdown.
+- **Page buttons.** At the top of each page, **Copy Markdown** copies the page as Markdown to paste into a chat. **Open** links to the page's source on GitHub and, on the published site, starts a ChatGPT or Claude conversation that reads the page.
+
+These docs cover 2.0, which is not released. An agent that knows only `react-native-graph` 1.5 from npm writes code that works with 2.0 on React Native, but it doesn't know `react-native-graph-tgfx` or `nitro-ui-graph`. Check generated calls against the [API reference](/api).
+
+## Check generated code
+
+Review graph code from an agent for these mistakes:
+
+- **Points.** Each point is `{ date, value }`, with `date` as a `Date` object, not a timestamp or a string, and `value` as a number. The points are sorted from oldest to newest. See [Points and ranges](/docs/concepts/points-and-ranges).
+- **Props that need `animated`.** On React Native, the pan gesture and its callbacks, `SelectionDot`, `enableIndicator`, `indicatorPulsating`, `TopAxisLabel`, `BottomAxisLabel` and `gradientFillColors` do nothing without `animated={true}`.
+- **Colors.** On React Native, `color` must be a string React Native's `processColor` parses, such as `#4484B2`, `rgb(68, 132, 178)` or `red`. Other strings throw. On `react-native-graph-tgfx`, `gradientFillColors` needs two or more colors, or the fill draws black.
+- **A height.** On React Native, the graph sizes itself from its layout. Without a `height` in its style or a flex parent that gives it one, it draws nothing.
+- **Renderer elements in a custom selection dot.** A dot for `react-native-graph` draws with `@shopify/react-native-skia` elements. A dot for `react-native-graph-tgfx` draws with `react-native-tgfx` elements. A React Native `View` doesn't work in either.
+- **NitroUI size.** `nitro-ui-graph` needs numeric `width` and `height` props. It throws without them, and it can't measure itself. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+- **NitroUI features.** `nitro-ui-graph` has no pan gesture, selection dot, indicator, axis labels or fade-in mask. Code that passes those props to it is wrong.
+- **Stable props.** `points` and `range` built inline on every render make the graph rebuild its path each time. Build them once with `useMemo` or keep them in state.
+- **Invented exports.** The React Native packages don't export `GraphRange` or an `AxisLabel` component, and the library has no data-fetching hook. Derive the range type from `LineGraphProps['range']`.
+
+For these cases, see [Animate data changes](/docs/guides/animate-data-changes), [Customize the selection dot](/docs/guides/selection-dot) and [Set a custom range](/docs/guides/custom-range).

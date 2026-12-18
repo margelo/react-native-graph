@@ -1,0 +1,106 @@
+---
+title: Draw large datasets and many graphs
+description: Choose how many points the graph draws with checkExactPoints, show many static graphs in a list, and keep points arrays stable.
+---
+
+The graph's path grows with the number of points it draws, not with the number of points you pass. By default it samples the points to fit the graph's width. This guide covers that sampling, lists of small graphs, and how to keep the graph from rebuilding its path when nothing changed. It applies to `react-native-graph`, `react-native-graph-tgfx` and `nitro-ui-graph`.
+
+## How `checkExactPoints` samples
+
+`checkExactPoints` defaults to `true`, which turns sampling on:
+
+- The graph keeps at most one point every 2 dp of the graph's width, picked by each point's date, plus the first and the last point. A graph 360 dp wide draws about 180 points, whether you pass 500 points or 50,000.
+- Graphs of the same width draw the same points, static or animated.
+- A short spike between two kept points can disappear from the line.
+
+`checkExactPoints={false}` turns sampling off. The graph draws every point in the range at its date, so short spikes stay visible, and the path grows with your data.
+
+Keep the default for long histories. Turn sampling off when every spike must show and the series is short enough for a path with one segment per point. An evenly spaced series with fewer points than half the graph's width loses nothing to sampling, so it doesn't need the change.
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={minutePrices}
+  color="#4484B2"
+  checkExactPoints={false}
+/>
+```
+
+The [pan gesture](/docs/guides/pan-gesture) selects from every point in the range, not only the drawn ones. With sampling on, `onPointSelected` can report a point the line skips.
+
+## Show many graphs in a list
+
+For rows of small graphs, such as a sparkline next to each asset, use the static graph: leave `animated` out or set it to `false`. The static graph draws the line without a gesture, morph, indicator or fill.
+
+```tsx
+import { memo } from 'react'
+import { FlatList, StyleSheet, Text, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+type Asset = {
+  id: string
+  name: string
+  priceHistory: GraphPoint[]
+}
+
+const AssetRow = memo(function AssetRow({ asset }: { asset: Asset }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.name}>{asset.name}</Text>
+      <LineGraph
+        style={styles.sparkline}
+        points={asset.priceHistory}
+        color="#4484B2"
+      />
+    </View>
+  )
+})
+
+export function AssetList({ assets }: { assets: Asset[] }) {
+  return (
+    <FlatList
+      data={assets}
+      keyExtractor={(asset) => asset.id}
+      renderItem={({ item }) => <AssetRow asset={item} />}
+    />
+  )
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', padding: 16 },
+  name: { flex: 1, fontSize: 16 },
+  sparkline: { width: 80, height: 32 },
+})
+```
+
+Each graph needs a size. Give it a `height` and a `width`, or let flex layout size it. A graph with no height draws nothing.
+
+On NitroUI, `nitro-ui-graph` is a static graph unless you set `animated`.
+
+## Keep points stable
+
+`LineGraph` skips a render when its props are unchanged, and it rebuilds its path when it gets a new `points` array. Build each `GraphPoint[]` once, when the data arrives, and store it. Don't convert API data inside the render function:
+
+```ts
+import type { GraphPoint } from 'react-native-graph'
+
+type PriceResponse = { prices: [timestamp: number, price: number][] }
+
+function toGraphPoints(response: PriceResponse): GraphPoint[] {
+  return response.prices
+    .map(([timestamp, price]) => ({ date: new Date(timestamp), value: price }))
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+}
+```
+
+Sort the points from oldest to newest once, as above. The graph reads the first and last points as the start and end of the time frame, and it finds the selected point by date assuming that order. It doesn't sort them for you.
+
+The same applies to `range`: keep it in a constant or in `useMemo`.
+
+## Troubleshooting
+
+- **A spike in the data is missing from the line.** Sampling skipped it. Set `checkExactPoints={false}`, or widen the graph.
+- **A list of graphs scrolls slowly.** Use static graphs, and check that each row gets the same `points` array between renders.
+- **The line doubles back, or the pan gesture selects the wrong point.** The points aren't sorted from oldest to newest.
+
+See [Paths and sampling](/docs/concepts/paths-and-sampling) for how the graph builds the path.

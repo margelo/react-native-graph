@@ -1,0 +1,18 @@
+{
+  "title": "Guides",
+  "pages": [
+    "animate-data-changes",
+    "pan-gesture",
+    "selection-dot",
+    "axis-labels",
+    "custom-range",
+    "gradient-fill",
+    "indicator",
+    "large-datasets",
+    "expo",
+    "nitro-ui-sizing",
+    "upgrade-to-v2",
+    "ai-agents",
+    "releasing"
+  ]
+}

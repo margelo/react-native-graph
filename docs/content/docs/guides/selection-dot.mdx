@@ -1,0 +1,159 @@
+---
+title: Customize the selection dot
+description: Hide the dot that follows the finger while scrubbing, or draw your own with Skia or TGFX elements.
+---
+
+The selection dot marks the finger's position on the line while the user scrubs. You can keep the default dot, hide it, or pass your own component. This guide applies to `react-native-graph` and `react-native-graph-tgfx`. `nitro-ui-graph` defines a dot but doesn't draw it yet, see [NitroUI](#nitroui).
+
+![A custom selection dot on a price graph](/img/selection-dot.jpeg)
+
+## Before you start
+
+- The dot shows only on an animated graph with the pan gesture: set `animated={true}` and `enablePanGesture={true}`. See [Scrub through points with the pan gesture](/docs/guides/pan-gesture).
+- The dot renders inside the graph's canvas, not as a React Native view. Draw it with the elements of the graph's renderer: `@shopify/react-native-skia` elements for `react-native-graph`, `react-native-tgfx` elements for `react-native-graph-tgfx`. A `View` or an element from the other renderer doesn't work there.
+
+## The default dot
+
+The default `SelectionDot` is a circle with a radius of 5 dp in the line color and a soft shadow, inside a faint ring with a radius of 30 dp. Dp is the density-independent unit that React Native layout sizes use. It grows in with a spring when scrubbing starts and shrinks away when it ends. Both packages export it as `SelectionDot`, with its sizes as `CIRCLE_RADIUS` and `CIRCLE_RADIUS_MULTIPLIER`.
+
+The ring is drawn in `#333333` at 5% opacity. On `react-native-graph`, `selectionDotShadowColor` changes its color:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  enablePanGesture={true}
+  selectionDotShadowColor="#4484B2"
+/>
+```
+
+The graph passes `selectionDotShadowColor` only to the built-in dot. A custom `SelectionDot` doesn't receive it. `react-native-graph-tgfx` accepts the prop but always draws the ring in `#333333`.
+
+To hide the dot, pass `null`. The pan gesture and its callbacks keep working:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  enablePanGesture={true}
+  SelectionDot={null}
+/>
+```
+
+## Props your dot receives
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `isActive` | `SharedValue<boolean>` | Whether the user is scrubbing |
+| `color` | `string` | The graph's `color` |
+| `lineThickness` | `number \| undefined` | The graph's line width |
+| `circleX` | `SharedValue<number>` | The dot's x-coordinate in the canvas, in dp |
+| `circleY` | `SharedValue<number>` | The dot's y-coordinate on the line, in dp |
+
+The type is `SelectionDotProps`, exported by both packages. The shared values come from `react-native-reanimated`, so pass them to element props directly and animate with Reanimated.
+
+## Draw a custom dot with Skia
+
+This dot from the example app drops the ring and the shadow for a flat look. It springs its radius between `0` and `5` when `isActive` changes:
+
+```tsx
+import { useCallback } from 'react'
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated'
+import { Circle } from '@shopify/react-native-skia'
+import type { SelectionDotProps } from 'react-native-graph'
+
+export function FlatSelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+}: SelectionDotProps) {
+  const radius = useSharedValue(0)
+
+  const setIsActive = useCallback(
+    (active: boolean) => {
+      radius.value = withSpring(active ? 5 : 0, {
+        mass: 1,
+        stiffness: 1000,
+        damping: 50,
+        velocity: 0,
+      })
+    },
+    [radius]
+  )
+
+  useAnimatedReaction(
+    () => isActive.value,
+    (active) => {
+      runOnJS(setIsActive)(active)
+    },
+    [isActive, setIsActive]
+  )
+
+  return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
+}
+```
+
+Pass the component, not an element:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  enablePanGesture={true}
+  SelectionDot={FlatSelectionDot}
+/>
+```
+
+## Draw a custom dot with TGFX
+
+For `react-native-graph-tgfx`, write the same component with `react-native-tgfx` elements. Only the imports change:
+
+```tsx
+import { Circle } from 'react-native-tgfx'
+import type { SelectionDotProps } from 'react-native-graph-tgfx'
+```
+
+TGFX applies image filters such as `DropShadow` in device pixels, where Skia uses dp. To add a shadow that matches a Skia one, multiply its sizes by `PixelRatio.get()`, as the built-in TGFX dot does:
+
+```tsx
+import { PixelRatio } from 'react-native'
+import { Circle, DropShadow } from 'react-native-tgfx'
+
+// Inside the dot component:
+return (
+  <Circle cx={circleX} cy={circleY} r={radius} color={color}>
+    <DropShadow
+      dx={0}
+      dy={0}
+      color="rgba(0,0,0,0.5)"
+      blur={4 * PixelRatio.get()}
+    />
+  </Circle>
+)
+```
+
+If your app switches renderers at runtime, keep one dot per renderer and pass the one that matches the graph. The example app pairs them in `src/Renderers.ts`.
+
+## NitroUI
+
+`nitro-ui-graph` exports `SelectionDot` and `SelectionDotProps`, but its `LineGraph` has no `SelectionDot` prop and never draws a dot. NitroUI doesn't report touch locations yet, so the graph has no pan gesture to move one. The props differ from React Native: `isActive` is a plain `boolean`, and there are no coordinates, because the graph will move the dot with a transform. Draw a NitroUI dot centered on `(0, 0)` with `nitro-ui-tgfx` elements. The package tracks the missing features in [issue #154](https://github.com/margelo/react-native-graph/issues/154).
+
+## Troubleshooting
+
+- **No dot appears.** Check `animated={true}` and `enablePanGesture={true}`, and that the user holds long enough to start scrubbing.
+- **The dot is cut off at the first or last point.** Set `horizontalPadding` to at least the dot's radius.
+- **`selectionDotShadowColor` changes nothing.** It colors only the built-in dot's ring on `react-native-graph`. With a custom dot or on `react-native-graph-tgfx`, set the ring color in your own dot component.
+
+See the [API reference](/api/react-native-graph) for the exported types.

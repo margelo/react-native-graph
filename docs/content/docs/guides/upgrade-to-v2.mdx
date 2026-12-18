@@ -1,0 +1,80 @@
+---
+title: Upgrade from 1.x to 2.0
+description: What stays the same, what changes in how the graph draws, and what 2.0 adds when you upgrade react-native-graph from 1.5.
+---
+
+Apps that import from `react-native-graph` 1.5 keep their code in 2.0. The package exports the same names, and `LineGraph` takes the same props. A few drawing details change: how the graph samples points, which point the pan gesture selects, and how it draws flat data, empty data and the gradient fill. Some props that were broken or ignored in 1.5.0 now work. 2.0 also adds a TGFX renderer and a NitroUI package.
+
+> [!NOTE]
+> 2.0 is not released. On npm, the `latest` tag of `react-native-graph` installs 1.5.0. This page compares the 1.5.0 release with the 2.0 source in the repository.
+
+## What stays the same
+
+- **Imports.** `react-native-graph` exports `LineGraph`, `SelectionDot`, `CIRCLE_RADIUS`, `CIRCLE_RADIUS_MULTIPLIER`, and the types `GraphPoint`, `LineGraphProps` and `SelectionDotProps`, as 1.5.0 does. `GraphRange` is still not exported.
+- **Props.** Every prop keeps its name and type, and every default stays the same, including `checkExactPoints`, `panGestureDelay` and `panGestureHorizontalSlop`.
+- **Renderer and dependencies.** `react-native-graph` still draws with Skia, and your app still installs Skia, Reanimated and Gesture Handler.
+- **`SelectionDotProps`.** A custom selection dot from 1.5 works unchanged.
+
+## What behaves differently
+
+These fixes are also on the repository's `main` branch, so a 1.5 patch release can ship them before 2.0. They compare `react-native-graph` with 1.5.0:
+
+| Case | 1.5.0 | Now |
+| --- | --- | --- |
+| `color` formats | Needed a hex string, and other formats threw `is not a valid hex color!`. A three-digit hex gave the indicator pulse a wrong color. | Takes any color string React Native's `processColor` parses, such as `rgb()`, `hsl()` or `red`. Other strings throw `react-native-graph: "<color>" is not a valid color!`. |
+| Peer dependencies | React, React Native and Reanimated, with no version range. A missing Skia or Gesture Handler got no warning. | Also `@shopify/react-native-skia` 0.1.233 or later and `react-native-gesture-handler` 2.5.0 or later. Supported versions are Skia 0.1.233 to 2.14, Gesture Handler 2.5.0 or later including 3, and Reanimated 3 or 4. |
+| `selectionDotShadowColor` | No effect | Colors the ring around the built-in selection dot, `#333333` by default. A custom `SelectionDot` doesn't receive it. |
+| `gradientFillColors` with one color or an empty array | Not defined | One color fills solid, and an empty array draws no fill. Removing the prop from a mounted animated graph clears the fill. |
+| `onGestureStart` and `onGestureEnd` | `onGestureEnd` also ran once when the graph mounted | Run only when a gesture starts and ends |
+| No points in range, or no room to draw, on the animated graph | Drew a flat line before the first points and kept the last line after the points emptied. The pan gesture stayed on. | Draws nothing and turns the pan gesture off. The next points animate in like a first render. |
+| `onLayout` on the static graph | Didn't run | Runs after the graph reads its size |
+
+`react-native-graph-tgfx` is new in 2.0. It parses `color` the same way, but it doesn't have the other fixes in this table. See [TGFX](/docs/renderers/tgfx#differences-from-skia) for how it behaves.
+
+## What draws differently
+
+These changes come from bug fixes in the shared path code. Check graphs that depend on the old behavior.
+
+| Case | 1.5.0 | 2.0 |
+| --- | --- | --- |
+| Default sampling, `checkExactPoints={true}` | Picked points by index as if dates were evenly spaced, so irregular timestamps were dropped, and static and animated graphs could draw different points | Keeps at most one point every 2 dp of width, chosen by each point's date, plus the first and last point. Graphs of the same width draw the same points. |
+| Pan gesture selection with default sampling | Picked a point by its index from the finger's position | Picks the point closest to the finger by the position its date gives it on the canvas, the same position the line uses. When every point shares one date, it steps through the points in list order. |
+| Every point has the same value and there is no `y` range, or there is one point | Drew nothing | Draws the line across the vertical middle. A single point draws as a dot. |
+| Gradient fill when the first point starts right of the left edge | The fill reached back to the left edge, under no line | The fill starts below the first point |
+| Selection dot and indicator on points that share one date | Could jump to the top edge of the graph | Sit at the end of that vertical run of points |
+
+Dp is the density-independent unit that React Native layout sizes use.
+
+## What 2.0 adds
+
+All packages share one version number.
+
+| Package | What it is |
+| --- | --- |
+| `react-native-graph` | The package you use today. It re-exports `react-native-graph-skia`. |
+| `react-native-graph-skia` | The Skia renderer. You don't need to install it yourself: `react-native-graph` depends on it. |
+| `react-native-graph-tgfx` | The same graph and props, drawn with `react-native-tgfx`. Needs the New Architecture and a native build. No Expo Go, no web. |
+| `nitro-ui-graph` | A line graph for NitroUI apps. It draws a static graph or an animated morph, without the pan gesture, selection dot, indicator or axis labels. |
+
+To switch a React Native app to TGFX, install `react-native-graph-tgfx` and its peers, then change the import:
+
+```tsx
+import { LineGraph } from 'react-native-graph-tgfx'
+```
+
+A custom selection dot must then draw with `react-native-tgfx` elements. See [Customize the selection dot](/docs/guides/selection-dot) and [Choose a renderer](/docs/renderers).
+
+The repository's React Native example also changes: it switches between Skia and TGFX at runtime, so it runs as a development build instead of in Expo Go. Your own Skia app still runs in Expo Go. See [Use the graph with Expo](/docs/guides/expo).
+
+## Upgrade steps
+
+1. Once 2.0 is released, update `react-native-graph`. No import or prop changes are needed.
+2. Look at graphs with irregular timestamps, flat data or a single point, and graphs with a custom `range` and a gradient fill. They can draw differently, as listed above.
+3. If you read the point from `onPointSelected`, check that the selected point matches what you expect on irregular data.
+4. Check code that relied on the 1.5.0 behavior listed under [what behaves differently](#what-behaves-differently): an `onGestureEnd` handler that expected a call at mount, a `selectionDotShadowColor` you set but never saw, and a static graph whose `onLayout` now runs.
+
+## Troubleshooting
+
+- **A graph that was empty now shows a flat line or a dot.** 2.0 draws constant data and single points. Hide the graph yourself when you don't want it to show them.
+- **An animated graph no longer shows a flat line while its data loads.** With no points, the animated graph now draws nothing. Show your own placeholder until the points arrive.
+- **The line shows a few more or fewer points than before.** The default sampling picks points by date. Set `checkExactPoints={false}` to draw every point.

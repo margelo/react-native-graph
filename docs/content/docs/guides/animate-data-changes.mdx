@@ -1,0 +1,137 @@
+---
+title: Animate data changes
+description: Morph the line to new points with animated, and keep the points array stable so the morph runs when you expect it.
+---
+
+With `animated`, the graph morphs the line from the shape it shows to the shape of the new `points` with a spring. When you set `gradientFillColors`, the fill under the line morphs with it. This works in `react-native-graph`, `react-native-graph-tgfx` and `nitro-ui-graph`.
+
+![A graph morphing between two sets of points](/img/change.gif)
+
+## Before you start
+
+- On React Native, `animated={true}` also switches the graph to the animated graph, which the pan gesture, the selection dot, the indicator, the axis labels and the gradient fill need. Without it, the graph is a static graph and ignores those props.
+- On React Native, `color` takes any color string React Native parses, such as `#4484B2`, `rgb(68, 132, 178)` or `red`. The graph throws for a string React Native can't parse.
+- The morph needs a previous shape with the same number of drawn points. The first points usually appear without a morph, and `animated` is not an entry animation. On `react-native-graph`, points that arrive after the list was empty count as first points again.
+
+## Switch between point sets
+
+Pass the new array to `points`. This example switches between two weeks of daily prices. Both arrays live outside the component, so each keeps the same reference between renders.
+
+```tsx
+import { useState } from 'react'
+import { Button, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const thisWeek: GraphPoint[] = [
+  { date: new Date('2026-08-24T00:00:00Z'), value: 3.41 },
+  { date: new Date('2026-08-25T00:00:00Z'), value: 3.47 },
+  { date: new Date('2026-08-26T00:00:00Z'), value: 3.39 },
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+]
+
+const lastWeek: GraphPoint[] = [
+  { date: new Date('2026-08-17T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-08-18T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-08-19T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-20T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-21T00:00:00Z'), value: 3.46 },
+]
+
+export function WeeklyPriceGraph() {
+  const [showLastWeek, setShowLastWeek] = useState(false)
+
+  return (
+    <View>
+      <LineGraph
+        style={{ height: 200 }}
+        points={showLastWeek ? lastWeek : thisWeek}
+        animated={true}
+        color="#4484B2"
+      />
+      <Button
+        title={showLastWeek ? 'Show this week' : 'Show last week'}
+        onPress={() => setShowLastWeek((value) => !value)}
+      />
+    </View>
+  )
+}
+```
+
+## What morphs and what jumps
+
+The graph rebuilds the line when `points`, `range` or its size changes. It morphs to the new line when the new line has as many drawn points as the line on screen. Otherwise the line jumps to the new shape without a morph.
+
+By default the graph draws at most one point every 2 dp of width, so the number of drawn points can be lower than the length of `points`. Dp is the density-independent unit that React Native layout sizes use. To keep morphs running:
+
+- Keep the same number of points and the same spacing between their dates, as a live feed does when it drops the oldest point for each new one.
+- Or set `checkExactPoints={false}`, which draws every point in the range. See [Draw large datasets and many graphs](/docs/guides/large-datasets) before you do this with many points.
+
+When new points arrive during a morph, the next morph starts from the shape on screen, so the line doesn't jump back.
+
+## Keep the points array stable
+
+`LineGraph` rebuilds its path whenever it gets a new `points` array, even when the values are the same. Build the array once per data change, not on every render:
+
+```tsx
+import { useMemo } from 'react'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+type PriceSample = { timestamp: number; price: number }
+
+export function LivePriceGraph({ samples }: { samples: PriceSample[] }) {
+  const points: GraphPoint[] = useMemo(
+    () =>
+      samples.map((sample) => ({
+        date: new Date(sample.timestamp),
+        value: sample.price,
+      })),
+    [samples]
+  )
+
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      animated={true}
+      color="#4484B2"
+    />
+  )
+}
+```
+
+The same applies to `range`: keep the object in a constant or in `useMemo`.
+
+## NitroUI
+
+`nitro-ui-graph` morphs the line and the gradient fill with the same spring, by the same rule: a different number of drawn points makes the line jump. It passes `color` to `nitro-ui-tgfx` without parsing it, and it needs a numeric `width` and `height`.
+
+```tsx
+import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
+
+export function WeeklyPriceGraph({ points }: { points: GraphPoint[] }) {
+  return (
+    <LineGraph
+      points={points}
+      width={360}
+      height={240}
+      color="#4484B2"
+      animated
+      gradientFillColors={['#4484B25D', '#4484B200']}
+    />
+  )
+}
+```
+
+`nitro-ui-graph` has no pan gesture, selection dot, indicator or axis labels, so `animated` only controls the morph there. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) for `width` and `height`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The line jumps to the new shape | The new points draw a different number of points | Keep the point count and date spacing, or set `checkExactPoints={false}` |
+| `react-native-graph: "<color>" is not a valid color!` | The graph on React Native got a `color` that React Native can't parse | Pass a React Native color string, such as `#4484B2` |
+| The pan gesture, indicator or labels don't show | `animated` is missing or `false` | Set `animated={true}` |
+| The graph rebuilds its path on every render | `points` or `range` is a new object on every render | Build them with `useMemo` or keep them in state |
+
+See [Static and animated graphs](/docs/concepts/static-and-animated-graphs) for how the two graphs differ.
