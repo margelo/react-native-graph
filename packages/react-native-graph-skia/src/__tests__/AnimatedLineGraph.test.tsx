@@ -155,3 +155,41 @@ it.each([
   expect(fills()).toContain('fill 2,3');
   act(() => renderer.unmount());
 });
+
+it.each([
+  ['morphs the line when the point count stays', makePoints(2, 3), [0, 1]],
+  [
+    'crossfades the line when the point count changes',
+    makePoints(1, 2, 3),
+    [1, 0],
+  ],
+] as const)('%s', (_, nextPoints, opacities) => {
+  let renderer!: ReactTestRenderer;
+  mockSpringValue = 1;
+  act(() => {
+    renderer = create(graph(makePoints(1, 2), false));
+  });
+  const [canvas] = renderer.root.findAll((node) => node.props.onLayout != null);
+  act(() => {
+    canvas!.props.onLayout({
+      nativeEvent: { layout: { width: 300, height: 200 } },
+    });
+  });
+
+  // Freeze the next transition on its first frame.
+  mockSpringValue = 0;
+  act(() => renderer.update(graph([...nextPoints], false)));
+  const strokes = renderer.root
+    .findAll((node) => node.type === Path && node.props.style === 'stroke')
+    .map((node) => ({
+      pointCount: (node.props.path as { value: MockPath }).value.pointCount,
+      opacity: (node.props.opacity as { value: number }).value,
+    }));
+
+  // The fading path comes first, then the current one.
+  expect(strokes).toEqual([
+    { pointCount: 2, opacity: opacities[0] },
+    { pointCount: nextPoints.length, opacity: opacities[1] },
+  ]);
+  act(() => renderer.unmount());
+});
