@@ -4,6 +4,7 @@
     "supported-platforms",
     "react-native",
     "nitro-ui",
-    "renderers"
+    "renderers",
+    "concepts"
   ]
 }

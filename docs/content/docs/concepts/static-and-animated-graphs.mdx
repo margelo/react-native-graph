@@ -1,0 +1,89 @@
+---
+title: Static and animated graphs
+description: What the animated prop switches, which props need it, and when the line morphs to new points.
+---
+
+`animated` picks one of two graphs. The static graph is the default and draws the line and nothing else. The animated graph morphs the line to new points and adds the pan gesture, the selection dot, the indicator, axis labels, the gradient fill and padding props. On NitroUI, `animated` only adds the morph.
+
+## The static graph
+
+The static graph draws one path on a canvas. It creates no gesture and runs no animation, so it's the one to use for many graphs on one screen, such as a row per asset in a list.
+
+It takes `points`, `color`, `range`, `lineThickness`, `checkExactPoints`, `enableFadeInMask`, and the props of a React Native `View`. When points change, the new line replaces the old one at once. It pads every edge by `lineThickness`, so the round ends of the line stay inside the canvas.
+
+```tsx
+<LineGraph
+  style={{ height: 35, width: 40 }}
+  points={priceHistory}
+  color="#4484B2"
+/>
+```
+
+## The animated graph
+
+![An animated graph morphing to new points](/img/change.gif)
+
+Set `animated={true}` to morph the line, with a spring, each time it gets new points:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  animated={true}
+/>
+```
+
+These props work only with `animated={true}`. The static graph ignores them. TypeScript accepts `gradientFillColors` on the static graph too, but the static graph draws no fill.
+
+| Prop | What it adds |
+| --- | --- |
+| `gradientFillColors` | A vertical gradient that fills the area under the line. |
+| `enablePanGesture` | The pan gesture, which lets the user press and scrub through points. |
+| `panGestureDelay`, `panGestureHorizontalSlop` | How the pan gesture starts. |
+| `onGestureStart`, `onPointSelected`, `onGestureEnd` | Callbacks for the pan gesture. |
+| `SelectionDot` | The component that marks the finger's position while the user scrubs. |
+| `selectionDotShadowColor` | The color of the built-in selection dot's halo, `#333333` by default. Only `react-native-graph` uses it. `react-native-graph-tgfx` accepts it and doesn't use it. |
+| `horizontalPadding`, `verticalPadding` | Space inside the canvas around the line. |
+| `enableIndicator`, `indicatorPulsating` | A dot at the last point, which can pulse. |
+| `TopAxisLabel`, `BottomAxisLabel` | A row for your own label above or below the line. |
+
+With no points inside the range, or while the canvas leaves no room inside its padding, for example before layout, the animated graph behaves differently per renderer:
+
+- `react-native-graph` draws nothing and turns the pan gesture off. It forgets the line it showed, so the next points animate in like a first render. It mounts its Skia canvas only once its view has a size.
+- `react-native-graph-tgfx` draws a flat line across its vertical middle until the first points arrive. If the list becomes empty later, it keeps the last line.
+
+## When the line morphs
+
+The animated graph builds a new line, and morphs to it, when any of these change:
+
+- `points` or `range`
+- `checkExactPoints`, `horizontalPadding` or `verticalPadding`
+- the graph's size, for example after a rotation
+
+The graph compares `points` and `range` by identity, not by content. A new array or object with the same content also starts a morph. When the line already shows that shape, nothing moves. During a morph, the new morph starts from the shape on screen, so a component that re-renders often with new objects keeps restarting the spring and the line takes longer to settle. Keep `points` and `range` stable between renders with state or `useMemo`:
+
+```tsx
+const range = useMemo(
+  () => ({ y: { min: 0, max: 5 } }),
+  [],
+)
+```
+
+A morph needs the old and the new line to have the same number of drawn points. When the counts differ, the line jumps to the new shape without a morph. With the default sampling, the count depends on how close the points sit on the canvas, as [paths and sampling](/docs/concepts/paths-and-sampling) explains. To animate between two data sets, give them the same number of points and keep the points at least 2 dp apart on the canvas. Dp is the density-independent unit that React Native layout sizes use.
+
+An interrupted morph continues from the shape on screen, without a jump. The spring has no props, so you can't change its speed.
+
+Switching `animated` itself replaces one graph with the other, so the change doesn't morph.
+
+For a step-by-step example, see [animate data changes](/docs/guides/animate-data-changes).
+
+## On NitroUI
+
+`nitro-ui-graph` has the same two modes with fewer features:
+
+- Both graphs draw `gradientFillColors`. One color fills solid, and an empty list draws no fill.
+- `animated` morphs the line and the gradient fill with the spring the React Native graph uses.
+- The first points appear without a morph.
+- A morph starts when `points`, `range`, `checkExactPoints`, `lineThickness`, `width` or `height` changes. The same rule about the number of drawn points applies.
+- It has no pan gesture, selection dot on screen, indicator, axis labels, fade-in mask or padding props. Both graphs pad by `lineThickness`.

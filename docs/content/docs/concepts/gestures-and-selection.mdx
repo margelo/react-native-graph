@@ -1,0 +1,100 @@
+---
+title: Gestures and selection
+description: How the pan gesture starts and ends, how the graph picks the selected point, and what draws the selection dot.
+---
+
+With the pan gesture, the user presses the graph and drags a finger along it to read single points. The graph reports the point under the finger and marks the finger's position with the selection dot.
+
+The pan gesture needs `animated={true}` and `enablePanGesture={true}`, and it works on React Native only. It uses react-native-gesture-handler, so your app needs the root view that library requires. [Install on React Native](/docs/react-native) shows the setup.
+
+![Scrubbing through a graph with the pan gesture](/img/pan.gif)
+
+## The gesture's life cycle
+
+Three callbacks follow one gesture:
+
+1. `onGestureStart` runs once when the gesture activates.
+2. `onPointSelected` runs with a `GraphPoint` each time the finger reaches a different point. It doesn't repeat the same point while the finger stays near it.
+3. `onGestureEnd` runs once when the finger lifts, or when another gesture takes the touch, such as a parent scroll view.
+
+On `react-native-graph`, `onGestureEnd` runs only after `onGestureStart`, and neither runs when the graph mounts. A touch that never activates the gesture calls neither. `react-native-graph-tgfx` also calls `onGestureEnd` once when the graph mounts, so make your handler safe to run without a gesture, as resetting a selection is. The callbacks run on the JavaScript thread, so you can set React state in them:
+
+```tsx
+import { useState } from 'react'
+import { Text, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+function PriceGraph() {
+  const [selected, setSelected] = useState<GraphPoint | null>(null)
+  const shown = selected ?? priceHistory.at(-1)
+
+  return (
+    <View>
+      <Text>{shown?.value.toFixed(2)}</Text>
+      <LineGraph
+        style={{ height: 200 }}
+        points={priceHistory}
+        color="#4484B2"
+        animated={true}
+        enablePanGesture={true}
+        onPointSelected={setSelected}
+        onGestureEnd={() => setSelected(null)}
+      />
+    </View>
+  )
+}
+```
+
+While the user scrubs, the graph dims the line to the right of the finger. If the indicator is on, it shrinks away and comes back when the gesture ends.
+
+## How the gesture activates
+
+The gesture starts in one of two ways. Pick the one that fits where the graph sits.
+
+| Prop | When the gesture activates | Default |
+| --- | --- | --- |
+| `panGestureDelay` | After the user holds the finger on the graph for this many milliseconds. `0` starts it at once. | `300` |
+| `panGestureHorizontalSlop` | As soon as the finger moves this many dp sideways, without a hold. Dp is the density-independent unit of React Native layout sizes. | Not set |
+
+When you set `panGestureHorizontalSlop`, the graph ignores `panGestureDelay`.
+
+This matters inside a vertical `ScrollView` or `FlatList`. With the delay, a quick vertical swipe over the graph scrolls the page, and the user holds still to scrub. With the horizontal slop, a sideways drag scrubs at once. If the finger moves the same distance vertically first, the gesture fails and the scroll view scrolls. The example app uses a slop of 8:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  animated={true}
+  enablePanGesture={true}
+  panGestureHorizontalSlop={8}
+/>
+```
+
+## How the graph picks the selected point
+
+The graph compares the finger's horizontal position with the position each point's date gives it on the canvas, the same position the drawn line uses, and selects the closest point. It picks from every point inside the range, including points that sampling left out of the line. When the finger sits exactly between two points, the earlier point wins.
+
+The vertical position of the finger doesn't matter. When the `x` range extends past your data, a finger over the empty part selects the first or last point.
+
+When every point has the same date, the line is vertical and position can't tell the points apart. With the default `checkExactPoints={true}`, the gesture then steps through the points by their order in the list: from the first point at the left edge of the drawing area to the last point at the line. With `checkExactPoints={false}`, it always selects the first point.
+
+On `react-native-graph`, the gesture turns off while the graph draws nothing, because it has no points in the range or no room to draw.
+
+## The selection dot
+
+The selection dot marks the finger's position on the line. It sits on the drawn curve at the finger's horizontal position and slides with the finger, so it can sit between points. [Paths and sampling](/docs/concepts/paths-and-sampling) explains why its height can differ a little from the selected point's value. Where the line doesn't reach, such as the padding or an empty part of the range, the dot stays at its last position.
+
+The graph draws the dot with the component you pass as `SelectionDot`:
+
+- By default, the graph draws the package's own `SelectionDot`. It grows in when the gesture starts and shrinks away when it ends. On `react-native-graph`, `selectionDotShadowColor` sets the color of its halo. `react-native-graph-tgfx` ignores that prop.
+- Pass `null` to draw no dot.
+- Pass your own component to draw a different dot. It renders inside the graph's canvas, so draw it with the renderer's elements: Skia's `Circle` for `react-native-graph`, react-native-tgfx's `Circle` for `react-native-graph-tgfx`.
+
+A custom dot gets `SelectionDotProps`. `circleX`, `circleY` and `isActive` are Reanimated shared values, so the dot follows the finger without a React render. Your component shows and hides itself from `isActive`. It also gets `color` and `lineThickness`, but not `selectionDotShadowColor`. Near the edges of the canvas, the canvas cuts off part of the dot. Add `horizontalPadding` or `verticalPadding` to keep it whole, as [layout and sizing](/docs/concepts/layout-and-sizing) explains.
+
+For a full example, see [customize the selection dot](/docs/guides/selection-dot) and [scrub through points with the pan gesture](/docs/guides/pan-gesture).
+
+## On NitroUI
+
+`nitro-ui-graph` has no pan gesture. Its `LineGraph` takes no gesture props or `SelectionDot`, and TypeScript rejects them. The package exports a `SelectionDot` component and `SelectionDotProps` for a dot the graph can't show yet. Its props are plain values, not shared values, and a custom dot draws centered on `(0, 0)`.
