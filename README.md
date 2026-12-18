@@ -134,6 +134,7 @@ function App() {
 | `curve`                   | `'bezier' \| 'linear'`                     | `'bezier'`                                         | `animated={false}` | Connects points with smooth Bézier curves or straight segments. `'linear'` draws every point in order and ignores `checkExactPoints`. |
 | `tickMarks`               | `Date[]`                                   | `undefined`. No tick marks are drawn.              | Always            | Draws a short tick at the bottom edge of the graph for each date, on the same padded time axis as the line. Dates outside the x range are skipped. |
 | `range`                   | `GraphRange`                               | `undefined`. Both axes are inferred from `points`. | Always            | Overrides all or part of the visible x-axis and y-axis ranges.                                                                         |
+| `lineColors`              | `Color[]`                                  | `undefined`. The line uses `color`.                | Always            | Colors for a horizontal gradient along the graph line. The selection dot and indicator keep `color`.                                   |
 | `gridLines`               | `GraphGridLines`                           | `undefined`. No grid lines are drawn.              | Always            | Draws evenly spaced grid lines behind the graph line, inside the plot area after padding. |
 | `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | Always            | Colors for the vertical gradient below the graph line.                                                                                 |
 | `lineThickness`           | `number`                                   | `3`                                                | Always            | The graph line width in points.                                                                                                        |
@@ -253,6 +254,18 @@ Example:
 ```
 
 ---
+
+### `lineColors`
+
+Draws the line as a horizontal gradient. `color` stays required for the selection dot and indicator. The fade-in mask, the pan gesture dimming and `gradientFillColors` keep working.
+
+```jsx
+<LineGraph
+  points={priceHistory}
+  color="#6a7ee7"
+  lineColors={['#e7716a', '#6a7ee7', '#6ae7a8']}
+/>
+```
 
 ### `TopAxisLabel` / `BottomAxisLabel`
 

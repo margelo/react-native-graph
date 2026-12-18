@@ -23,6 +23,7 @@ const POINTS = generateRandomGraphData(POINT_COUNT);
 const COLOR = '#6a7ee7';
 const SECOND_COLOR = '#e7a36a';
 const GRADIENT_FILL_COLORS = ['#7476df5D', '#7476df4D', '#7476df00'];
+const LINE_COLORS = ['#e7716a', '#6a7ee7', '#6ae7a8'];
 const SMALL_POINTS = generateSinusGraphData(9);
 const GRID_LINES = { horizontal: 4, vertical: 5 };
 const WEEK_IN_MS = 7 * 24 * 60 * 60 * 1000;
@@ -55,6 +56,7 @@ export function GraphPage() {
   const [enableCustomSelectionDot, setEnableCustomSelectionDot] =
     useState(false);
   const [enableGradient, setEnableGradient] = useState(false);
+  const [enableLineColors, setEnableLineColors] = useState(false);
   const [enableRange, setEnableRange] = useState(false);
   const [enableIndicator, setEnableIndicator] = useState(false);
   const [indicatorPulsating, setIndicatorPulsating] = useState(false);
@@ -202,6 +204,7 @@ export function GraphPage() {
             checkExactPoints={!drawEveryPoint}
             // curve only applies to the static renderer.
             curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
+            lineColors={enableLineColors ? LINE_COLORS : undefined}
             gradientFillColors={
               enableGradient ? GRADIENT_FILL_COLORS : undefined
             }
@@ -300,6 +303,11 @@ export function GraphPage() {
           title="Enable Gradient:"
           isEnabled={enableGradient}
           setIsEnabled={setEnableGradient}
+        />
+        <Toggle
+          title="Multicolor Line:"
+          isEnabled={enableLineColors}
+          setIsEnabled={setEnableLineColors}
         />
         <Toggle
           title="Enable Range:"
