@@ -44,13 +44,14 @@ export async function distributionTag(version: string): Promise<string> {
 
 /** Check whether a package's latest npm tag points to a stable version.
  * @param name Package name.
- * @returns False when the package has no latest tag or it points to a prerelease.
+ * @returns False when the package has no latest tag, or it points to a prerelease or to 0.0.0, the placeholder that reserved the name.
  * @throws On unavailable or malformed npm registry metadata.
  */
 export async function hasStableRelease(name: string): Promise<boolean> {
   const latest = await registry(`${name}/latest`, true);
   return (
     typeof latest?.version === 'string' &&
+    latest.version !== '0.0.0' &&
     !prereleaseIdentifiers(latest.version).length
   );
 }

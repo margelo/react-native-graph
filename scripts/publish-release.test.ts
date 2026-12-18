@@ -99,6 +99,22 @@ test('a prerelease of packages without a stable release publishes to latest and 
   assert.ok(result.calls.at(-1)?.includes(':dist-tag '));
 });
 
+test('a prerelease treats the 0.0.0 name placeholder as no stable release', () => {
+  const result = runPublication(
+    { PUBLISH_TEST_PLACEHOLDER: lastPackage },
+    '2.0.0-alpha.0'
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const npm = result.calls.filter((line) => line.startsWith('npm:'));
+  assert.ok(npm.includes(stageCommand(lastPackage, 'latest')));
+  assert.ok(npm.includes(stageCommand(firstPackage, 'alpha')));
+  assert.ok(
+    npm.includes(
+      `npm:${lastPackage}:dist-tag add ${lastPackage}@2.0.0-alpha.0 alpha --workspaces=false`
+    )
+  );
+});
+
 test('an npm without staged publishing and trusted dist-tag support prevents every upload', () => {
   const result = runPublication({ PUBLISH_TEST_NPM_VERSION: '11.19.1' });
   assert.notEqual(result.status, 0);
@@ -308,7 +324,8 @@ function runPublication(
         "    if (name === process.env.PUBLISH_TEST_FAIL_OIDC) return new Response('', { status: 403 })",
         "    return Response.json({ token: 'fixture-exchange' })",
         '  }',
-        "  if (url.endsWith('/latest')) return Response.json({ version: (process.env.PUBLISH_TEST_PRERELEASE_ONLY ?? '').split(',').includes(name) ? '2.0.0-alpha.0' : '0.9.0' })",
+        "  const listed = (variable) => (process.env[variable] ?? '').split(',').includes(name)",
+        "  if (url.endsWith('/latest')) return Response.json({ version: listed('PUBLISH_TEST_PRERELEASE_ONLY') ? '2.0.0-alpha.0' : listed('PUBLISH_TEST_PLACEHOLDER') ? '0.0.0' : '0.9.0' })",
         "  if (url.endsWith('/' + process.env.PUBLISH_TEST_VERSION)) {",
         "    const calls = existsSync(process.env.PUBLISH_TEST_LOG) ? readFileSync(process.env.PUBLISH_TEST_LOG, 'utf8') : ''",
         '    if (name === process.env.PUBLISH_TEST_EXISTING_PACKAGE) return Response.json({ gitHead: process.env.PUBLISH_TEST_EXISTING_COMMIT ?? process.env.PUBLISH_TEST_COMMIT })',
