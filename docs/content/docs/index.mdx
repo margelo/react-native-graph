@@ -1,0 +1,29 @@
+---
+title: Getting started
+description: Choose the react-native-graph package for your platform and renderer.
+---
+
+react-native-graph draws line graphs from a list of points. Each point has a `Date` for its horizontal position and a number for its vertical value. The graph is static by default. With `animated`, the line morphs to new points when they change.
+
+## Choose a package
+
+Pick the package for your platform. On React Native, also pick the renderer that draws the graph.
+
+| Your app | Renderer | Package |
+| --- | --- | --- |
+| React Native, including Expo Go and web | Skia | `react-native-graph` |
+| React Native with the New Architecture and a native build | TGFX | `react-native-graph-tgfx` |
+| NitroUI | TGFX | `nitro-ui-graph` |
+
+`react-native-graph` re-exports `react-native-graph-skia`, the Skia renderer. Apps that import from `react-native-graph` 1.x keep the same imports in 2.0.
+
+Both React Native packages take the same props. `react-native-graph-tgfx` draws with [react-native-tgfx](https://github.com/margelo/react-native-tgfx), a Nitro module, so it doesn't run in Expo Go or on the web.
+
+`nitro-ui-graph` draws a static graph, or morphs the line and the gradient fill to new points with `animated`. It doesn't support the pan gesture, the selection dot, or the indicator. It needs a numeric `width` and `height`, because NitroUI can't report a view's measured size.
+
+## Release status
+
+> [!NOTE]
+> These docs cover 2.0, which is not released. On npm, the `latest` tag of `react-native-graph` installs 1.5.0, which draws with Skia on React Native only. `react-native-graph-skia`, `react-native-graph-tgfx` and `nitro-ui-graph` have only a 0.0.0 placeholder on npm.
+
+To try 2.0 before its release, clone the [repository](https://github.com/margelo/react-native-graph) and run the example apps in `examples/react-native` and `examples/nitro-ui`.

@@ -1,0 +1,7 @@
+# react-native-graph
+
+> react-native-graph draws line graphs in React Native with Skia or TGFX, and in NitroUI with TGFX. These docs cover 2.0, which is not released. The npm `latest` tag of react-native-graph installs 1.5.0, which draws with Skia on React Native only.
+
+## Documentation (2.0)
+
+- [Getting started](/docs) chooses the package for your platform and renderer: react-native-graph (Skia), react-native-graph-tgfx (TGFX) or nitro-ui-graph (NitroUI). Each page is also available as Markdown at [/markdown/docs](/markdown/docs).
