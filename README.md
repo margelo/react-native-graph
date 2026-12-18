@@ -257,6 +257,47 @@ Example:
 
 ---
 
+### Horizontal scrolling
+
+To show more points than fit on screen, make the graph wider than the screen and put it in a horizontal `ScrollView`:
+
+```tsx
+import { useWindowDimensions } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+
+function ScrollablePriceGraph() {
+  const { width } = useWindowDimensions();
+  return (
+    <ScrollView
+      horizontal={true}
+      style={{ flexGrow: 0, flexShrink: 0 }}
+      showsHorizontalScrollIndicator={false}
+    >
+      <LineGraph
+        style={{ width: width * 3, height: 250 }}
+        points={priceHistory}
+        animated={true}
+        color="#4484B2"
+        enablePanGesture={true}
+      />
+    </ScrollView>
+  );
+}
+```
+
+Import `ScrollView` from `react-native-gesture-handler`. It renders the same native scroll view as React Native's, but lets Gesture Handler decide whether the scroll view or the graph's pan gesture gets a touch:
+
+- A quick sideways swipe scrolls the graph. The finger moves before `panGestureDelay` ends, so the pan gesture fails and the scroll view takes the touch.
+- A press held still for `panGestureDelay` starts scrubbing. The scroll view stops responding until the finger lifts.
+
+A `ScrollView` grows and shrinks with its parent by default. `flexGrow: 0` and `flexShrink: 0` keep it at the graph's height, so a long sibling, such as a list of controls, can't squeeze the graph and clip its bottom. Give that sibling `flex: 1` or its own vertical `ScrollView` to use the remaining space. `useWindowDimensions` updates the width when the device rotates.
+
+Keep `panGestureDelay` above `0`, and leave `panGestureHorizontalSlop` unset. Either one makes the pan gesture claim sideways drags, so the scroll view can no longer scroll. `panGestureHorizontalSlop` is for a parent vertical `ScrollView`, where vertical drags scroll and sideways drags scrub.
+
+The example app shows this with the **Horizontal Scroll** toggle, with both renderers.
+
+---
+
 ### `lineColors`
 
 Draws the line as a horizontal gradient. `color` stays required for the selection dot and indicator. The fade-in mask, the pan gesture dimming and `gradientFillColors` keep working.
