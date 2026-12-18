@@ -68,23 +68,30 @@ export function releasePlan(increment: string) {
   };
 }
 
-/** Verify the workspace and library versions before publication.
+/** Verify every published package version and internal dependency before publication.
  * @param version Exact version to validate.
- * @throws If a manifest version differs from the release version.
+ * @throws If a manifest or internal dependency differs from the release version.
  */
 export function validateReleaseVersions(version: string): void {
   parseVersion(version);
-  for (const path of [
-    'package.json',
-    'packages/react-native-graph/package.json',
-  ]) {
+  for (const [path, fields] of [
+    ['package.json', ['version']],
+    ['packages/react-native-graph/package.json', ['version']],
+  ] satisfies [string, string[]][]) {
     const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    const actual =
-      manifest && typeof manifest === 'object' && 'version' in manifest
-        ? manifest.version
-        : undefined;
-    if (actual !== version)
-      throw new Error(`${path}: version does not match ${version}`);
+    for (const field of fields) {
+      const actual = field
+        .split('.')
+        .reduce<unknown>(
+          (value, key) =>
+            value && typeof value === 'object'
+              ? Reflect.get(value, key)
+              : undefined,
+          manifest
+        );
+      if (actual !== version)
+        throw new Error(`${path}: ${field} does not match ${version}`);
+    }
   }
 }
 

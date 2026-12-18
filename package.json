@@ -16,7 +16,6 @@
     "prepare": "bun graph prepare",
     "typecheck": "tsc --build",
     "typecheck:compat": "bun install --cwd compat --frozen-lockfile --ignore-scripts && tsc -p compat",
-    "release": "bun graph release",
     "test": "bun core test && bun graph test",
     "test:release": "node --test scripts/*.test.ts",
     "typecheck:release": "tsc -p tsconfig.release.json",
@@ -31,7 +30,6 @@
     "@react-native/babel-preset": "0.86.3",
     "@react-native/eslint-config": "0.86.3",
     "@react-native/jest-preset": "0.86.3",
-    "@release-it/conventional-changelog": "^10.0.1",
     "@shopify/react-native-skia": "2.6.2",
     "@types/jest": "^29.5.14",
     "@types/react": "^19.2.0",
@@ -50,7 +48,6 @@
     "react-native-reanimated": "4.5.1",
     "react-native-worklets": "0.10.1",
     "react-test-renderer": "19.2.3",
-    "release-it": "^19.0.4",
     "release-please": "17.6.0",
     "turbo": "^2.5.6",
     "typescript": "npm:@typescript/typescript6@^6.0.2"

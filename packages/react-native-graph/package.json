@@ -23,8 +23,9 @@
   "scripts": {
     "clean": "del-cli lib",
     "prepare": "node ../react-native-graph-core/scripts/sync-core.mjs && ../../node_modules/.bin/bob build",
+    "prepublishOnly": "bun run prepare",
     "sync-core": "node ../react-native-graph-core/scripts/sync-core.mjs",
-    "release": "release-it --only-version",
+    "typecheck": "node ../react-native-graph-core/scripts/sync-core.mjs && tsc --build",
     "test": "jest",
     "lint": "eslint \"**/*.{js,ts,tsx}\""
   },
@@ -89,25 +90,6 @@
         }
       ]
     ]
-  },
-  "release-it": {
-    "git": {
-      "commitMessage": "chore: release ${version}",
-      "tagName": "v${version}"
-    },
-    "npm": {
-      "publish": true
-    },
-    "github": {
-      "release": true
-    },
-    "plugins": {
-      "@release-it/conventional-changelog": {
-        "preset": {
-          "name": "angular"
-        }
-      }
-    }
   },
   "jest": {
     "preset": "@react-native/jest-preset",

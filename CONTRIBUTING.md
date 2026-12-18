@@ -97,10 +97,15 @@ The [Release workflow](.github/workflows/release.yml) publishes new versions wit
 - Every push to `main` opens or refreshes a release pull request that bumps the versions and updates `CHANGELOG.md`. Merging it starts the release.
 - To release on demand, run the Release workflow manually with `patch`, `minor`, `major`, `prerelease`, or an exact version such as `2.0.0-beta.0`. It creates the release pull request and merges it once its checks pass. The optional announcement appears above the generated changelog.
 
-After the release checks pass on the merge commit, the workflow tags it, creates a draft GitHub release and stages the package on npm with trusted publishing. A maintainer approves the staged version with two-factor authentication in the Staged Packages tab on npmjs.com. The workflow then publishes the GitHub release with the changelog and new contributors.
+The workspace and every published package share one version. After the release checks pass on the merge commit, the workflow tags it and creates a draft GitHub release. It then typechecks, lints and builds every package in [`releasePackages`](scripts/release-registry.ts), checks their npm trusted publishers, and stages them all on npm. A maintainer approves the staged versions with two-factor authentication in the Staged Packages tab on npmjs.com. The workflow then publishes the GitHub release with the changelog and new contributors.
 
-If a run stops after the tag exists, for example because nobody approved the staged version in time, run the Release workflow again with `release_tag` set to that tag.
+All packages publish to one npm channel. A prerelease publishes to a channel named after its prerelease identifiers without the trailing number, so `2.0.0-beta.1` publishes to `beta`. A version older than any package's `latest` publishes to `maintenance-MAJOR.MINOR`. A package without a stable release publishes a prerelease to `latest` first, because npm shows a package page README only from that channel, and then gets the channel tag too.
 
+Each published package needs a trusted publisher on npmjs.com for `margelo/react-native-graph`, workflow `release.yml`, with no environment. A package that publishes prereleases to `latest` first also needs "Allow npm dist-tag" on its trusted publisher. No npm token is needed.
+
+If a run stops after the tag exists, for example because nobody approved a staged version in time, run the Release workflow again with `release_tag` set to that tag. The rerun skips packages already published from that commit, and refuses a version published from another commit.
+
+To publish a new package from `packages/<name>`, add it to `releasePackages` after the packages it depends on, give it `typecheck` and `prepublishOnly` scripts, and add its `$.version` and every internal dependency on a listed package to the `extra-files` in [`release-please-config.json`](release-please-config.json) and to `validateReleaseVersions` in [`scripts/release-plan.ts`](scripts/release-plan.ts). Then add its trusted publisher on npmjs.com.
 
 ### Scripts
 
