@@ -10,13 +10,15 @@ This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/in
 
 - `packages/react-native-graph-core`: the platform-independent core. It holds the path and point math that doesn't depend on React Native or Skia.
 - `packages/react-native-graph-skia`: the React Native library, rendered with Skia.
+- `packages/react-native-graph-tgfx`: the same React Native library, rendered with [react-native-tgfx](https://github.com/margelo/react-native-tgfx).
 - `packages/react-native-graph`: re-exports `react-native-graph-skia`, so apps that install `react-native-graph` keep working.
 - `examples/react-native`: the React Native example app.
 
-The core isn't published on its own. The Skia library copies `packages/react-native-graph-core/src` into its own `src/core`, which Git ignores. Edit the files in the core package, never the copy. To keep the Skia library's copy in sync while the example app runs, start the watcher:
+The core isn't published on its own. The Skia and tgfx libraries copy `packages/react-native-graph-core/src` into their own `src/core`, which Git ignores. Edit the files in the core package, never the copy. To keep a library's copy in sync while the example app runs, start its watcher:
 
 ```sh
 bun skia sync-core --watch
+bun tgfx sync-core --watch
 ```
 
 To get started, install Bun 1.3.1 and the version of [Node.js](https://nodejs.org/) specified in [`.nvmrc`](./.nvmrc).

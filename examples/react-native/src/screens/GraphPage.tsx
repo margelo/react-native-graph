@@ -1,15 +1,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet, Text, Button, ScrollView } from 'react-native';
-import { LineGraph } from 'react-native-graph';
 // import StaticSafeAreaInsets from 'react-native-static-safe-area-insets'
 import type { GraphRange } from '../../../../packages/react-native-graph-skia/src/LineGraphProps';
-import { SelectionDot } from '../components/CustomSelectionDot';
 import { Toggle } from '../components/Toggle';
 import {
   generateRandomGraphData,
   generateSinusGraphData,
 } from '../data/GraphData';
 import { useColors } from '../hooks/useColors';
+import { RENDERERS } from '../Renderers';
 import { hapticFeedback } from '../utils/HapticFeedback';
 
 const POINT_COUNT = 70;
@@ -17,6 +16,7 @@ const POINTS = generateRandomGraphData(POINT_COUNT);
 const COLOR = '#6a7ee7';
 const GRADIENT_FILL_COLORS = ['#7476df5D', '#7476df4D', '#7476df00'];
 const SMALL_POINTS = generateSinusGraphData(9);
+const HAS_TGFX = 'tgfx' in RENDERERS;
 
 export function GraphPage() {
   const colors = useColors();
@@ -32,6 +32,11 @@ export function GraphPage() {
   const [enableRange, setEnableRange] = useState(false);
   const [enableIndicator, setEnableIndicator] = useState(false);
   const [indicatorPulsating, setIndicatorPulsating] = useState(false);
+  const [enableAxisLabels, setEnableAxisLabels] = useState(false);
+  const [useTgfx, setUseTgfx] = useState(false);
+
+  const { LineGraph, SelectionDot } =
+    useTgfx && 'tgfx' in RENDERERS ? RENDERERS.tgfx : RENDERERS.Skia;
 
   const [points, setPoints] = useState(POINTS);
 
@@ -72,6 +77,23 @@ export function GraphPage() {
     }
   }, [enableRange, highestDate, points]);
 
+  const TopAxisLabel = useCallback(
+    () => (
+      <Text style={[styles.axisLabel, { color: colors.foreground }]}>
+        Max {Math.max(...points.map((p) => p.value)).toFixed(0)}
+      </Text>
+    ),
+    [colors.foreground, points]
+  );
+  const BottomAxisLabel = useCallback(
+    () => (
+      <Text style={[styles.axisLabel, { color: colors.foreground }]}>
+        Min {Math.min(...points.map((p) => p.value)).toFixed(0)}
+      </Text>
+    ),
+    [colors.foreground, points]
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.row}>
@@ -104,6 +126,8 @@ export function GraphPage() {
         enableIndicator={enableIndicator}
         horizontalPadding={enableIndicator ? 15 : 0}
         indicatorPulsating={indicatorPulsating}
+        TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
+        BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
       />
 
       <Button title="Refresh" onPress={refreshData} />
@@ -112,6 +136,13 @@ export function GraphPage() {
         style={styles.controlsScrollView}
         contentContainerStyle={styles.controlsScrollViewContent}
       >
+        {HAS_TGFX && (
+          <Toggle
+            title="Render with tgfx:"
+            isEnabled={useTgfx}
+            setIsEnabled={setUseTgfx}
+          />
+        )}
         <Toggle
           title="Animated:"
           isEnabled={isAnimated}
@@ -162,6 +193,11 @@ export function GraphPage() {
           isEnabled={indicatorPulsating}
           setIsEnabled={setIndicatorPulsating}
         />
+        <Toggle
+          title="Axis Labels:"
+          isEnabled={enableAxisLabels}
+          setIsEnabled={setEnableAxisLabels}
+        />
       </ScrollView>
 
       <View style={styles.spacer} />
@@ -192,6 +228,10 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1.4,
     marginVertical: 20,
+  },
+  axisLabel: {
+    fontSize: 12,
+    paddingHorizontal: 15,
   },
   miniGraph: {
     width: 40,
