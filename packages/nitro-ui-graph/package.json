@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-graph",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "📈 Line graphs for NitroUI, drawn with TGFX",
   "license": "MIT",
   "repository": {

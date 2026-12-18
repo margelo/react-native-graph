@@ -1,6 +1,6 @@
 {
   "name": "react-native-graph-tgfx",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "📈 Beautiful, high-performance line graphs for React Native, drawn with tgfx",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
