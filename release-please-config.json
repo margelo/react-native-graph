@@ -22,7 +22,7 @@
         { "type": "json", "path": "packages/react-native-graph-tgfx/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "packages/react-native-graph/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "packages/react-native-graph/package.json", "jsonpath": "$.dependencies['react-native-graph-skia']" },
-        { "type": "json", "path": "packages/nitro-ui-graph/package.json", "jsonpath": "$.version" }
+        { "type": "json", "path": "packages/nitro-ui-graph-tgfx/package.json", "jsonpath": "$.version" }
       ]
     }
   }

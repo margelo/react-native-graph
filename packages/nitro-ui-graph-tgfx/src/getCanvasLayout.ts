@@ -30,7 +30,7 @@ export function getCanvasLayout(
   // TODO: measure the canvas and make `width` and `height` optional once NitroUI has onLayout (margelo/nitro-ui#1330).
   if (!isSize(width) || !isSize(height))
     throw new Error(
-      `nitro-ui-graph: LineGraph needs numeric width and height props (got ${width} x ${height}). NitroUI can't report a view's size yet, so the graph can't measure itself.`
+      `nitro-ui-graph-tgfx: LineGraph needs numeric width and height props (got ${width} x ${height}). NitroUI can't report a view's size yet, so the graph can't measure itself.`
     );
   return {
     layout: { width, height, ...layout },

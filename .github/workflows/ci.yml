@@ -130,7 +130,7 @@ jobs:
         working-directory: examples/nitro-ui
         run: bun install --frozen-lockfile
 
-      # Also typechecks nitro-ui-graph, which the root workspaces leave out.
-      - name: Typecheck the example and nitro-ui-graph
+      # Also typechecks nitro-ui-graph-tgfx, which the root workspaces leave out.
+      - name: Typecheck the example and nitro-ui-graph-tgfx
         working-directory: examples/nitro-ui
         run: bun run typecheck

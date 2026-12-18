@@ -10,7 +10,7 @@ export const releasePackages = [
   'react-native-graph-skia',
   'react-native-graph-tgfx',
   'react-native-graph',
-  'nitro-ui-graph',
+  'nitro-ui-graph-tgfx',
 ];
 
 /** Select the channel without moving latest backwards on maintenance releases.
