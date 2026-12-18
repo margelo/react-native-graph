@@ -1,0 +1,68 @@
+---
+title: LineGraph props
+description: Every prop of LineGraph in react-native-graph 1.5, with its type, its default, and whether it needs an animated graph.
+---
+
+`LineGraph` takes the props below. It also takes the React Native [`ViewProps`](https://reactnative.dev/docs/view#props), such as `style`, and passes them to its root view.
+
+`animated` chooses between two graphs. Without it, `LineGraph` renders a static graph, which draws the line only. With `animated={true}`, it renders the animated graph, which morphs to new points and takes the props marked "Yes" under **Needs `animated`**. The static graph ignores those props.
+
+Sizes are in dp, the density-independent unit that React Native layout sizes use.
+
+## Props for every graph
+
+| Prop | Type | Default | Needs `animated` | Description |
+| --- | --- | --- | --- | --- |
+| `animated` | `boolean` | `false` | No | Renders the animated graph when `true`, the static graph otherwise. |
+| `points` | `GraphPoint[]` | Required | No | The points to draw, ordered from oldest to newest. Each has a `date` and a numeric `value`. |
+| `color` | `string` | Required | No | The line color. It must be a hex string, `#RGB`, `#RRGGBB` or `#RRGGBBAA`. Other formats throw. |
+| `lineThickness` | `number` | `3` | No | The line width in dp. |
+| `range` | `GraphRange` | Inferred from `points` | No | Fixes the x-axis, the y-axis or both. See [Set a custom range](/docs/guides/custom-range). |
+| `checkExactPoints` | `boolean` | `true` | No | Samples the points to limit the path's size. `false` draws every point at the position its date gives. See [Animate data changes](/docs/guides/animate-data-changes#what-morphs-and-what-jumps). |
+| `enableFadeInMask` | `boolean` | `false` | No | Fades the line in across the first 15% of the graph's width. |
+| `gradientFillColors` | `Color[]` from `@shopify/react-native-skia` | `undefined`, no fill | Yes | Colors of a vertical gradient below the line. See [Fill the area under the line](/docs/guides/gradient-fill). |
+
+## Props for the animated graph
+
+| Prop | Type | Default | Needs `animated` | Description |
+| --- | --- | --- | --- | --- |
+| `enablePanGesture` | `boolean` | `false` | Yes | Lets the user press and drag across the graph to select points. See [the pan gesture](/docs/guides/pan-gesture). |
+| `panGestureDelay` | `number` | `300` | Yes | How long, in milliseconds, the user holds the graph before scrubbing starts. `0` starts it immediately. |
+| `panGestureHorizontalSlop` | `number` | `undefined` | Yes | Starts scrubbing once the finger moves this many dp sideways, and lets a parent vertical scroll view scroll when the finger moves this far vertically first. Replaces `panGestureDelay` when set. |
+| `onGestureStart` | `() => void` | `undefined` | Yes | Runs when scrubbing starts. |
+| `onPointSelected` | `(point: GraphPoint) => void` | `undefined` | Yes | Runs when the selected point changes while scrubbing. |
+| `onGestureEnd` | `() => void` | `undefined` | Yes | Runs when scrubbing ends. |
+| `SelectionDot` | `ComponentType<SelectionDotProps> \| null` | The built-in `SelectionDot` | Yes | Draws the dot that follows the finger. `null` hides it. See [Customize the selection dot](/docs/guides/selection-dot). |
+| `selectionDotShadowColor` | `string` | `undefined` | Yes | Has no effect. |
+| `enableIndicator` | `boolean` | `false` | Yes | Draws an indicator at the last point. See [Show an indicator at the last point](/docs/guides/indicator). |
+| `indicatorPulsating` | `boolean` | `false` | Yes | Lets the indicator pulse. Needs `enableIndicator`. |
+| `horizontalPadding` | `number` | `10` with `enableIndicator`, otherwise `0` | Yes | Space in dp between the line and the left and right edges. |
+| `verticalPadding` | `number` | The value of `lineThickness` | Yes | Space in dp between the line and the top and bottom edges. |
+| `TopAxisLabel` | `() => ReactElement \| null` | `undefined` | Yes | Renders a label in a row above the graph. See [Add axis labels](/docs/guides/axis-labels). |
+| `BottomAxisLabel` | `() => ReactElement \| null` | `undefined` | Yes | Renders a label in a row below the graph. |
+
+The static graph has no padding props. It keeps a margin of one `lineThickness` on every side.
+
+## Types
+
+```ts
+interface GraphPoint {
+  value: number
+  date: Date
+}
+
+type GraphRange = {
+  x?: { min: Date; max: Date }
+  y?: { min: number; max: number }
+}
+```
+
+`react-native-graph` exports `GraphPoint`, `LineGraphProps` and `SelectionDotProps`, but not `GraphRange`. Derive it from the props when you need it:
+
+```ts
+import type { LineGraphProps } from 'react-native-graph'
+
+type GraphRange = NonNullable<LineGraphProps['range']>
+```
+
+The [API reference](/api) lists every export.

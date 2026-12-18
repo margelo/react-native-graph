@@ -1,0 +1,66 @@
+---
+title: Show an indicator at the last point
+description: Mark the latest value with an indicator, let it pulse, give it the padding it needs, and fade in the start of the line.
+---
+
+`enableIndicator` draws a dot at the last point of the line, so the latest price stands out. With `indicatorPulsating`, a ring pulses out from it while the user isn't scrubbing.
+
+## Before you start
+
+- The indicator needs `animated={true}`.
+- Pass `color` as a six-digit hex string, such as `#4484B2`. The pulse reads its color from the first six hex digits, so a three-digit color such as `#48b` gives the pulse a wrong color.
+- The indicator sits at the last point inside the range, not at the right edge of the graph. With a custom `range` that ends after your data, it marks the latest point in the middle of the graph.
+
+## Add a pulsing indicator
+
+```tsx
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+export function LivePriceGraph({ points }: { points: GraphPoint[] }) {
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      animated={true}
+      color="#4484B2"
+      enableIndicator={true}
+      indicatorPulsating={true}
+      horizontalPadding={15}
+      verticalPadding={10}
+    />
+  )
+}
+```
+
+The indicator is a circle with a radius of 7 dp in the line color, inside a white ring with a shadow. Dp is the density-independent unit that React Native layout sizes use. The pulse is a ring in the line color at 40% opacity that grows and fades. It pulses twice, pauses, and repeats. `indicatorPulsating` has no effect without `enableIndicator`.
+
+While the user scrubs with the [pan gesture](/docs/guides/pan-gesture), the indicator shrinks away and the pulse stops. Both return when the finger lifts.
+
+## Give the indicator room
+
+The indicator's white ring has a radius of about 9 dp, and it sits on the last point. The graph leaves room for it only on the sides:
+
+- `horizontalPadding` defaults to `10` when `enableIndicator` is on, so the ring fits at the right edge. If you set `horizontalPadding` yourself, keep it at `10` or more.
+- The pulse grows to a radius of about 29 dp, so the canvas cuts it off at the right edge. More `horizontalPadding` shows more of it. The example app uses `15`.
+- `verticalPadding` defaults to the line width, `3` dp. When the last point is the highest or lowest value, the ring is cut off at the top or bottom. Set `verticalPadding` to `10` or more to avoid this.
+
+Padding shrinks the area the line draws in. It doesn't add space around the graph.
+
+## Fade in the start of the line
+
+`enableFadeInMask` fades the line from transparent to its full color across the first 15% of the graph's width. It works on static and animated graphs, and it is independent of the indicator:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={points}
+  color="#4484B2"
+  enableFadeInMask={true}
+/>
+```
+
+## Troubleshooting
+
+- **No indicator shows.** Set `animated={true}` and `enableIndicator={true}`. The indicator appears once the graph has drawn its first line.
+- **The indicator is cut off.** Raise `horizontalPadding` for the sides, or `verticalPadding` for the top and bottom.
+- **The pulse has the wrong color.** Use a six-digit hex `color`.

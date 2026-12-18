@@ -1,0 +1,74 @@
+---
+title: Getting started
+description: Install react-native-graph 1.5 and its dependencies to draw line graphs with Skia in a React Native app.
+---
+
+react-native-graph draws line graphs in React Native with [React Native Skia](https://shopify.github.io/react-native-skia/). You pass a list of points, each with a `Date` for its horizontal position and a number for its vertical value. The graph is static by default. With `animated`, the line morphs to new points, and the user can scrub through them with a pan gesture.
+
+![An animated line graph drawn by react-native-graph](/img/demo.gif)
+
+These docs cover 1.5, the latest release. The `latest` tag on npm installs `react-native-graph` 1.5.0.
+
+## Install
+
+Install the package together with Reanimated, Gesture Handler and React Native Skia:
+
+```sh
+yarn add react-native-reanimated # Reanimated requires react-native-worklets
+yarn add react-native-gesture-handler
+yarn add @shopify/react-native-skia
+yarn add react-native-graph
+```
+
+Reanimated needs `react-native-worklets`, so install it too, as [Reanimated's installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) describes.
+
+| Package | What the graph uses it for |
+| --- | --- |
+| `@shopify/react-native-skia` | Draws the line, the gradient fill, the selection dot and the indicator. |
+| `react-native-reanimated` | Runs the morph animation and moves the selection dot on the UI thread. |
+| `react-native-worklets` | Reanimated needs it to run code on the UI thread. |
+| `react-native-gesture-handler` | Detects the pan gesture. |
+
+`react-native-graph` declares only React, React Native and Reanimated as peer dependencies. It also imports Skia and Gesture Handler, even when you only draw static graphs, so install all of them in every app. See [Supported platforms](/docs/supported-platforms) for the versions the 1.5.0 release was tested with.
+
+## Set up the dependencies
+
+Wrap the root of your app in `GestureHandlerRootView`, as the example app in the repository does. The pan gesture gets no touches without it:
+
+```tsx
+import { StyleSheet } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { PriceScreen } from './PriceScreen'
+
+export default function App() {
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <PriceScreen />
+    </GestureHandlerRootView>
+  )
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+})
+```
+
+The graph runs its gesture callbacks on the UI thread, so Reanimated's Babel plugin must be set up. In an Expo app, `babel-preset-expo` adds it, and the example's `babel.config.js` lists only that preset. In a React Native app without Expo, follow Reanimated's installation guide.
+
+Skia, Reanimated, Worklets and Gesture Handler contain native code. After you install them, rebuild your app.
+
+## Expo
+
+The example app in the [repository](https://github.com/margelo/react-native-graph/tree/v1.5.0/example) runs in Expo Go with Expo SDK 57. Install `react-native-graph` with the versions of Skia, Reanimated, Worklets and Gesture Handler that your Expo SDK lists as compatible, and the graph runs in Expo Go without a custom development client.
+
+## Next steps
+
+[Draw your first graph](/docs/first-graph). It builds a list of points, draws a static graph, animates it, and adds the pan gesture.
+
+- [LineGraph props](/docs/props) lists every prop with its type and default.
+- The guides show one task each, such as [the pan gesture](/docs/guides/pan-gesture) and [the gradient fill](/docs/guides/gradient-fill).
+- The [API reference](/api) lists the exports of `react-native-graph` 1.5.0.
+
+## Version 2.0
+
+2.0 is in development and not released. It adds a TGFX renderer and a package for NitroUI. See the [2.0 docs](/docs/2.0-next).

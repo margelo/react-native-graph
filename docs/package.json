@@ -7,7 +7,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "generate:api": "bun run --cwd ../packages/react-native-graph-skia sync-core && bun run --cwd ../packages/react-native-graph-tgfx sync-core && bun run --cwd ../packages/nitro-ui-graph materialize && typedoc --options typedoc.config.mjs && node scripts/check-api.mjs",
+    "generate:api": "bun run --cwd ../packages/react-native-graph-skia sync-core && bun run --cwd ../packages/react-native-graph-tgfx sync-core && bun run --cwd ../packages/nitro-ui-graph materialize && typedoc --options typedoc.config.mjs && node scripts/check-api.mjs && node scripts/restore-api-archives.mjs",
     "dev": "bun run generate:api && fumadocs-mdx && next dev --webpack",
     "build": "bun run generate:api && fumadocs-mdx && next build --webpack",
     "start": "next start",

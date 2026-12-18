@@ -1,0 +1,61 @@
+---
+title: Supported platforms
+description: Where react-native-graph 1.5 runs, the peer dependencies it declares, the versions the 1.5.0 release was tested with, and which features need an animated graph.
+---
+
+react-native-graph 1.5 is one package, `react-native-graph`. It draws with React Native Skia in React Native apps.
+
+## Expo
+
+The example app at the `v1.5.0` tag runs in Expo Go with Expo SDK 57. Install the versions of Skia, Reanimated, Worklets and Gesture Handler that your Expo SDK lists as compatible. The graph then runs in Expo Go without a custom development client.
+
+## Peer dependencies
+
+The 1.5.0 package declares these peer dependencies, each at any version:
+
+| Package | Version |
+| --- | --- |
+| `react` | Any |
+| `react-native` | Any |
+| `react-native-reanimated` | Any |
+
+The package also imports `@shopify/react-native-skia` and `react-native-gesture-handler`, but doesn't declare them. Install both yourself, together with `react-native-worklets`, which Reanimated needs. See [Getting started](/docs#install).
+
+`react-native-graph` builds its paths with `Skia.PathBuilder` when your Skia version has it, as Skia v3 requires. With React Native Skia versions before 2.6.0, which have no `Skia.PathBuilder`, it falls back to the older path API.
+
+## Versions the release was tested with
+
+The repository built and tested 1.5.0 with the versions below. They are the versions known to work, not minimums.
+
+| Dependency | Version |
+| --- | --- |
+| React | 19.2.3 |
+| React Native | 0.86.3 |
+| Expo SDK | 57 |
+| `react-native-reanimated` | 4.5.1 |
+| `react-native-worklets` | 0.10.1 |
+| `react-native-gesture-handler` | 2.32 |
+| `@shopify/react-native-skia` | 2.6.2 |
+
+## Features
+
+The static graph draws the line. Most other features need `animated={true}`:
+
+| Feature | Static graph | Animated graph |
+| --- | --- | --- |
+| Line with a custom `color` and `lineThickness` | Yes | Yes |
+| Fade-in mask | Yes | Yes |
+| Custom range | Yes | Yes |
+| Morph to new points | No | Yes |
+| Gradient fill below the line | No | Yes |
+| Pan gesture | No | Yes |
+| Selection dot | No | With the pan gesture |
+| Indicator at the last point | No | Yes |
+| Axis labels | No | Yes |
+| `horizontalPadding` and `verticalPadding` | No | Yes |
+
+[LineGraph props](/docs/props) lists every prop and whether it needs `animated`.
+
+## Version 2.0
+
+1.5 has no TGFX renderer and no NitroUI package. Both come with 2.0, which is not released. See the [2.0 supported platforms](/docs/2.0-next/supported-platforms).

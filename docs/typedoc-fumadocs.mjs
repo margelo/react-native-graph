@@ -1,13 +1,17 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { Application, Converter } from 'typedoc'
+import { Application, Converter, ReflectionKind } from 'typedoc'
 import {
   MarkdownPageEvent,
   MarkdownRendererEvent,
   MarkdownTheme,
 } from 'typedoc-plugin-markdown'
-import { addPackageIntro } from './api-package-intros.mjs'
+import {
+  addPackageIntro,
+  description,
+  overview,
+} from './api-package-intros.mjs'
 import {
   getRepositorySourceUrl,
   gitRevision,
@@ -15,17 +19,6 @@ import {
   repositoryUrl,
   resolveSourcePath,
 } from './site-repository.mjs'
-
-const overview = `react-native-graph draws line graphs from a list of points. This reference is generated from the TypeScript source of its four packages:
-
-- \`react-native-graph\` re-exports \`react-native-graph-skia\`, so 1.x imports keep working.
-- \`react-native-graph-skia\` draws the graph with Skia on React Native.
-- \`react-native-graph-tgfx\` draws the graph with TGFX on React Native and takes the same props as the Skia renderer.
-- \`nitro-ui-graph\` draws the graph with TGFX on NitroUI.
-
-Read [Getting started](/docs) to choose a package, then [Choose a renderer](/docs/renderers) for the differences between Skia and TGFX.
-
-`
 
 export function load(app) {
   app.renderer.defineTheme('graph-markdown', GraphMarkdownTheme)
@@ -59,12 +52,16 @@ export function load(app) {
     100, // Recover comments before TypeDoc processes their tags.
   )
 
+  // TypeDoc names a one-package project, such as 1.5, after its package. The overview and breadcrumb rewrites below expect the configured name.
+  app.renderer.on(MarkdownRendererEvent.BEGIN, (event) => {
+    event.project.name = app.options.getValue('name')
+  })
+
   app.renderer.on(MarkdownPageEvent.BEGIN, (page) => {
     page.frontmatter = { ...page.frontmatter, title: page.model.name }
 
     if (page.model === page.project) {
-      page.frontmatter.description =
-        'Generated TypeScript reference for react-native-graph, its Skia and TGFX renderers, and nitro-ui-graph.'
+      page.frontmatter.description = description
     }
   })
 
@@ -116,13 +113,13 @@ export function load(app) {
   })
 
   app.renderer.on(MarkdownRendererEvent.END, (event) => {
-    for (const packageName of event.project.children?.map(
-      (child) => child.name,
-    ) ?? []) {
+    for (const child of event.project.children ?? []) {
+      // A release with one package, such as 1.5, lists its exports at the top level.
+      if (!child.kindOf(ReflectionKind.Module)) continue
       writeFileSync(
-        join(event.outputDirectory, packageName, 'meta.json'),
+        join(event.outputDirectory, child.name, 'meta.json'),
         JSON.stringify(
-          { title: packageName, pages: ['index', '...'] },
+          { title: child.name, pages: ['index', '...'] },
           null,
           2,
         ),
