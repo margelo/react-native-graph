@@ -45,6 +45,7 @@ import type { GraphPathRange } from './core/CreateGraphPath';
 import type { PathCommand } from './core/PathCommand';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
+import { getGradientColors } from './utils/getGradientColors';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { isGestureTransition } from './utils/isGestureTransition';
@@ -66,7 +67,7 @@ import {
 export function AnimatedLineGraph({
   points: allPoints,
   color,
-  gradientFillColors,
+  gradientFillColors: fillColors,
   lineThickness = 3,
   range,
   enableFadeInMask,
@@ -89,6 +90,10 @@ export function AnimatedLineGraph({
   checkExactPoints = true,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
+  const gradientFillColors = useMemo(
+    () => getGradientColors(fillColors),
+    [fillColors]
+  );
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const interpolateProgress = useSharedValue(0);
