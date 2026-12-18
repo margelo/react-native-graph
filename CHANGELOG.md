@@ -1,5 +1,61 @@
 # Changelog
 
+## [2.0.0-alpha.0](https://github.com/margelo/react-native-graph/compare/v1.5.0...v2.0.0-alpha.0) (2026-12-18)
+
+
+### ✨ Features
+
+* add date ticks to the graph’s time axis ([#192](https://github.com/margelo/react-native-graph/issues/192)) ([9c6dc51](https://github.com/margelo/react-native-graph/commit/9c6dc5167beaa15129f86029642e63f475f80c87))
+* add nitro-ui-graph and a NitroUI example app ([#159](https://github.com/margelo/react-native-graph/issues/159)) ([a643bc0](https://github.com/margelo/react-native-graph/commit/a643bc0ff11a03a66a1dc5752aa526c121776f54))
+* add react-native-graph-tgfx, the line graph drawn with react-native-tgfx ([#190](https://github.com/margelo/react-native-graph/issues/190)) ([8bc8fd6](https://github.com/margelo/react-native-graph/commit/8bc8fd64717de50f9ab922fde99f8c09d2c15432))
+* connect every sample with straight lines on static graphs ([#188](https://github.com/margelo/react-native-graph/issues/188)) ([1278058](https://github.com/margelo/react-native-graph/commit/1278058806b615d9bada8e619ec188c1bccde14f))
+* **core:** convert path commands to an SVG path string ([#157](https://github.com/margelo/react-native-graph/issues/157)) ([ad14d84](https://github.com/margelo/react-native-graph/commit/ad14d84147cfafacdfbe9e450732c8997c192b93))
+* **core:** interpolate path commands ([#156](https://github.com/margelo/react-native-graph/issues/156)) ([0e653f2](https://github.com/margelo/react-native-graph/commit/0e653f23e9eb65222e1cd96b4127823aeb873876))
+* **core:** share graph props and path morphing between renderers ([#172](https://github.com/margelo/react-native-graph/issues/172)) ([bf60675](https://github.com/margelo/react-native-graph/commit/bf606754643963b47a2d558118207ac03098ef15))
+* crossfade graph updates when Skia cannot morph the paths ([#198](https://github.com/margelo/react-native-graph/issues/198)) ([3093ad5](https://github.com/margelo/react-native-graph/commit/3093ad5179a7bd8904a2e04007ad1e1c53285df1))
+* draw gradient fills under static graphs ([#203](https://github.com/margelo/react-native-graph/issues/203)) ([b33832a](https://github.com/margelo/react-native-graph/commit/b33832a57d0ac6c3a04e679fb8d17139007631cc))
+* draw multicolor strokes on static and animated graphs ([#193](https://github.com/margelo/react-native-graph/issues/193)) ([cacc8d8](https://github.com/margelo/react-native-graph/commit/cacc8d861e769cad186be0dfe3282c632f153e4d))
+* draw multiple static lines on shared axes ([#169](https://github.com/margelo/react-native-graph/issues/169)) ([08308b4](https://github.com/margelo/react-native-graph/commit/08308b4e274738c69f8b2229725ab5c8acf72c52))
+* draw optional grid lines behind the graph ([#189](https://github.com/margelo/react-native-graph/issues/189)) ([8c0afde](https://github.com/margelo/react-native-graph/commit/8c0afdee5b5699af325ac2576b924b816bedc05d))
+* expose the canvas position of a graph value ([#191](https://github.com/margelo/react-native-graph/issues/191)) ([df38de9](https://github.com/margelo/react-native-graph/commit/df38de96c10c12a6b5cee64f193ec3d84630e928))
+* keep the selected point visible after a pan ([#194](https://github.com/margelo/react-native-graph/issues/194)) ([e8f4af0](https://github.com/margelo/react-native-graph/commit/e8f4af0ecc006a222c2c2a2c67c29cdf738f612a))
+* **nitro-ui:** animate graph updates and match paths to canvas sizes ([#176](https://github.com/margelo/react-native-graph/issues/176)) ([7020912](https://github.com/margelo/react-native-graph/commit/7020912749b563957d7260a1789ccfc86699c665))
+* **nitro-ui:** publish nitro-ui-graph as the main NitroUI package ([#224](https://github.com/margelo/react-native-graph/issues/224)) ([e0bd88b](https://github.com/margelo/react-native-graph/commit/e0bd88bb857171dd5b9d13df7d74e0570fa2232e))
+* pass the graph’s shadow color to custom selection dots ([#201](https://github.com/margelo/react-native-graph/issues/201)) ([adade1a](https://github.com/margelo/react-native-graph/commit/adade1a0f2ce35bf45d8f5d48dceaa48e4160448))
+
+
+### 🐛 Bug Fixes
+
+* clear empty graphs and ignore scrubs with no visible points ([#167](https://github.com/margelo/react-native-graph/issues/167)) ([8a0e183](https://github.com/margelo/react-native-graph/commit/8a0e183f3559e37b332d6c707730239cfbb4cc57))
+* clear the previous fill when the gradient is removed ([#204](https://github.com/margelo/react-native-graph/issues/204)) ([629223c](https://github.com/margelo/react-native-graph/commit/629223ccbbf7036ceebbeeb99c49813260daa0c9))
+* close gradient fills under the first plotted point ([#182](https://github.com/margelo/react-native-graph/issues/182)) ([ed19c96](https://github.com/margelo/react-native-graph/commit/ed19c96e1aca6acd13cce06f0b2d25119d5c9580))
+* color the built-in selection dot halo with selectionDotShadowColor ([#202](https://github.com/margelo/react-native-graph/issues/202)) ([e2973dc](https://github.com/margelo/react-native-graph/commit/e2973dcaafe67ade0dba5d6956648cdb6c952d59))
+* declare the Skia and Gesture Handler peers and support both builder APIs ([#179](https://github.com/margelo/react-native-graph/issues/179)) ([47432f0](https://github.com/margelo/react-native-graph/commit/47432f0962d33970ca3ad57e0da2f1128effbd80))
+* draw constant data and single points at their actual values ([#184](https://github.com/margelo/react-native-graph/issues/184)) ([1b7fdc5](https://github.com/margelo/react-native-graph/commit/1b7fdc5add8fd59192bd810643cb2f82de1b79e8))
+* **example:** load CanvasKit before the web graph mounts ([#181](https://github.com/margelo/react-native-graph/issues/181)) ([a4530e0](https://github.com/margelo/react-native-graph/commit/a4530e06b4fdca1b429f5b42bd08ed8cdfa0d52d))
+* fire gesture callbacks only during a pan and stop hidden pulses ([#183](https://github.com/margelo/react-native-graph/issues/183)) ([35fc98d](https://github.com/margelo/react-native-graph/commit/35fc98d7bcb33e833b5b4cb7c1f97e0f354d7a33))
+* forward static graph layout events and filter native view props ([#187](https://github.com/margelo/react-native-graph/issues/187)) ([afdf258](https://github.com/margelo/react-native-graph/commit/afdf258dc204fc1feb3c28d6ddf6fb235f9b5616))
+* parse graph colors with React Native's color parser ([#186](https://github.com/margelo/react-native-graph/issues/186)) ([020ff85](https://github.com/margelo/react-native-graph/commit/020ff8515420c7d20ccd649cb108a5408ebbb468))
+* **release:** publish prereleases to latest over the 0.0.0 name placeholders ([#220](https://github.com/margelo/react-native-graph/issues/220)) ([a95d3ce](https://github.com/margelo/react-native-graph/commit/a95d3ce36734a2f47c056b430c2c6abf59c43d7f))
+* skip an empty gradientFillColors and fill a single color solid ([#200](https://github.com/margelo/react-native-graph/issues/200)) ([2788445](https://github.com/margelo/react-native-graph/commit/27884457b2930e428d10a1bbb18577c93a71c2eb))
+* **tgfx:** bring the v2 Skia fixes to the tgfx renderer ([#209](https://github.com/margelo/react-native-graph/issues/209)) ([65d06b4](https://github.com/margelo/react-native-graph/commit/65d06b486523991f6d513eae96a12ca850c414ee))
+* use timestamps for graph sampling and scrubbing ([#166](https://github.com/margelo/react-native-graph/issues/166)) ([ea2489a](https://github.com/margelo/react-native-graph/commit/ea2489a72ab1d125f3d504f3577be488e6bb9469))
+* wait for a nonzero graph size before mounting the Skia canvas ([#185](https://github.com/margelo/react-native-graph/issues/185)) ([d1edbbd](https://github.com/margelo/react-native-graph/commit/d1edbbd634ec47b673a63e611baea3041cd1437d))
+
+
+### 🔄 Code Refactoring
+
+* extract platform-independent graph math into core ([#155](https://github.com/margelo/react-native-graph/issues/155)) ([9b4c04c](https://github.com/margelo/react-native-graph/commit/9b4c04c99726d7b030b3c030ce3173330d3fa379))
+* move packages and examples into packages/ and examples/ ([#173](https://github.com/margelo/react-native-graph/issues/173)) ([93e3d0a](https://github.com/margelo/react-native-graph/commit/93e3d0a2863f02676ab12d9ccdde2baef63546b0))
+* move the Skia renderer into react-native-graph-skia ([#174](https://github.com/margelo/react-native-graph/issues/174)) ([e30eabe](https://github.com/margelo/react-native-graph/commit/e30eabed7a269b46383ff99501e656b25a91f2e3))
+
+
+### 🏗️ Project configuration and build flow
+
+* configure CodeRabbit reviews ([#161](https://github.com/margelo/react-native-graph/issues/161)) ([35d5150](https://github.com/margelo/react-native-graph/commit/35d5150e5165fab80691550d27af3b46b8cd11ea))
+* merge main 1.6.0 into v2 ([#222](https://github.com/margelo/react-native-graph/issues/222)) ([151b4cc](https://github.com/margelo/react-native-graph/commit/151b4cc96132a42dba224a53969ca667b48a8ac2))
+* merge main into v2 ([956b088](https://github.com/margelo/react-native-graph/commit/956b088d3eeeb91bcf551b07607e3b330f8109d5))
+
 ## [1.6.0](https://github.com/margelo/react-native-graph/compare/v1.5.0...v1.6.0) (2026-12-18)
 
 

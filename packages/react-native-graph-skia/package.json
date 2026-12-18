@@ -1,6 +1,6 @@
 {
   "name": "react-native-graph-skia",
-  "version": "1.6.0",
+  "version": "2.0.0-alpha.0",
   "description": "📈 Beautiful, high-performance line graphs for React Native, drawn with Skia",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
