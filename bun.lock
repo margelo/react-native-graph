@@ -36,10 +36,7 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
       },
     },
-    "core": {
-      "name": "react-native-graph-core",
-    },
-    "example": {
+    "examples/react-native": {
       "name": "react-native-graph-example",
       "version": "1.0.0",
       "dependencies": {
@@ -67,7 +64,7 @@
         "react-native-monorepo-config": "^0.3.3",
       },
     },
-    "package": {
+    "packages/react-native-graph": {
       "name": "react-native-graph",
       "version": "1.5.0",
       "peerDependencies": {
@@ -77,6 +74,9 @@
         "react-native-gesture-handler": ">=2.5.0",
         "react-native-reanimated": "*",
       },
+    },
+    "packages/react-native-graph-core": {
+      "name": "react-native-graph-core",
     },
   },
   "trustedDependencies": [
@@ -1959,11 +1959,11 @@
 
     "react-native-gesture-handler": ["react-native-gesture-handler@2.32.0", "", { "dependencies": { "@egjs/hammerjs": "^2.0.17", "@types/react-test-renderer": "^19.1.0", "hoist-non-react-statics": "^3.3.0", "invariant": "^2.2.4" }, "peerDependencies": { "react": "*", "react-native": "*" } }, "sha512-uYIMOKlKENORq2SABE+jIjbPU+h5I/sQKcq2v16zRq848nwEp1fWRVwML4QWqijc8UcXJC25o54S8GQd4Mf2OA=="],
 
-    "react-native-graph": ["react-native-graph@workspace:package"],
+    "react-native-graph": ["react-native-graph@workspace:packages/react-native-graph"],
 
-    "react-native-graph-core": ["react-native-graph-core@workspace:core"],
+    "react-native-graph-core": ["react-native-graph-core@workspace:packages/react-native-graph-core"],
 
-    "react-native-graph-example": ["react-native-graph-example@workspace:example"],
+    "react-native-graph-example": ["react-native-graph-example@workspace:examples/react-native"],
 
     "react-native-is-edge-to-edge": ["react-native-is-edge-to-edge@1.3.1", "", { "peerDependencies": { "react": "*", "react-native": "*" } }, "sha512-NIXU/iT5+ORyCc7p0z2nnlkouYKX425vuU1OEm6bMMtWWR9yvb+Xg5AZmImTKoF9abxCPqrKC3rOZsKzUYgYZA=="],
 

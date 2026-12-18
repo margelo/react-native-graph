@@ -104,7 +104,10 @@ test('rejects reused tags, non-increasing versions and malformed input', () => {
 });
 
 test('the workspace and library versions must match the release version', () => {
-  for (const path of ['package.json', 'package/package.json']) {
+  for (const path of [
+    'package.json',
+    'packages/react-native-graph/package.json',
+  ]) {
     fixture((directory) => {
       validateReleaseVersions('1.0.0');
       writeFileSync(
@@ -431,8 +434,13 @@ function fixture(run: (directory: string) => void): void {
     git('config', 'user.email', 'release-test@example.invalid');
     // These disposable fixture commits are never pushed and do not need a CI signing key.
     git('config', 'commit.gpgsign', 'false');
-    mkdirSync(join(directory, 'package'));
-    for (const path of ['package.json', 'package/package.json'])
+    mkdirSync(join(directory, 'packages/react-native-graph'), {
+      recursive: true,
+    });
+    for (const path of [
+      'package.json',
+      'packages/react-native-graph/package.json',
+    ])
       writeFileSync(path, JSON.stringify({ version: '1.0.0' }));
     git('add', '.');
     git('commit', '-m', 'chore: initial release');
@@ -505,11 +513,11 @@ test('only resumed tags without the web smoke test use the original export', () 
   const web = workflowJob(ci, 'build-web');
   assert.match(
     web,
-    /inputs\.resume && hashFiles\('example\/scripts\/smoke-web\.mjs'\) == '' \}\}\s+run: bun example expo export --platform web/
+    /inputs\.resume && hashFiles\('examples\/react-native\/scripts\/smoke-web\.mjs'\) == '' \}\}\s+run: bun example expo export --platform web/
   );
   assert.match(
     web,
-    /!inputs\.resume \|\| hashFiles\('example\/scripts\/smoke-web\.mjs'\) != '' \}\}\s+run: \|\s+bun example export:web\s+bun example test:web/
+    /!inputs\.resume \|\| hashFiles\('examples\/react-native\/scripts\/smoke-web\.mjs'\) != '' \}\}\s+run: \|\s+bun example:react-native export:web\s+bun example:react-native test:web/
   );
 });
 

@@ -82,7 +82,7 @@ npx expo install react-native-graph @shopify/react-native-skia react-native-gest
 
 Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you.
 
-The [Expo example](./example/) runs in Expo Go with Expo SDK 57. Start it from its `example` directory and open it in Expo Go to try the graph without building a custom development client.
+The [Expo example](./examples/react-native/) runs in Expo Go with Expo SDK 57. Start it from its `examples/react-native` directory and open it in Expo Go to try the graph without building a custom development client.
 
 ## Usage
 
@@ -306,7 +306,7 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](./example/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](./examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Sponsor
 

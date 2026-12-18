@@ -119,14 +119,16 @@ function runPublication(
   const log = join(directory, 'calls.log');
   const preload = join(directory, 'network.mjs');
   try {
-    mkdirSync(join(project, 'package'), { recursive: true });
+    mkdirSync(join(project, 'packages/react-native-graph'), {
+      recursive: true,
+    });
     mkdirSync(bin);
     writeFileSync(
       join(project, 'package.json'),
       JSON.stringify({ name: 'workspace', version })
     );
     writeFileSync(
-      join(project, 'package/package.json'),
+      join(project, 'packages/react-native-graph/package.json'),
       JSON.stringify({
         name: 'react-native-graph',
         version,
@@ -134,7 +136,7 @@ function runPublication(
           ? {
               type: 'git',
               url: 'git+https://github.com/margelo/react-native-graph.git',
-              directory: 'package',
+              directory: 'packages/react-native-graph',
             }
           : undefined,
       })

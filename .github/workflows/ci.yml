@@ -100,11 +100,11 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build example for Web on older release tags
-        if: ${{ inputs.resume && hashFiles('example/scripts/smoke-web.mjs') == '' }}
+        if: ${{ inputs.resume && hashFiles('examples/react-native/scripts/smoke-web.mjs') == '' }}
         run: bun example expo export --platform web
 
       - name: Build and start example for Web
-        if: ${{ !inputs.resume || hashFiles('example/scripts/smoke-web.mjs') != '' }}
+        if: ${{ !inputs.resume || hashFiles('examples/react-native/scripts/smoke-web.mjs') != '' }}
         run: |
-          bun example export:web
-          bun example test:web
+          bun example:react-native export:web
+          bun example:react-native test:web

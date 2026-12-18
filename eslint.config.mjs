@@ -27,10 +27,10 @@ export default defineConfig([
     ignores: [
       'node_modules/',
       'lib/',
-      'package/lib/',
-      'package/src/core/',
+      'packages/*/lib/',
+      'packages/*/src/core/',
       '.tsbuild/',
-      'example/dist/',
+      'examples/react-native/dist/',
     ],
   },
 ]);

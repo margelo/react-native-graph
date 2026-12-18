@@ -7,7 +7,7 @@ import {
 
 /** The published library and its workspace directory. */
 export const releasePackage = 'react-native-graph';
-export const packageDirectory = 'package';
+export const packageDirectory = 'packages/react-native-graph';
 
 /** Select the channel without moving latest backwards on maintenance releases.
  * Prereleases use their named identifiers without the trailing number, so 2.0.0-beta.2 uses beta.
