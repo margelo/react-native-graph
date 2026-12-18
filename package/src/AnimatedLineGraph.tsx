@@ -411,11 +411,20 @@ export function AnimatedLineGraph({
     ]
   );
 
-  const setFingerX = useCallback(
-    (fingerX: number) => {
-      'worklet';
+  useAnimatedReaction(
+    () => {
+      if (!canDrawGraph || !isActive.value) return null;
 
-      const pathCommands = commands.value;
+      return {
+        fingerX: x.value,
+        morphingPath: interpolateProgress.value === 1 ? null : path.value,
+      };
+    },
+    (selection) => {
+      if (selection == null) return;
+
+      const { fingerX, morphingPath } = selection;
+      const pathCommands = morphingPath?.toCmds() ?? commands.value;
       const first = pathCommands[0];
       const last = pathCommands[pathCommands.length - 1];
       const startX = first?.[0] === PathVerb.Move ? first[1] : undefined;
@@ -430,11 +439,20 @@ export function AnimatedLineGraph({
         circleY.value = y;
       }
 
-      if (isActive.value) pathEnd.value = selectionX / width;
+      pathEnd.value = selectionX / width;
     },
-    // pathRange.x must be extra included in deps otherwise onPointSelected doesn't work, IDK why
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [circleX, circleY, isActive, pathEnd, pathRange.x, width, commands]
+    [
+      canDrawGraph,
+      circleX,
+      circleY,
+      commands,
+      interpolateProgress,
+      isActive,
+      path,
+      pathEnd,
+      width,
+      x,
+    ]
   );
 
   const setIsActive = useCallback(
@@ -471,11 +489,10 @@ export function AnimatedLineGraph({
     () => x.value,
     (fingerX) => {
       if (canDrawGraph && (isActive.value || fingerX)) {
-        setFingerX(fingerX);
         runOnJS(setFingerPoint)(fingerX);
       }
     },
-    [canDrawGraph, isActive, setFingerX, setFingerPoint, width, x]
+    [canDrawGraph, isActive, setFingerPoint, x]
   );
 
   useAnimatedReaction(
