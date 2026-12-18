@@ -14,6 +14,7 @@ import { getGradientColors } from './utils/getGradientColors';
 import { toSkPath } from './utils/toSkPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 import { GridLines } from './GridLines';
+import { TickMarks } from './TickMarks';
 
 export function StaticLineGraph({
   points: allPoints,
@@ -27,6 +28,7 @@ export function StaticLineGraph({
   checkExactPoints = true,
   curve = 'bezier',
   gridLines,
+  tickMarks,
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
@@ -139,6 +141,16 @@ export function StaticLineGraph({
             />
           )}
         </Path>
+        {tickMarks != null && (
+          <TickMarks
+            dates={tickMarks}
+            xRange={pathRange.x}
+            canvasWidth={width}
+            canvasHeight={height}
+            horizontalPadding={lineThickness}
+            color={color}
+          />
+        )}
       </Canvas>
     </View>
   );

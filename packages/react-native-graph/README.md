@@ -132,6 +132,7 @@ function App() {
 | `color`                   | `string`                                   | None. Required.                                    | Always            | The graph line color.                                                                                                                  |
 | `checkExactPoints`        | `boolean`                                  | `true`                                             | Always            | Samples points to limit path density. Set to `false` to use every point at its date-derived horizontal position. Large datasets create larger paths. |
 | `curve`                   | `'bezier' \| 'linear'`                     | `'bezier'`                                         | `animated={false}` | Connects points with smooth Bézier curves or straight segments. `'linear'` draws every point in order and ignores `checkExactPoints`. |
+| `tickMarks`               | `Date[]`                                   | `undefined`. No tick marks are drawn.              | Always            | Draws a short tick at the bottom edge of the graph for each date, on the same padded time axis as the line. Dates outside the x range are skipped. |
 | `range`                   | `GraphRange`                               | `undefined`. Both axes are inferred from `points`. | Always            | Overrides all or part of the visible x-axis and y-axis ranges.                                                                         |
 | `gridLines`               | `GraphGridLines`                           | `undefined`. No grid lines are drawn.              | Always            | Draws evenly spaced grid lines behind the graph line, inside the plot area after padding. |
 | `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | Always            | Colors for the vertical gradient below the graph line.                                                                                 |
@@ -314,6 +315,25 @@ This example shows January 2000 and sets the y-axis range to 0 through 200:
       max: 200,
     },
   }}
+/>
+```
+
+---
+
+### `tickMarks`
+
+Draws short tick marks along the bottom edge of the graph at the dates you pass. They use the graph's time axis and padding, so a tick lines up with the point at the same date. You choose the dates, for example one per week or month:
+
+```jsx
+<LineGraph
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  tickMarks={[
+    new Date('2000-01-01T00:00:00.000Z'),
+    new Date('2000-01-08T00:00:00.000Z'),
+    new Date('2000-01-15T00:00:00.000Z'),
+  ]}
 />
 ```
 
