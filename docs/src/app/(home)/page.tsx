@@ -19,10 +19,10 @@ export default function HomePage() {
             React Native
           </h1>
           <p className="hero-description">
-            Draw line graphs in React Native with Skia or TGFX, and in NitroUI
-            with TGFX. Animated graphs morph the line to new points, and on
-            React Native people can scrub through the points with a pan gesture.
-            These docs cover 2.0, which is not released yet.
+            Draw line graphs in React Native with Skia. Animated graphs morph
+            the line to new points, and people can scrub through the points with
+            a pan gesture. The docs cover the released version, 1.5. Version
+            2.0, not released yet, adds TGFX and NitroUI.
           </p>
           <div className="hero-actions">
             <Link
@@ -37,6 +37,12 @@ export default function HomePage() {
             >
               API reference <ArrowIcon />
             </Link>
+            <Link
+              className="button button-secondary"
+              href="/docs/2.0-next"
+            >
+              Preview 2.0 <ArrowIcon />
+            </Link>
           </div>
         </div>
         <HeroGraph />
@@ -46,23 +52,36 @@ export default function HomePage() {
         aria-label="Explore react-native-graph"
       >
         <Link
-          href="/docs/react-native"
+          href="/docs/first-graph"
           className="home-link"
         >
           <span className="home-link-number">React Native</span>
           <span className="home-link-title">
-            Set up React Native <ArrowIcon />
+            Draw your first graph <ArrowIcon />
           </span>
           <span className="home-link-description">
-            Install react-native-graph or react-native-graph-tgfx and draw your
-            first line graph.
+            Draw a static line graph with react-native-graph 1.5, animate it,
+            and add the pan gesture.
           </span>
         </Link>
         <Link
-          href="/docs/nitro-ui"
+          href="/docs/props"
           className="home-link"
         >
-          <span className="home-link-number">NitroUI</span>
+          <span className="home-link-number">LineGraph props</span>
+          <span className="home-link-title">
+            Look up the props <ArrowIcon />
+          </span>
+          <span className="home-link-description">
+            Find every prop of LineGraph with its type, its default, and whether
+            it needs an animated graph.
+          </span>
+        </Link>
+        <Link
+          href="/docs/2.0-next/nitro-ui"
+          className="home-link"
+        >
+          <span className="home-link-number">NitroUI, 2.0 preview</span>
           <span className="home-link-title">
             Set up NitroUI <ArrowIcon />
           </span>
@@ -72,29 +91,16 @@ export default function HomePage() {
           </span>
         </Link>
         <Link
-          href="/docs/renderers"
+          href="/docs/2.0-next/renderers"
           className="home-link"
         >
-          <span className="home-link-number">Renderers</span>
+          <span className="home-link-number">Renderers, 2.0 preview</span>
           <span className="home-link-title">
             Choose Skia or TGFX <ArrowIcon />
           </span>
           <span className="home-link-description">
             Compare Expo Go and web support, native build requirements, and
             custom selection dots.
-          </span>
-        </Link>
-        <Link
-          href="/api"
-          className="home-link"
-        >
-          <span className="home-link-number">API reference</span>
-          <span className="home-link-title">
-            Look up the props <ArrowIcon />
-          </span>
-          <span className="home-link-description">
-            Find every prop and type of LineGraph and SelectionDot in each
-            package.
           </span>
         </Link>
       </section>

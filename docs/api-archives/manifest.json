@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "releases": [
+    {
+      "version": "1.5.x",
+      "tag": "v1.5.0",
+      "package": "package",
+      "commit": "ed17b3dbde56bf512f33f2f6f06cc2476e4189b6",
+      "sha256": "35af79db700cbdd78b6866f404b071b94eaa1b7a16736974940a0937730c2db1",
+      "bytes": 1362,
+      "files": 8,
+      "pages": 8
+    }
+  ]
+}

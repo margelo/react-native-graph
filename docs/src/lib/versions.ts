@@ -8,15 +8,18 @@ export type DocsVersion = {
   channel?: string
 }
 
-// 2.0 is the only edition, so it is also served at /docs. A stable edition added here takes /docs, and 2.0 moves to /docs/2.0-next.
+export const stableVersion: DocsVersion = {
+  id: '1.5.x',
+  label: '1.5.x',
+  channel: 'latest',
+}
 export const workingVersion: DocsVersion = {
   id: '2.0-next',
   label: '2.0.0',
   channel: 'next',
 }
-export const stableVersion: DocsVersion = workingVersion
 
-export const versions: DocsVersion[] = [workingVersion]
+export const versions: DocsVersion[] = [workingVersion, stableVersion]
 
 export function readVersionPath(slugs: string[] = []) {
   const explicit = versions.find((version) => version.id === slugs[0])

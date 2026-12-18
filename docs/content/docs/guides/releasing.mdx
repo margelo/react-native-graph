@@ -59,6 +59,20 @@ The announcement comes from `docs/releases/v<version>.md` at the release commit.
 - **A release check failed, before the tag exists.** Use **Re-run failed jobs** on the same run. The tag, publication and announcement follow once the checks pass. A merged release pull request keeps its `autorelease: pending` label, so a later push to `main` also picks it up.
 - **The run stopped after the tag exists**, for example because nobody approved a staged version within 20 minutes. Approve the staged versions, then run the Release workflow on the same branch with **release_tag** set to the tag, such as `v2.0.0`. The run skips the version bump and the pull request, runs the release checks on the tag again, and skips every package already published from that commit. It refuses a version published from another commit.
 
+## Update the docs for a release
+
+The documentation site serves the released edition at `/docs` and `/api`, and marks unreleased editions with a banner. Editions are listed in `docs/src/lib/versions.ts`, and `docs/README.md` explains how they are served. Today the released edition is 1.5.x, with its pages in `docs/content/versions/1.5.x/docs/` and its API reference restored from `docs/api-archives/1.5.x.json.gz`. The 2.0 pages are in `docs/content/docs/`, and the 2.0 API reference is generated from the checkout.
+
+**A patch release, such as 1.5.1,** keeps its edition. Update the edition's pages if the patch changes what they describe. To regenerate its API reference, set the new tag and its commit in `docs/api-archives/manifest.json`, fetch the tag, and run `node docs/scripts/refresh-api-archives.mjs 1.5.x` from the repository root. Commit the snapshot and the manifest together.
+
+**When 2.0.0 ships to `latest`:**
+
+1. In `docs/src/lib/versions.ts`, give `workingVersion` the label `2.0.x` and the channel `latest`, and make it `stableVersion`. The 2.0 pages are then served at `/docs` and `/api`, without the banner. Keep its ID, `2.0-next`: the site redirects a URL with the stable edition's ID, such as `/docs/2.0-next/guides/pan-gesture`, to the same page without it, so published 2.0 links keep working.
+2. Remove the `channel` from the 1.5.x entry and keep it in `versions`. The version selector lists it under **Archive**, and its pages and API reference stay at `/docs/1.5.x` and `/api/1.5.x`.
+3. Remove the notes that say 2.0 is not released from the 2.0 pages, such as [Getting started](/docs) and [Install on React Native](/docs/react-native), and update `docs/public/llms.txt` and the home page.
+
+When `docs/content/docs/` starts to document the next version, copy the 2.0 pages from the release tag to `docs/content/versions/2.0.x/docs/` and add that edition, as 1.5.x is added today. Its API reference then needs an archive too. `scripts/refresh-api-archives.mjs` archives 1.x tags, which have one package in `package/`. A 2.0 tag has four packages, so the script needs a change before it can archive 2.0.
+
 ## Credentials
 
 The `RELEASE_PLEASE_TOKEN` repository secret needs write access to contents, pull requests and issues. The workflow falls back to `RELEASE_IT_GITHUB_TOKEN`. A token separate from the workflow's built-in token makes GitHub run the usual checks on the release pull request.

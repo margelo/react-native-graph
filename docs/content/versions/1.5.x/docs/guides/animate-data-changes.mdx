@@ -1,0 +1,118 @@
+---
+title: Animate data changes
+description: Morph the line to new points with animated, keep the number of drawn points stable so the morph runs, and keep the points array stable between renders.
+---
+
+With `animated`, the graph morphs the line from the shape it shows to the shape of the new `points` with a spring. When you set `gradientFillColors`, the fill under the line morphs with it.
+
+![A graph morphing between two sets of points](/img/change.gif)
+
+## Before you start
+
+- `animated={true}` switches `LineGraph` to the animated graph, which the pan gesture, the selection dot, the indicator, the axis labels and the gradient fill also need.
+- The morph needs a previous line with the same number of drawn points. The first points usually appear without a morph, so `animated` is not an entry animation.
+
+## Switch between point sets
+
+Pass the new array to `points`. This example switches between two weeks of daily prices. Both arrays live outside the component, so each keeps the same reference between renders.
+
+```tsx
+import { useState } from 'react'
+import { Button, View } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const thisWeek: GraphPoint[] = [
+  { date: new Date('2026-08-24T00:00:00Z'), value: 3.41 },
+  { date: new Date('2026-08-25T00:00:00Z'), value: 3.47 },
+  { date: new Date('2026-08-26T00:00:00Z'), value: 3.39 },
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+]
+
+const lastWeek: GraphPoint[] = [
+  { date: new Date('2026-08-17T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-08-18T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-08-19T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-20T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-21T00:00:00Z'), value: 3.46 },
+]
+
+export function WeeklyPriceGraph() {
+  const [showLastWeek, setShowLastWeek] = useState(false)
+
+  return (
+    <View>
+      <LineGraph
+        style={{ height: 200 }}
+        points={showLastWeek ? lastWeek : thisWeek}
+        animated={true}
+        color="#4484B2"
+      />
+      <Button
+        title={showLastWeek ? 'Show this week' : 'Show last week'}
+        onPress={() => setShowLastWeek((value) => !value)}
+      />
+    </View>
+  )
+}
+```
+
+## What morphs and what jumps
+
+The graph rebuilds the line when `points`, `range`, `checkExactPoints`, the padding or its size changes. It morphs to the new line when the new line has as many drawn points as the line on screen. Otherwise the line jumps to the new shape.
+
+The number of drawn points can be lower than the length of `points`. With the default `checkExactPoints={true}`, the graph walks across its width in steps of 2 dp. Dp is the density-independent unit that React Native layout sizes use. At each step, it picks a point by its index in the array, as if the dates were evenly spaced, and draws that point only if its date falls on that step. The first and last points are always drawn. So:
+
+- With a few points and evenly spaced dates, the graph draws every point.
+- With many points, it drops some, and the count can change from one data set to the next.
+- With dates that aren't evenly spaced, it can drop most points, down to a straight line from the first point to the last.
+
+To keep morphs running and the line accurate:
+
+- Keep the same number of points and the same spacing between their dates, as a live feed does when it drops the oldest point for each new one.
+- Or set `checkExactPoints={false}`, which draws every point in the range at the position its date gives. Large datasets then create larger paths.
+
+When new points arrive during a morph, the next morph starts from the shape on screen, so the line doesn't jump back.
+
+## Keep the points array stable
+
+`LineGraph` rebuilds its path whenever it gets a new `points` array, even when the values are the same. Build the array once per data change, not on every render:
+
+```tsx
+import { useMemo } from 'react'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+type PriceSample = { timestamp: number; price: number }
+
+export function LivePriceGraph({ samples }: { samples: PriceSample[] }) {
+  const points: GraphPoint[] = useMemo(
+    () =>
+      samples.map((sample) => ({
+        date: new Date(sample.timestamp),
+        value: sample.price,
+      })),
+    [samples]
+  )
+
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      animated={true}
+      color="#4484B2"
+    />
+  )
+}
+```
+
+The same applies to `range`: keep the object in a constant or in `useMemo`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The line jumps to the new shape | The new points draw a different number of points | Keep the point count and date spacing, or set `checkExactPoints={false}` |
+| The line skips points or is straight | Default sampling drops points with irregular dates | Set `checkExactPoints={false}` |
+| `react-native-graph: "red" is not a valid hex color!` | `color` isn't a hex string | Pass `color` as `#rrggbb` |
+| The pan gesture, indicator or labels don't show | `animated` is missing or `false` | Set `animated={true}` |
+| The graph rebuilds its path on every render | `points` or `range` is a new object on every render | Build them with `useMemo` or keep them in state |

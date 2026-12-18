@@ -7,6 +7,7 @@ import {
 import { createRelativeLink } from 'fumadocs-ui/mdx'
 import type { Metadata } from 'next'
 import { ArticleActions } from '@/components/article-actions'
+import { VersionBanner } from '@/components/version-banner'
 import { MargeloCallout } from '@/lib/layout'
 import { absoluteUrl, site, sourceUrl } from '@/lib/site'
 import { workingVersion } from '@/lib/versions'
@@ -28,6 +29,7 @@ export default async function Page({ params }: Props) {
       tableOfContent={{ footer: <MargeloCallout /> }}
       tableOfContentPopover={{ footer: <MargeloCallout /> }}
     >
+      <VersionBanner version={version} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-2">
         {page.data.description}

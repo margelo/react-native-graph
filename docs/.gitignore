@@ -2,6 +2,7 @@
 .source/
 /content/api/
 /content/api-reflection.json
+/content/versions/*/api/
 node_modules/
 *.tsbuildinfo
 next-env.d.ts

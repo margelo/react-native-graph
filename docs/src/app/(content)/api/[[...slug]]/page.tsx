@@ -8,6 +8,7 @@ import { createRelativeLink } from 'fumadocs-ui/mdx'
 import defaultMdxComponents from 'fumadocs-ui/mdx'
 import type { Metadata } from 'next'
 import { ArticleActions } from '@/components/article-actions'
+import { VersionBanner } from '@/components/version-banner'
 import { ApiSymbolHeader } from '@/components/api-symbol-header'
 import { MargeloCallout } from '@/lib/layout'
 import { absoluteUrl, site } from '@/lib/site'
@@ -18,7 +19,7 @@ type Props = { params: Promise<{ slug?: string[] }> }
 
 export default async function Page({ params }: Props) {
   const { slug } = await params
-  const { page, source: apiSource } = resolvePage('api', slug)
+  const { page, source: apiSource, version } = resolvePage('api', slug)
 
   const MDX = page.data.body
   const isOverview = page.slugs.length === 0
@@ -42,6 +43,7 @@ export default async function Page({ params }: Props) {
       tableOfContent={{ footer: <MargeloCallout /> }}
       tableOfContentPopover={{ footer: <MargeloCallout /> }}
     >
+      <VersionBanner version={version} />
       {isOverview && <DocsTitle>{page.data.title}</DocsTitle>}
       {isOverview && (
         <DocsDescription className="mb-2">
