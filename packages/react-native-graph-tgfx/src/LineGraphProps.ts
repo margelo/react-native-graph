@@ -3,9 +3,14 @@ import type { ViewProps } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Color } from 'react-native-tgfx';
 import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
-import type { AnimatedGraphProps, GraphProps } from './core/GraphProps';
+import type {
+  AnimatedGraphProps,
+  GraphProps,
+  LineGraphSeries,
+  MultiGraphProps,
+} from './core/GraphProps';
 
-export type { GraphPoint, GraphRange };
+export type { GraphPoint, GraphRange, LineGraphSeries };
 
 export interface SelectionDotProps {
   isActive: SharedValue<boolean>;
@@ -52,6 +57,8 @@ export type AnimatedLineGraphProps = BaseLineGraphProps &
      */
     BottomAxisLabel?: () => React.ReactElement | null;
   };
+
+export interface MultiLineGraphProps extends ViewProps, MultiGraphProps {}
 
 export type LineGraphProps =
   | ({ animated: true } & AnimatedLineGraphProps)
