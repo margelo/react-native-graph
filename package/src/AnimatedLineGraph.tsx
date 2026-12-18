@@ -289,6 +289,10 @@ export function AnimatedLineGraph({
     width,
   ]);
 
+  useEffect(() => {
+    if (!shouldFillGradient) gradientPaths.value = {};
+  }, [gradientPaths, shouldFillGradient]);
+
   const gradientColors = useMemo(() => {
     if (enableFadeInMask) {
       return [

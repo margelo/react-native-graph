@@ -46,6 +46,7 @@
     "react-native-gesture-handler": "~2.32.0",
     "react-native-reanimated": "4.5.1",
     "react-native-worklets": "0.10.1",
+    "react-test-renderer": "19.2.3",
     "release-it": "^19.0.4",
     "release-please": "17.6.0",
     "turbo": "^2.5.6",
