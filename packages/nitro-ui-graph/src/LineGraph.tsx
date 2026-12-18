@@ -6,6 +6,7 @@ import {
   createGraphPathWithGradient,
   getGraphPathRange,
   getPointsInRange,
+  hasDrawableArea,
 } from './core/CreateGraphPath';
 import type { GraphProps } from './core/GraphProps';
 import { createPathMorph } from './core/MorphPaths';
@@ -71,7 +72,10 @@ export function LineGraph({
       verticalPadding: lineThickness,
       checkExactPoints,
     };
-    const { path, gradientPath } = createGraphPathWithGradient(config);
+    // Padding that leaves no drawing area flips the line, so draw nothing instead.
+    const { path, gradientPath } = createGraphPathWithGradient(
+      hasDrawableArea(config) ? config : { ...config, pointsInRange: [] }
+    );
     return { lineCommands: path, fillCommands: gradientPath };
   }, [
     points,
