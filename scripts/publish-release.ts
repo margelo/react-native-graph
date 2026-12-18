@@ -113,7 +113,7 @@ export async function publishRelease(version: string): Promise<void> {
 
 /** Require every published manifest to name this repository and its own directory.
  * npm rejects a provenance bundle whose repository URL differs from the workflow's repository.
- * @param repository GitHub owner and name, such as margelo/react-native-graph.
+ * @param repository GitHub owner and name, such as margelo/graph.
  * @throws If a package's repository URL or directory differs.
  */
 export function validateRepositoryMetadata(repository: string): void {

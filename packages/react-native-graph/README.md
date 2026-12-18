@@ -1,8 +1,8 @@
 <a href="https://margelo.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-light.png" />
-    <img alt="Nitro Modules" src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/margelo/graph/main/img/bg-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/margelo/graph/main/img/bg-light.png" />
+    <img alt="Nitro Modules" src="https://raw.githubusercontent.com/margelo/graph/main/img/bg-light.png" />
   </picture>
 </a>
 
@@ -11,7 +11,7 @@
   <h1>
     📈 <br/>
     react-native-graph <br/> <br/>
-    <img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/demo.gif" align="center" height="130">
+    <img src="https://raw.githubusercontent.com/margelo/graph/main/img/demo.gif" align="center" height="130">
   </h1>
 
 <b>Beautiful, high-performance Graphs/Charts for React Native.</b>
@@ -82,7 +82,7 @@ npx expo install react-native-graph @shopify/react-native-skia react-native-gest
 
 Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you.
 
-The [Expo example](https://github.com/margelo/react-native-graph/tree/main/example) runs in Expo Go with Expo SDK 57. Start it from its `example` directory and open it in Expo Go to try the graph without building a custom development client.
+The [Expo example](https://github.com/margelo/graph/tree/main/examples/react-native) runs in Expo Go with Expo SDK 57. Start it from its `examples/react-native` directory and open it in Expo Go to try the graph without building a custom development client.
 
 ## Usage
 
@@ -158,7 +158,7 @@ You can provide either axis in `range` and let the graph infer the other one fro
 
 ### `animated`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/change.gif" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/change.gif" align="right" height="250" />
 
 Whether to animate between data changes. Defaults to `false` when omitted.
 
@@ -176,7 +176,7 @@ Example:
 
 ### `enablePanGesture`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/pan.gif" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/pan.gif" align="right" height="250" />
 
 Whether to enable the pan gesture. Defaults to `false`.
 
@@ -212,7 +212,7 @@ Example:
 
 ### `TopAxisLabel` / `BottomAxisLabel`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/label.png" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/label.png" align="right" height="250" />
 
 Renders labels above or below the graph. Both props default to `undefined`, so no labels are rendered.
 
@@ -244,7 +244,7 @@ function PriceGraph() {
 
 ### `range`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/range.png" align="right" height="150" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/range.png" align="right" height="150" />
 
 Defines the visible range of the graph canvas. It defaults to `undefined`, which infers both axes from `points`.
 
@@ -278,7 +278,7 @@ This example shows January 2000 and sets the y-axis range to 0 through 200:
 
 ### `SelectionDot`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/selection-dot.jpeg" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/selection-dot.jpeg" align="right" height="250" />
 
 Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `null` to hide it.
 
@@ -306,11 +306,11 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](https://github.com/margelo/react-native-graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](https://github.com/margelo/graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Sponsor
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/pinkpanda.png" align="right" height="50">
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/pinkpanda.png" align="right" height="50">
 
 **react-native-graph** is sponsored by [Pink Panda](https://pinkpanda.io).
 
