@@ -2,6 +2,7 @@ export * from './SelectionDot';
 export * from './LineGraph';
 export * from './MultiLineGraph';
 export type {
+  GraphCurve,
   GraphPoint,
   LineGraphProps,
   LineGraphSeries,

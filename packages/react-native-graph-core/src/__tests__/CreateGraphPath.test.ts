@@ -528,3 +528,88 @@ it('returns empty paths when no point is in range', () => {
     gradientPath: [],
   });
 });
+
+const getLines = (commands: PathCommand[]) =>
+  getArguments(commands, PathVerb.Line);
+
+it('connects every point in order with straight segments when curve is linear', () => {
+  const points = [
+    { date: new Date(0), value: 10 },
+    { date: new Date(1_000), value: 20 },
+    { date: new Date(10_000), value: 15 },
+  ];
+
+  const path = createGraphPath({
+    pointsInRange: points,
+    range: getGraphPathRange(points),
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+    curve: 'linear',
+  });
+
+  expect(getMoves(path)).toEqual([[0, 100]]);
+  expect(getLines(path)).toEqual([
+    [10, 0],
+    [100, 50],
+  ]);
+  expect(getCubics(path)).toEqual([]);
+});
+
+it('keeps a dense spike and same-date points when curve is linear', () => {
+  const spike = Array.from({ length: 11 }, (_, index) => ({
+    date: new Date(index),
+    value: index === 1 ? 100 : 0,
+  }));
+  const config = {
+    pointsInRange: spike,
+    range: getGraphPathRange(spike),
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 4,
+    curve: 'linear' as const,
+  };
+
+  const spikeLines = getLines(createGraphPath(config));
+  expect(spikeLines).toHaveLength(spike.length - 1);
+  expect(spikeLines.some((line) => line[1] === 0)).toBe(true);
+
+  const date = new Date(0);
+  const sameDate = [1, 3, 2].map((value) => ({ date, value }));
+  const sameDatePath = createGraphPath({
+    ...config,
+    pointsInRange: sameDate,
+    range: getGraphPathRange(sameDate),
+  });
+  expect(getMoves(sameDatePath)).toEqual([[2, 100]]);
+  expect(getLines(sameDatePath)).toEqual([
+    [2, 0],
+    [2, 50],
+  ]);
+});
+
+it('fills below the linear path when a gradient is requested', () => {
+  const points = [
+    { date: new Date(0), value: 0 },
+    { date: new Date(10), value: 100 },
+  ];
+
+  const { path, gradientPath } = createGraphPathWithGradient({
+    pointsInRange: points,
+    range: getGraphPathRange(points),
+    horizontalPadding: 5,
+    verticalPadding: 5,
+    canvasHeight: 210,
+    canvasWidth: 110,
+    curve: 'linear',
+  });
+
+  expect(getLines(path)).toEqual([[105, 5]]);
+  expect(gradientPath).toEqual([
+    ...path,
+    [PathVerb.Line, 105, 215],
+    [PathVerb.Line, 5, 215],
+  ]);
+});

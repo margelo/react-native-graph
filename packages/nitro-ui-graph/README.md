@@ -28,6 +28,8 @@ import { LineGraph } from 'nitro-ui-graph'
 />
 ```
 
+`curve="linear"` connects every point with straight segments, as in `react-native-graph`. NitroUI has no pan gesture yet, so unlike there it also works with `animated`.
+
 `MultiLineGraph` draws several static lines on one shared scale, like `react-native-graph`'s. It takes `series`, `range`, `lineThickness` and `checkExactPoints`, and the same `width`, `height` and `layout` as `LineGraph`:
 
 ```tsx

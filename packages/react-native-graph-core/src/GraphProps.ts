@@ -30,6 +30,19 @@ export interface GraphProps {
   checkExactPoints?: boolean;
 }
 
+export type GraphCurve = 'bezier' | 'linear';
+
+/** Props only the static graph takes, whatever renderer draws it. */
+export interface StaticGraphProps {
+  /**
+   * How adjacent points are connected. `'linear'` draws straight segments
+   * through every point in order and ignores `checkExactPoints`.
+   *
+   * @default 'bezier'
+   */
+  curve?: GraphCurve;
+}
+
 /** One line of a `MultiLineGraph`. */
 export interface LineGraphSeries {
   /**

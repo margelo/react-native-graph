@@ -8,7 +8,7 @@ import {
   getPointsInRange,
   hasDrawableArea,
 } from './core/CreateGraphPath';
-import type { GraphProps } from './core/GraphProps';
+import type { GraphProps, StaticGraphProps } from './core/GraphProps';
 import { createPathMorph } from './core/MorphPaths';
 import type { MorphFrame, PathMorph } from './core/MorphPaths';
 import { toSvgPath } from './core/ToSvgPath';
@@ -17,6 +17,7 @@ import { getGradientFill } from './getGradientFill';
 
 export interface LineGraphProps
   extends GraphProps,
+    StaticGraphProps,
     Pick<CanvasProps, 'style' | 'composite'> {
   /**
    * Layout of the canvas, applied over `width` and `height`. The path uses numeric `width` and
@@ -56,6 +57,7 @@ export function LineGraph({
   gradientFillColors,
   lineThickness = 3,
   checkExactPoints = true,
+  curve = 'bezier',
   // The graph has a transparent background, which Android's default 'layer' composite doesn't show.
   composite = 'texture',
   layout,
@@ -72,6 +74,7 @@ export function LineGraph({
       horizontalPadding: lineThickness,
       verticalPadding: lineThickness,
       checkExactPoints,
+      curve,
     };
     // Padding that leaves no drawing area flips the line, so draw nothing instead.
     const { path, gradientPath } = createGraphPathWithGradient(
@@ -85,6 +88,7 @@ export function LineGraph({
     canvas.height,
     lineThickness,
     checkExactPoints,
+    curve,
   ]);
   const linePath = useMemo(() => toSvgPath(lineCommands), [lineCommands]);
   const fillPath = useMemo(() => toSvgPath(fillCommands), [fillCommands]);

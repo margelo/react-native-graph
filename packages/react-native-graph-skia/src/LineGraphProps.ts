@@ -5,12 +5,14 @@ import type { Color } from '@shopify/react-native-skia';
 import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
 import type {
   AnimatedGraphProps,
+  GraphCurve,
   GraphProps,
   LineGraphSeries,
   MultiGraphProps,
+  StaticGraphProps,
 } from './core/GraphProps';
 
-export type { GraphPoint, GraphRange, LineGraphSeries };
+export type { GraphCurve, GraphPoint, GraphRange, LineGraphSeries };
 
 export interface SelectionDotProps {
   isActive: SharedValue<boolean>;
@@ -36,9 +38,7 @@ interface BaseLineGraphProps extends ViewProps, GraphProps {
   enableFadeInMask?: boolean;
 }
 
-export type StaticLineGraphProps = BaseLineGraphProps & {
-  /* any static-only line graph props? */
-};
+export type StaticLineGraphProps = BaseLineGraphProps & StaticGraphProps;
 export type AnimatedLineGraphProps = BaseLineGraphProps &
   AnimatedGraphProps & {
     /**

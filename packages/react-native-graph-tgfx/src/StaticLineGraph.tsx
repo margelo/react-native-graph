@@ -26,6 +26,7 @@ export function StaticLineGraph({
   onLayout: onGraphLayout,
   style,
   checkExactPoints = true,
+  curve = 'bezier',
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
@@ -65,6 +66,7 @@ export function StaticLineGraph({
       horizontalPadding: lineThickness,
       verticalPadding: lineThickness,
       checkExactPoints,
+      curve,
     };
     if (!shouldFillGradient) {
       return {
@@ -79,6 +81,7 @@ export function StaticLineGraph({
     };
   }, [
     checkExactPoints,
+    curve,
     height,
     lineThickness,
     pathRange,

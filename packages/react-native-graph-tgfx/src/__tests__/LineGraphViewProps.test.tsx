@@ -100,6 +100,22 @@ describe('StaticLineGraph', () => {
     expect(getLastCanvasSize()).toEqual({ width: 80, height: 40 });
   });
 
+  it.each([undefined, 'linear'] as const)(
+    'builds the path with curve=%s and does not forward it',
+    (curve) => {
+      const element = renderStaticLineGraph({
+        points,
+        color: '#4484B2',
+        curve,
+      });
+
+      expect(jest.mocked(createGraphPath).mock.calls.at(-1)![0].curve).toBe(
+        curve ?? 'bezier'
+      );
+      expect(element.props).not.toHaveProperty('curve');
+    }
+  );
+
   it('does not forward gradientFillColors to the view', () => {
     const element = renderStaticLineGraph({
       points,

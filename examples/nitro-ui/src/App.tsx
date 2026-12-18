@@ -35,6 +35,7 @@ export function App() {
   );
   const [isGradientEnabled, setIsGradientEnabled] = useState(true);
   const [showMultipleLines, setShowMultipleLines] = useState(false);
+  const [isLinearCurve, setIsLinearCurve] = useState(false);
   const series = useMemo(
     () => [
       { points, color: COLOR },
@@ -67,6 +68,7 @@ export function App() {
           height={GRAPH_HEIGHT}
           color={COLOR}
           animated
+          curve={isLinearCurve ? 'linear' : 'bezier'}
           gradientFillColors={
             isGradientEnabled ? [`${COLOR}5D`, `${COLOR}00`] : undefined
           }
@@ -94,6 +96,11 @@ export function App() {
           label={showMultipleLines ? 'Single line' : 'Multiple lines'}
           color={textColor}
           onTap={() => setShowMultipleLines((enabled) => !enabled)}
+        />
+        <Button
+          label={isLinearCurve ? 'Bezier curve' : 'Linear curve'}
+          color={textColor}
+          onTap={() => setIsLinearCurve((enabled) => !enabled)}
         />
       </View>
     </View>
