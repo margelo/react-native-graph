@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-graph",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "description": "📈 Beautiful, high-performance line graphs for NitroUI",
   "license": "MIT",
   "repository": {
@@ -32,7 +32,7 @@
     "typecheck": "bun --cwd ../../examples/nitro-ui run typecheck"
   },
   "dependencies": {
-    "nitro-ui-graph-tgfx": "2.0.0-alpha.0"
+    "nitro-ui-graph-tgfx": "2.0.0-alpha.1"
   },
   "peerDependencies": {
     "nitro-ui-core": ">=0.6.1",
