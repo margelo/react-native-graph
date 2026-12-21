@@ -6,17 +6,11 @@
   </picture>
 </a>
 
-<div align="center">
+<br />
 
-  <h1>
-    📈 <br/>
-    react-native-graph <br/> <br/>
-    <img src="./img/demo.gif" align="center" height="130">
-  </h1>
+Beautiful, high-performance Graphs/Charts for React Native.
 
-<b>Beautiful, high-performance Graphs/Charts for React Native.</b>
-
-</div>
+<img src="./img/demo.gif" height="130" />
 
 ## About
 
