@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/margelo/react-native-graph/compare/v1.6.0...v1.6.1) (2026-12-21)
+
+
+### 📚 Documentation
+
+* add Margelo banners to the READMEs ([#229](https://github.com/margelo/react-native-graph/issues/229)) ([ecfce0a](https://github.com/margelo/react-native-graph/commit/ecfce0a5f8bd1cfd9d5a8b9569861e9675e0ea07))
+
 ## [1.6.0](https://github.com/margelo/react-native-graph/compare/v1.5.0...v1.6.0) (2026-12-18)
 
 

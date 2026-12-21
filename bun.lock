@@ -65,7 +65,7 @@
     },
     "package": {
       "name": "react-native-graph",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "peerDependencies": {
         "@shopify/react-native-skia": ">=0.1.233",
         "react": "*",
