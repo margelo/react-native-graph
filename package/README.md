@@ -1,8 +1,8 @@
 <a href="https://margelo.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-light.png" />
-    <img alt="Nitro Modules" src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="react-native-graph" src="./.github/assets/banner-light.png" />
   </picture>
 </a>
 
