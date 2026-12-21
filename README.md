@@ -1,22 +1,16 @@
 <a href="https://margelo.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./img/bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./img/bg-light.png" />
-    <img alt="Nitro Modules" src="./img/bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="graph" src="./.github/assets/banner-light.png" />
   </picture>
 </a>
 
-<div align="center">
+<br />
 
-  <h1>
-    📈 <br/>
-    react-native-graph <br/> <br/>
-    <img src="./img/demo.gif" align="center" height="130">
-  </h1>
+Beautiful, high-performance Graphs/Charts for React Native.
 
-<b>Beautiful, high-performance Graphs/Charts for React Native.</b>
-
-</div>
+<img src="./img/demo.gif" height="130" />
 
 ## About
 
