@@ -1,3 +1,11 @@
+<a href="https://margelo.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="react-native-graph-skia" src="./.github/assets/banner-light.png" />
+  </picture>
+</a>
+
 # react-native-graph-skia
 
 The Skia renderer for [`react-native-graph`](https://www.npmjs.com/package/react-native-graph), drawn with [`@shopify/react-native-skia`](https://github.com/Shopify/react-native-skia). `react-native-graph` re-exports it, so most apps install `react-native-graph` and never import this package directly.

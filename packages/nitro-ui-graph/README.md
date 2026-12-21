@@ -1,3 +1,11 @@
+<a href="https://margelo.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="nitro-ui-graph" src="./.github/assets/banner-light.png" />
+  </picture>
+</a>
+
 # nitro-ui-graph
 
 Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its path math with [`react-native-graph`](https://github.com/margelo/react-native-graph#readme).

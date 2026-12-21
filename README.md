@@ -1,8 +1,8 @@
 <a href="https://margelo.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./img/bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./img/bg-light.png" />
-    <img alt="Nitro Modules" src="./img/bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="graph" src="./.github/assets/banner-light.png" />
   </picture>
 </a>
 
