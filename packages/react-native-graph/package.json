@@ -1,6 +1,6 @@
 {
   "name": "react-native-graph",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "description": "📈 Beautiful, high-performance Graphs and Charts for React Native",
   "main": "./lib/module/index.js",
   "types": "./src/index.ts",
@@ -60,7 +60,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "react-native-graph-skia": "2.0.0-alpha.0"
+    "react-native-graph-skia": "2.0.0-alpha.1"
   },
   "react-native-builder-bob": {
     "source": "src",

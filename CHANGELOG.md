@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0-alpha.1](https://github.com/margelo/react-native-graph/compare/v2.0.0-alpha.0...v2.0.0-alpha.1) (2026-12-21)
+
+
+### 📚 Documentation
+
+* add Margelo banners to the READMEs ([#226](https://github.com/margelo/react-native-graph/issues/226)) ([52c62a2](https://github.com/margelo/react-native-graph/commit/52c62a26980e18bc798488661538fe5b68df6a04))
+
 ## [2.0.0-alpha.0](https://github.com/margelo/react-native-graph/compare/v1.5.0...v2.0.0-alpha.0) (2026-12-18)
 
 
