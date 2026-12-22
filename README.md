@@ -14,7 +14,7 @@ Beautiful, high-performance Graphs/Charts for React Native.
 
 ## About
 
-**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
+**graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
 
 - 🏎️ Faster and smoother than react-native-svg graphs
 - ⚡️ Native path interpolation in Skia
@@ -42,7 +42,7 @@ yarn add <a href="https://github.com/software-mansion/react-native-gesture-handl
 yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a>
 </pre>
 
-react-native-graph needs these peer dependencies:
+`react-native-graph` needs these peer dependencies:
 
 | Package                        | Supported versions   |
 | ------------------------------ | -------------------- |
@@ -50,14 +50,14 @@ react-native-graph needs these peer dependencies:
 | `react-native-gesture-handler` | 2.5.0 or later       |
 | `react-native-reanimated`      | 3 or 4               |
 
-react-native-graph imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
+`react-native-graph` imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
 
 ### Reanimated 3 or 4
 
 - **Reanimated 4** requires the New Architecture and [react-native-worklets](https://github.com/software-mansion/react-native-reanimated/tree/main/packages/react-native-worklets). Install the Worklets version that your Reanimated version lists, and add `react-native-worklets/plugin` to your Babel config.
 - **Reanimated 3** does not use react-native-worklets. Add `react-native-reanimated/plugin` to your Babel config.
 
-react-native-graph does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
+`react-native-graph` does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
 
 ### Gesture Handler root view
 
@@ -83,9 +83,21 @@ Let Expo pick the versions that match your SDK:
 npx expo install react-native-graph @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
 ```
 
-Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you.
+Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. `react-native-graph` works in Expo Go with Expo SDK 57.
 
-The [Expo example](./example/) runs in Expo Go with Expo SDK 57. Start it from its `example` directory and open it in Expo Go to try the graph without building a custom development client.
+The [Expo example](./examples/react-native/) also draws with the tgfx renderer, a native module that Expo Go doesn't include, so it runs as a development build: start it with `expo run:ios` or `expo run:android` from `examples/react-native`.
+
+### Choosing a renderer
+
+`react-native-graph` draws with [Skia](https://github.com/wcandillon/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
+
+```tsx
+import { LineGraph } from 'react-native-graph-tgfx';
+```
+
+Pick tgfx if your app already ships react-native-tgfx, or Skia for Expo Go and web support. A custom `SelectionDot` draws with the renderer's own elements, Skia's or tgfx's.
+
+For [NitroUI](https://github.com/margelo/nitro-ui) apps, use [`nitro-ui-graph`](https://www.npmjs.com/package/nitro-ui-graph). It draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter.
 
 ## Usage
 
@@ -122,8 +134,12 @@ function App() {
 | `points`                  | `GraphPoint[]`                             | None. Required.                                    | Always            | The points to draw. Each point contains a numeric `value` and a `Date`. The graph scales to fit them unless `range` overrides an axis. |
 | `color`                   | `string`                                   | None. Required.                                    | Always            | The graph line color.                                                                                                                  |
 | `checkExactPoints`        | `boolean`                                  | `true`                                             | Always            | Samples points to limit path density. Set to `false` to use every point at its date-derived horizontal position. Large datasets create larger paths. |
+| `curve`                   | `'bezier' \| 'linear'`                     | `'bezier'`                                         | `animated={false}` | Connects points with smooth Bézier curves or straight segments. `'linear'` draws every point in order and ignores `checkExactPoints`. |
+| `tickMarks`               | `Date[]`                                   | `undefined`. No tick marks are drawn.              | Always            | Draws a short tick at the bottom edge of the graph for each date, on the same padded time axis as the line. Dates outside the x range are skipped. |
 | `range`                   | `GraphRange`                               | `undefined`. Both axes are inferred from `points`. | Always            | Overrides all or part of the visible x-axis and y-axis ranges.                                                                         |
-| `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | `animated={true}` | Colors for the vertical gradient below the graph line.                                                                                 |
+| `lineColors`              | `Color[]`                                  | `undefined`. The line uses `color`.                | Always            | Colors for a horizontal gradient along the graph line. The selection dot and indicator keep `color`.                                   |
+| `gridLines`               | `GraphGridLines`                           | `undefined`. No grid lines are drawn.              | Always            | Draws evenly spaced grid lines behind the graph line, inside the plot area after padding. |
+| `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | Always            | Colors for the vertical gradient below the graph line.                                                                                 |
 | `lineThickness`           | `number`                                   | `3`                                                | Always            | The graph line width in points.                                                                                                        |
 | `enableFadeInMask`        | `boolean`                                  | `false`                                            | Always            | Fades in the start of the graph line.                                                                                                  |
 | `enablePanGesture`        | `boolean`                                  | `false`                                            | `animated={true}` | Lets the user press and scrub through graph points.                                                                                    |
@@ -133,7 +149,7 @@ function App() {
 | `onPointSelected`         | `(point: GraphPoint) => void`              | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing reaches a different point.                                                                                       |
 | `onGestureEnd`            | `() => void`                               | `undefined`. No callback runs.                     | `animated={true}` | Called when scrubbing ends.                                                                                                            |
 | `SelectionDot`            | `ComponentType<SelectionDotProps> \| null` | Built-in `SelectionDot`                            | `animated={true}` | Renders the current scrub position. Pass `null` to hide it.                                                                            |
-| `selectionDotShadowColor` | `string`                                   | `#333333`                                          | `animated={true}` | Colors the halo around the built-in selection dot. Custom `SelectionDot` components don't receive it.                                 |
+| `selectionDotShadowColor` | `string`                                   | `#333333`                                          | `animated={true}` | Colors the halo around the built-in selection dot. Custom `SelectionDot` components receive it as `shadowColor`.                       |
 | `horizontalPadding`       | `number`                                   | `10` when the indicator is enabled, otherwise `0`  | `animated={true}` | Adds space to both horizontal edges of the drawing area.                                                                               |
 | `verticalPadding`         | `number`                                   | The value of `lineThickness`                       | `animated={true}` | Adds space to both vertical edges of the drawing area.                                                                                 |
 | `enableIndicator`         | `boolean`                                  | `false`                                            | `animated={true}` | Shows an indicator at the last graph point.                                                                                            |
@@ -157,6 +173,25 @@ interface GraphRange {
 
 You can provide either axis in `range` and let the graph infer the other one from `points`.
 
+```ts
+interface GraphGridLines {
+  horizontal?: number; // default 0, capped at 100
+  vertical?: number; // default 0, capped at 100
+  color?: string; // default 'rgba(128, 128, 128, 0.3)'
+  thickness?: number; // default 1
+}
+```
+
+`horizontal` and `vertical` lines split the plot area into `count + 1` equal sections, so lines never sit on the canvas edges. Grid lines don't change gestures or follow axis labels.
+
+```jsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  gridLines={{ horizontal: 4, vertical: 5, color: '#88888855' }}
+/>
+```
+
 ## Prop examples
 
 ### `animated`
@@ -173,6 +208,16 @@ Example:
 
 ```jsx
 <LineGraph points={priceHistory} animated={true} color="#4484B2" />
+```
+
+---
+
+### `curve`
+
+How the static graph connects adjacent points. Defaults to `'bezier'`. Set it to `'linear'` to draw a straight segment between each point in order, without smoothing or sampling, so every measured value stays on the line. Only available with `animated={false}`.
+
+```jsx
+<LineGraph points={priceHistory} animated={false} curve="linear" color="#4484B2" />
 ```
 
 ---
@@ -197,6 +242,8 @@ The pan gesture can be configured using these props:
 
 - `panGestureHorizontalSlop` starts the gesture as soon as the finger moves this many points sideways, without a hold. If the finger moves this far vertically first, the gesture fails so a parent vertical `ScrollView` can scroll. When set, `panGestureDelay` is ignored.
 
+- `persistSelectedDot` keeps the selection dot and the line fade at the last selected point after the user releases the graph, instead of jumping back to the end. The end indicator stays hidden while the dot is shown. `onGestureEnd` still fires on release, and `onPointSelected` fires only while panning, so keep the selected point's label when the gesture ends. When `points`, `range` or the layout change, the dot moves onto the same point, or clears once that point is no longer in the graph. Defaults to `false`.
+
 Example:
 
 ```jsx
@@ -212,6 +259,18 @@ Example:
 ```
 
 ---
+
+### `lineColors`
+
+Draws the line as a horizontal gradient. `color` stays required for the selection dot and indicator. The fade-in mask, the pan gesture dimming and `gradientFillColors` keep working.
+
+```jsx
+<LineGraph
+  points={priceHistory}
+  color="#6a7ee7"
+  lineColors={['#e7716a', '#6a7ee7', '#6ae7a8']}
+/>
+```
 
 ### `TopAxisLabel` / `BottomAxisLabel`
 
@@ -279,6 +338,25 @@ This example shows January 2000 and sets the y-axis range to 0 through 200:
 
 ---
 
+### `tickMarks`
+
+Draws short tick marks along the bottom edge of the graph at the dates you pass. They use the graph's time axis and padding, so a tick lines up with the point at the same date. You choose the dates, for example one per week or month:
+
+```jsx
+<LineGraph
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  tickMarks={[
+    new Date('2000-01-01T00:00:00.000Z'),
+    new Date('2000-01-08T00:00:00.000Z'),
+    new Date('2000-01-15T00:00:00.000Z'),
+  ]}
+/>
+```
+
+---
+
 ### `SelectionDot`
 
 <img src="./img/selection-dot.jpeg" align="right" height="250" />
@@ -287,7 +365,7 @@ Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `nul
 
 > Requires `animated` and `enablePanGesture` to be `true`.
 
-A custom selection-dot component receives these props from `LineGraph`. They are all required and have no defaults when you render `SelectionDot` directly.
+A custom selection-dot component receives these props from `LineGraph`. All except `shadowColor` are required and have no defaults when you render `SelectionDot` directly.
 
 | Prop            | Type                   | Default         | Description                                                 |
 | --------------- | ---------------------- | --------------- | ----------------------------------------------------------- |
@@ -296,6 +374,7 @@ A custom selection-dot component receives these props from `LineGraph`. They are
 | `lineThickness` | `number \| undefined`  | None. Required. | The resolved graph line width when supplied by `LineGraph`. |
 | `circleX`       | `SharedValue<number>`  | None. Required. | The selected point's x-coordinate.                          |
 | `circleY`       | `SharedValue<number>`  | None. Required. | The selected point's y-coordinate.                          |
+| `shadowColor`   | `string \| undefined`  | `undefined`     | The `selectionDotShadowColor` passed to `LineGraph`.        |
 
 Example:
 
@@ -309,15 +388,55 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](./example/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](./examples/react-native/src/components/CustomSelectionDot.tsx).
+
+## Multiple lines
+
+`MultiLineGraph` draws several static lines on one canvas. Every series shares one scale that covers the dates and values of all series, so lines with different time or value ranges line up. Empty series draw nothing. `range` overrides the shared scale, like on `LineGraph`.
+
+Each series takes its own `color`, and optionally its own `lineThickness` and `enableFadeInMask`. The graph's `lineThickness` is the default for series without their own, and its `checkExactPoints` applies to every series.
+
+`MultiLineGraph` is not animated and has no pan gesture or selection dot. `react-native-graph-tgfx` exports it with the same props.
+
+```jsx
+import { MultiLineGraph } from 'react-native-graph';
+
+<MultiLineGraph
+  style={{ width: '100%', aspectRatio: 1.4 }}
+  series={[
+    { points: priceHistory, color: '#4484B2' },
+    { points: averageHistory, color: '#E7A36A', lineThickness: 2 },
+  ]}
+/>
+```
+
+## Placing views at a value
+
+`getYForValue` returns the y coordinate of a value on the graph canvas, measured from its top edge. Use it to draw your own lines or labels at a value, such as the minimum and maximum:
+
+```tsx
+import { getYForValue, LineGraph } from 'react-native-graph';
+
+const maxY = getYForValue({
+  value: Math.max(...points.map((point) => point.value)),
+  points,
+  range,
+  canvasHeight,
+  verticalPadding: 3,
+});
+```
+
+Pass the same `points` and `range` as the graph, the canvas height from `onLayout`, and the graph's `verticalPadding`, which defaults to `lineThickness`. The height is rounded to whole points, as the graph rounds the height it measures. For the point at an index, pass `points[index].value`. The canvas does not include the rows for `TopAxisLabel` and `BottomAxisLabel`.
+
+The result is where the graph places the data point. The drawn line is smoothed, so it can pass slightly above or below that coordinate, especially at sharp peaks.
 
 ## Community Discord
 
-[Join the Margelo Community Discord](https://discord.gg/6CSHz2qAvA) to chat about react-native-graph or other Margelo libraries.
+[Join the Margelo Community Discord](https://discord.gg/6CSHz2qAvA) to chat about graph or other Margelo libraries.
 
 ## Adopting at scale
 
-react-native-graph was built at Margelo, an elite app development agency. For enterprise support or other business inquiries, contact us at <a href="mailto:hello@margelo.com?subject=Adopting react-native-graph at scale">hello@margelo.com</a>!
+graph was built at Margelo, an elite app development agency. For enterprise support or other business inquiries, contact us at <a href="mailto:hello@margelo.com?subject=Adopting graph at scale">hello@margelo.com</a>!
 
 ## Thanks
 

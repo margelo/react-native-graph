@@ -5,15 +5,20 @@ import {
   prereleaseIdentifiers,
 } from './release-plan.ts';
 
-/** The published library and its workspace directory. */
-export const releasePackage = 'react-native-graph';
-export const packageDirectory = 'package';
+/** Packages published together, in dependency order. Each package lives in packages/<name>. */
+export const releasePackages = [
+  'react-native-graph-skia',
+  'react-native-graph-tgfx',
+  'react-native-graph',
+  'nitro-ui-graph-tgfx',
+  'nitro-ui-graph',
+];
 
 /** Select the channel without moving latest backwards on maintenance releases.
  * Prereleases use their named identifiers without the trailing number, so 2.0.0-beta.2 uses beta.
- * Versions older than latest use maintenance-MAJOR.MINOR.
+ * Versions older than any package's latest use maintenance-MAJOR.MINOR.
  * @param version Exact version to publish.
- * @returns The npm distribution tag.
+ * @returns The distribution tag shared by all packages.
  * @throws If a prerelease has no channel name, or on unavailable or malformed npm registry metadata.
  */
 export async function distributionTag(version: string): Promise<string> {
@@ -26,84 +31,107 @@ export async function distributionTag(version: string): Promise<string> {
       );
     return name;
   }
-  const latest = await registry(`${releasePackage}/latest`, true);
-  if (
-    typeof latest?.version === 'string' &&
-    compareVersions(latest.version, version) > 0
-  ) {
-    return `maintenance-${major}.${minor}`;
+  for (const name of releasePackages) {
+    const latest = await registry(`${name}/latest`, true);
+    if (
+      typeof latest?.version === 'string' &&
+      compareVersions(latest.version, version) > 0
+    ) {
+      return `maintenance-${major}.${minor}`;
+    }
   }
   return 'latest';
 }
 
-/** Check whether the version is already on npm, as on a retry.
- * An existing version must record the selected release commit in its gitHead metadata.
- * @throws If the version already exists from another commit, or the registry is unavailable.
+/** Check whether a package's latest npm tag points to a stable version.
+ * @param name Package name.
+ * @returns False when the package has no latest tag, or it points to a prerelease or to 0.0.0, the placeholder that reserved the name.
+ * @throws On unavailable or malformed npm registry metadata.
  */
-export async function isPublished(
-  version: string,
-  commit: string
-): Promise<boolean> {
-  parseVersion(version);
-  const metadata = await registry(`${releasePackage}/${version}`, true);
-  if (!metadata) return false;
-  if (metadata.gitHead !== commit)
-    throw new Error(
-      `${releasePackage}@${version} belongs to a different commit.`
-    );
-  console.log(
-    `${releasePackage}@${version} already published from this commit.`
+export async function hasStableRelease(name: string): Promise<boolean> {
+  const latest = await registry(`${name}/latest`, true);
+  return (
+    typeof latest?.version === 'string' &&
+    latest.version !== '0.0.0' &&
+    !prereleaseIdentifiers(latest.version).length
   );
-  return true;
 }
 
-/** Check the package's trusted publisher before publishing.
- * The OIDC exchange token is used only for this check and is never logged or stored.
- * @throws If GitHub OIDC or the trusted publisher is unavailable.
+/** Find packages that still need publication after checking existing versions.
+ * Existing versions must record the selected release commit in their gitHead metadata.
+ * @returns Unpublished package names, in dependency order.
+ * @throws If a version already exists from another commit, or the registry is unavailable.
  */
-export async function checkTrustedPublisher(): Promise<void> {
+export async function pendingPackages(
+  version: string,
+  commit: string
+): Promise<string[]> {
+  parseVersion(version);
+  const pending: string[] = [];
+  for (const name of releasePackages) {
+    const metadata = await registry(`${name}/${version}`, true);
+    if (!metadata) {
+      pending.push(name);
+      continue;
+    }
+    if (metadata.gitHead !== commit)
+      throw new Error(`${name}@${version} belongs to a different commit.`);
+    console.log(`${name}@${version} already published from this commit.`);
+  }
+  return pending;
+}
+
+/** Check every pending package's trusted publisher before any package is published.
+ * OIDC exchange tokens are used only for this check and are never logged or stored.
+ * @throws If GitHub OIDC or a package's trusted publisher is unavailable.
+ */
+export async function checkTrustedPublishers(
+  packages: string[]
+): Promise<void> {
   const { ACTIONS_ID_TOKEN_REQUEST_URL, ACTIONS_ID_TOKEN_REQUEST_TOKEN } =
     process.env;
+  if (!packages.length) return;
   if (!ACTIONS_ID_TOKEN_REQUEST_URL || !ACTIONS_ID_TOKEN_REQUEST_TOKEN)
     throw new Error('GitHub OIDC is unavailable.');
-  const url = new URL(ACTIONS_ID_TOKEN_REQUEST_URL);
-  url.searchParams.set('audience', 'npm:registry.npmjs.org');
-  const identity = await fetch(url, {
-    headers: { Authorization: `Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
-  });
-  if (!identity.ok) throw new Error(`OIDC request failed: ${identity.status}`);
-  const data: unknown = await identity.json();
-  if (
-    !data ||
-    typeof data !== 'object' ||
-    !('value' in data) ||
-    typeof data.value !== 'string' ||
-    !data.value
-  )
-    throw new Error('OIDC returned no token.');
-  const exchange = await fetch(
-    `https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${encodeURIComponent(
-      releasePackage
-    )}`,
-    {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${data.value}` },
-    }
-  );
-  if (!exchange.ok)
-    throw new Error(
-      `${releasePackage}: npm OIDC exchange failed (${exchange.status})`
+  for (const name of packages) {
+    const url = new URL(ACTIONS_ID_TOKEN_REQUEST_URL);
+    url.searchParams.set('audience', 'npm:registry.npmjs.org');
+    const identity = await fetch(url, {
+      headers: { Authorization: `Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+    });
+    if (!identity.ok)
+      throw new Error(`OIDC request failed: ${identity.status}`);
+    const data: unknown = await identity.json();
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('value' in data) ||
+      typeof data.value !== 'string' ||
+      !data.value
+    )
+      throw new Error('OIDC returned no token.');
+    const exchange = await fetch(
+      `https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${encodeURIComponent(
+        name
+      )}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${data.value}` },
+      }
     );
-  const result: unknown = await exchange.json();
-  if (
-    !result ||
-    typeof result !== 'object' ||
-    !('token' in result) ||
-    typeof result.token !== 'string' ||
-    !result.token
-  )
-    throw new Error(`${releasePackage}: npm returned no token.`);
-  console.log(`${releasePackage}: trusted publishing is available.`);
+    if (!exchange.ok)
+      throw new Error(`${name}: npm OIDC exchange failed (${exchange.status})`);
+    const result: unknown = await exchange.json();
+    if (
+      !result ||
+      typeof result !== 'object' ||
+      !('token' in result) ||
+      typeof result.token !== 'string' ||
+      !result.token
+    )
+      throw new Error(`${name}: npm returned no token.`);
+    console.log(`${name}: trusted publishing is available.`);
+  }
 }
 
 /** Confirm the published version records the selected commit, allowing approval and registry propagation.
@@ -111,6 +139,7 @@ export async function checkTrustedPublisher(): Promise<void> {
  * @throws After 20 minutes if the version is missing or unreadable, or at once if its commit differs.
  */
 export async function verifyPublication(
+  name: string,
   version: string,
   commit: string,
   pollMs = 5_000
@@ -121,19 +150,19 @@ export async function verifyPublication(
   while (Date.now() < deadline) {
     let metadata: Record<string, unknown> | undefined;
     try {
-      metadata = await registry(`${releasePackage}/${version}`, true);
+      metadata = await registry(`${name}/${version}`, true);
     } catch (error) {
       lastError = error;
     }
     if (metadata?.gitHead === commit) return;
     if (metadata)
       throw new Error(
-        `${releasePackage}: published commit differs from the release tag.`
+        `${name}: published commit differs from the release tag.`
       );
     await new Promise((resolve) => setTimeout(resolve, pollMs));
   }
   throw new Error(
-    `${releasePackage}: published version could not be verified. Approve its staged version on npmjs.com, then resume with release_tag.`,
+    `${name}: published version could not be verified. Approve its staged version on npmjs.com, then resume with release_tag.`,
     { cause: lastError }
   );
 }

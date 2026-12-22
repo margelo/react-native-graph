@@ -68,20 +68,40 @@ export function releasePlan(increment: string) {
   };
 }
 
-/** Verify the workspace and library versions before publication.
+/** Verify every published package version and internal dependency before publication.
  * @param version Exact version to validate.
- * @throws If a manifest version differs from the release version.
+ * @throws If a manifest or internal dependency differs from the release version.
  */
 export function validateReleaseVersions(version: string): void {
   parseVersion(version);
-  for (const path of ['package.json', 'package/package.json']) {
+  for (const [path, fields] of [
+    ['package.json', ['version']],
+    ['packages/react-native-graph-skia/package.json', ['version']],
+    ['packages/react-native-graph-tgfx/package.json', ['version']],
+    [
+      'packages/react-native-graph/package.json',
+      ['version', 'dependencies.react-native-graph-skia'],
+    ],
+    ['packages/nitro-ui-graph-tgfx/package.json', ['version']],
+    [
+      'packages/nitro-ui-graph/package.json',
+      ['version', 'dependencies.nitro-ui-graph-tgfx'],
+    ],
+  ] satisfies [string, string[]][]) {
     const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    const actual =
-      manifest && typeof manifest === 'object' && 'version' in manifest
-        ? manifest.version
-        : undefined;
-    if (actual !== version)
-      throw new Error(`${path}: version does not match ${version}`);
+    for (const field of fields) {
+      const actual = field
+        .split('.')
+        .reduce<unknown>(
+          (value, key) =>
+            value && typeof value === 'object'
+              ? Reflect.get(value, key)
+              : undefined,
+          manifest
+        );
+      if (actual !== version)
+        throw new Error(`${path}: ${field} does not match ${version}`);
+    }
   }
 }
 

@@ -1,6 +1,6 @@
-# react-native-graph
+# graph
 
-> react-native-graph draws line graphs from a list of dated points, on React Native and on NitroUI. The npm `latest` tag installs 1.6, which the docs at /docs and /api cover. 2.0 is in alpha: install it with the `alpha` tag, and read its docs at /docs/2.0-alpha and /api/2.0-alpha.
+> graph draws line graphs from a list of dated points, on React Native and on NitroUI. The npm `latest` tag of `react-native-graph` installs 1.6, which the docs at /docs and /api cover. 2.0 is in alpha: install it with the `alpha` tag, and read its docs at /docs/2.0-alpha and /api/2.0-alpha.
 
 Every page is also available as Markdown: put `/markdown` in front of its path, for example [/markdown/docs](/markdown/docs).
 

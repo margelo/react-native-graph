@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - v2
   pull_request:
     branches:
       - main
+      - v2
   merge_group:
     types:
       - checks_requested
@@ -98,14 +100,40 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build example for Web on older release tags
-        if: ${{ inputs.resume && hashFiles('example/scripts/smoke-web.mjs') == '' }}
+        if: ${{ inputs.resume && hashFiles('examples/react-native/scripts/smoke-web.mjs') == '' }}
         run: bun example expo export --platform web
 
       - name: Build and start example for Web
-        if: ${{ !inputs.resume || hashFiles('example/scripts/smoke-web.mjs') != '' }}
+        if: ${{ !inputs.resume || hashFiles('examples/react-native/scripts/smoke-web.mjs') != '' }}
         run: |
-          bun example export:web
-          bun example test:web
+          bun example:react-native export:web
+          bun example:react-native test:web
+
+  nitro-ui:
+    name: Typecheck NitroUI example
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.ref }}
+
+      # The example has its own lockfile and Bun version, separate from the repository root.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: examples/nitro-ui/package.json
+
+      - name: Install dependencies and generate the native projects
+        working-directory: examples/nitro-ui
+        run: bun install --frozen-lockfile
+
+      # Also typechecks the NitroUI packages, which the root workspaces leave out.
+      - name: Typecheck the example and the NitroUI packages
+        working-directory: examples/nitro-ui
+        run: bun run typecheck
 
   docs:
     name: Build documentation

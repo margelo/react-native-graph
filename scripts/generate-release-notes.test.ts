@@ -62,7 +62,7 @@ test('supplies an announcement when no custom text exists and omits an empty con
     (directory) => {
       rmSync(join(directory, 'docs/releases/v1.0.1.md'));
       const notes = generate(directory);
-      assert.match(notes, /^react-native-graph 1.0.1 is available\./);
+      assert.match(notes, /^graph 1.0.1 is available\./);
       assert.match(notes, /\n\n---\n\n## \[1.0.1\]/);
       assert.doesNotMatch(notes, /New Contributors|No new contributors/);
     }

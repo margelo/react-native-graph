@@ -1,0 +1,44 @@
+{
+  "name": "nitro-ui-graph-tgfx",
+  "version": "2.0.0-alpha.1",
+  "description": "📈 Line graphs for NitroUI, drawn with TGFX",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "directory": "packages/nitro-ui-graph-tgfx"
+  },
+  "author": "Christoph Pader",
+  "bugs": {
+    "url": "https://github.com/margelo/react-native-graph/issues"
+  },
+  "homepage": "https://graph.margelo.com",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "!src/__tests__",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "materialize": "node ../react-native-graph-core/scripts/sync-core.mjs",
+    "prepack": "node ../react-native-graph-core/scripts/sync-core.mjs",
+    "prepublishOnly": "node ../react-native-graph-core/scripts/sync-core.mjs",
+    "typecheck": "bun --cwd ../../examples/nitro-ui run typecheck",
+    "test": "node --test src/__tests__/*.test.ts"
+  },
+  "peerDependencies": {
+    "nitro-ui-core": ">=0.6.1",
+    "nitro-ui-tgfx": ">=0.5.0",
+    "react": ">=19.2.0"
+  }
+}
