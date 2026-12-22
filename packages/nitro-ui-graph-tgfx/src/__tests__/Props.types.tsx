@@ -33,7 +33,7 @@ const props: LineGraphProps = {
 export const graph = <LineGraph {...props} />;
 export const animatedGraph = <LineGraph {...props} animated />;
 export const linearGraph = <LineGraph {...props} curve="linear" />;
-// NitroUI has no pan gesture, so the curve works on animated graphs too.
+// Unlike react-native-graph, the curve also works on animated graphs, which can scrub it too.
 export const animatedLinearGraph = (
   <LineGraph {...props} animated curve="linear" />
 );
@@ -75,26 +75,45 @@ export const maxY: number = getYForValue({
 
 function print(): void {}
 
-// Scrubbing needs touch locations from margelo/nitro-ui#1108, so the graph takes no props for it yet.
-// @ts-expect-error
-export const panGraph = <LineGraph {...props} enablePanGesture />;
-// @ts-expect-error
+export const panGraph = (
+  <LineGraph
+    {...props}
+    animated
+    enablePanGesture
+    panGestureHorizontalSlop={20}
+    persistSelectedDot
+    onPointSelected={(point) => point.date.getTime()}
+    onGestureStart={print}
+    onGestureEnd={print}
+    enableIndicator
+    indicatorPulsating
+    enableFadeInMask
+    selectionDotShadowColor="#4484B2"
+  />
+);
 export const dotGraph = <LineGraph {...props} SelectionDot={CustomDot} />;
-// @ts-expect-error
-export const callbackGraph = <LineGraph {...props} onGestureEnd={print} />;
+export const dotlessGraph = <LineGraph {...props} SelectionDot={null} />;
+// @ts-expect-error The graph reports plain points, not shared values.
+export const sharedValueCallback = (
+  <LineGraph
+    {...props}
+    onPointSelected={(point: { value: { value: number } }) => point}
+  />
+);
 
 // A custom dot gets plain values and draws around (0, 0).
 export function CustomDot({
   isActive,
   color,
   lineThickness,
+  shadowColor,
 }: SelectionDotProps): React.ReactElement {
   return (
     <Circle
       cx={0}
       cy={0}
       r={lineThickness * 2}
-      color={color}
+      color={shadowColor ?? color}
       visible={isActive}
     />
   );

@@ -13,13 +13,11 @@ Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its pa
 `nitro-ui-graph` draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter, which it re-exports. TGFX is the only renderer for NitroUI so far.
 
 > [!NOTE]
-> This package is in development. It draws a static graph, or morphs the line and the gradient fill to new points with `animated`. The other animations, the pan gesture, the selection dot, and the end indicator aren't supported yet. See [#154](https://github.com/margelo/react-native-graph/issues/154).
->
-> `SelectionDot` and `SelectionDotProps` define the dot that will mark the selected point. A custom dot gets plain values and draws around (0, 0), because the graph moves it. The graph can't show it until NitroUI reports touch locations ([margelo/nitro-ui#1108](https://github.com/margelo/nitro-ui/pull/1108)).
+> This package is in development. `TopAxisLabel` and `BottomAxisLabel` aren't supported: lay out NitroUI views above and below the graph instead. See [#154](https://github.com/margelo/react-native-graph/issues/154).
 
 ## Installation
 
-Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI 0.6.1 app or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
+Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI app whose gestures report touch locations ([margelo/nitro-ui#1108](https://github.com/margelo/nitro-ui/pull/1108)). It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
 
 ## Usage
 
@@ -36,11 +34,34 @@ import { LineGraph } from 'nitro-ui-graph'
 />
 ```
 
-`curve="linear"` connects every point with straight segments, as in `react-native-graph`. NitroUI has no pan gesture yet, so unlike there it also works with `animated`.
+`curve="linear"` connects every point with straight segments, as in `react-native-graph`. Unlike there, it also works with `animated` and the pan gesture.
+
+### Scrubbing
+
+`enablePanGesture` lets the user scrub the graph, with the same props as `react-native-graph`: `onPointSelected`, `onGestureStart`, `onGestureEnd`, `panGestureDelay`, `panGestureHorizontalSlop`, `persistSelectedDot`, `SelectionDot` and `selectionDotShadowColor`. While the user scrubs, a dot follows the line under the finger and the line after it dims. `enableIndicator` and `indicatorPulsating` draw the dot at the end of the line, and `enableFadeInMask` fades the line in.
+
+```tsx
+<LineGraph
+  points={points}
+  width={360}
+  height={300}
+  color="#4484B2"
+  animated
+  enablePanGesture
+  enableIndicator
+  onPointSelected={(point) => setSelectedPoint(point)}
+/>
+```
+
+These work on static graphs too. A few behave differently from `react-native-graph`:
+
+- `panGestureHorizontalSlop` starts the gesture on a drag that is more horizontal than vertical, leaving vertical drags to a parent scroll view. NitroUI starts drags at the platform's own distance, so the number doesn't change how far the finger has to move.
+- A custom `SelectionDot` gets plain values instead of shared values, and draws around (0, 0) because the graph moves it. Its `isActive` is `true` while the dot shows.
+- The graph pads the line by `lineThickness` on each side, or by the indicator's size with `enableIndicator`. Set `horizontalPadding` and `verticalPadding` to change it.
 
 `lineColors` draws the line as a horizontal gradient, `gridLines` draws grid lines behind the line, and `tickMarks` draws a tick at the bottom edge for each date, as in `react-native-graph`.
 
-`getYForValue` returns where the graph places a value, measured from the top of the canvas, as in `react-native-graph`. Pass the graph's `height` as `canvasHeight` and its `lineThickness` as `verticalPadding`.
+`getYForValue` returns where the graph places a value, measured from the top of the canvas, as in `react-native-graph`. Pass the graph's `height` as `canvasHeight` and its `verticalPadding`, which defaults to `lineThickness`.
 
 `MultiLineGraph` draws several static lines on one shared scale, like `react-native-graph`'s. It takes `series`, `range`, `lineThickness` and `checkExactPoints`, and the same `width`, `height` and `layout` as `LineGraph`:
 
