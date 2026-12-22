@@ -1,14 +1,18 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { Application, Comment, Converter } from 'typedoc'
+import { Application, Comment, Converter, ReflectionKind } from 'typedoc'
 import {
   MarkdownPageEvent,
   MarkdownRendererEvent,
   MarkdownTheme,
   MemberRouter,
 } from 'typedoc-plugin-markdown'
-import { addPackageIntro } from './api-package-intros.mjs'
+import {
+  addPackageIntro,
+  description,
+  overview,
+} from './api-package-intros.mjs'
 import { getSection, shapeApiReference } from './api-reference-model.mjs'
 import {
   getRepositorySourceUrl,
@@ -17,22 +21,6 @@ import {
   repositoryUrl,
   resolveSourcePath,
 } from './site-repository.mjs'
-
-const overview = `This reference is generated from the TypeScript source of the graph packages.
-
-On React Native:
-
-- \`react-native-graph\` re-exports \`react-native-graph-skia\`, so both have the same exports.
-- \`react-native-graph-skia\` draws the graph with Skia.
-- \`react-native-graph-tgfx\` draws the graph with TGFX.
-
-On NitroUI:
-
-- \`nitro-ui-graph\` re-exports \`nitro-ui-graph-tgfx\`, which draws the graph with TGFX.
-
-Start with [LineGraphProps](/api/react-native-graph/props/LineGraphProps) for the props of a graph, or read [Getting started](/docs) to set one up.
-
-`
 
 export function load(app) {
   app.renderer.defineTheme('graph-markdown', GraphMarkdownTheme)
@@ -74,12 +62,16 @@ export function load(app) {
     100, // Before TypeDoc sorts and groups the symbols.
   )
 
+  // TypeDoc names a one-package project, such as 1.x, after its package. The overview and breadcrumb rewrites below expect the configured name.
+  app.renderer.on(MarkdownRendererEvent.BEGIN, (event) => {
+    event.project.name = app.options.getValue('name')
+  })
+
   app.renderer.on(MarkdownPageEvent.BEGIN, (page) => {
     page.frontmatter = { ...page.frontmatter, title: page.model.name }
 
     if (page.model === page.project) {
-      page.frontmatter.description =
-        'Generated TypeScript reference for react-native-graph on React Native and nitro-ui-graph on NitroUI.'
+      page.frontmatter.description = description
     }
   })
 
@@ -133,15 +125,21 @@ export function load(app) {
 
   app.renderer.on(MarkdownRendererEvent.END, (event) => {
     addRelatedTypes(event.outputDirectory)
-    for (const child of event.project.children ?? []) {
+    const packages = (event.project.children ?? []).filter((child) =>
+      child.kindOf(ReflectionKind.Module),
+    )
+    // A release with one package, such as 1.x, lists its exports at the top level.
+    const containers = packages.length > 0 ? packages : [event.project]
+    for (const container of containers) {
+      const folder = container === event.project ? '' : container.name
       writeFileSync(
-        join(event.outputDirectory, child.name, 'meta.json'),
+        join(event.outputDirectory, folder, 'meta.json'),
         JSON.stringify(
           {
-            title: child.name,
+            title: container.name,
             pages: [
               'index',
-              ...child.groups.map(({ title }) => title.toLowerCase()),
+              ...container.groups.map(({ title }) => title.toLowerCase()),
             ],
           },
           null,

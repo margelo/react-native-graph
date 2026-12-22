@@ -6,6 +6,7 @@ import {
   ReflectionFlag,
   ReflectionKind,
 } from 'typedoc'
+import { documentReleasedApi, helperTypes } from './api-release-docs.mjs'
 
 const everyGraph = 'Props for every graph'
 const animatedGraph = 'Props with `animated={true}`'
@@ -22,6 +23,10 @@ const components = ['LineGraph', 'MultiLineGraph']
 
 /** Shape a package's symbols for readers: what they import, grouped by what it is for. */
 export function shapeApiReference(project) {
+  const isRelease = Boolean(process.env.API_RELEASE)
+  if (isRelease) documentReleasedApi(project)
+  const hidden = isRelease ? [...components, ...helperTypes] : components
+
   const lineGraphProps = project.children?.find(
     (symbol) => symbol.name === 'LineGraphProps',
   )
@@ -29,7 +34,7 @@ export function shapeApiReference(project) {
     listVariantProps(project, lineGraphProps)
 
   for (const symbol of [...(project.children ?? [])]) {
-    if (components.includes(symbol.name)) project.removeReflection(symbol)
+    if (hidden.includes(symbol.name)) project.removeReflection(symbol)
     else setGroup(symbol, getSection(symbol))
   }
 }
@@ -46,11 +51,15 @@ function listVariantProps(project, alias) {
   delete alias.type
   alias.kind = ReflectionKind.Interface
   for (const prop of animatedProps) {
+    // 1.x accepts a fill on the static graph, but only the animated graph draws it.
+    const needsAnimated =
+      !staticByName.has(prop.name) ||
+      (process.env.API_RELEASE && prop.name === 'gradientFillColors')
     addProp(
       project,
       alias,
       staticByName.get(prop.name) ?? prop,
-      staticByName.has(prop.name) ? everyGraph : animatedGraph,
+      needsAnimated ? animatedGraph : everyGraph,
     )
   }
   for (const prop of staticProps) {

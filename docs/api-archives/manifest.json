@@ -10,5 +10,76 @@
     "files": 65,
     "pages": 61
   },
-  "releases": []
+  "releases": [
+    {
+      "version": "1.6.x",
+      "tag": "v1.6.1",
+      "package": "package",
+      "commit": "3bfe6bca978dc8c987871530da6a6ad820f6cd6d",
+      "sha256": "e9e1439006b264c95f4f1c812b9ca766418d08e34565b2b6f81e04ee0dc8887b",
+      "bytes": 2825,
+      "files": 8,
+      "pages": 7
+    },
+    {
+      "version": "1.5.x",
+      "tag": "v1.5.0",
+      "package": "package",
+      "commit": "ed17b3dbde56bf512f33f2f6f06cc2476e4189b6",
+      "sha256": "6dfcc20654ff51b53ff2dda8e57507b27e98a23bb5e6983ad720494dc1859576",
+      "bytes": 2912,
+      "files": 8,
+      "pages": 7
+    },
+    {
+      "version": "1.4.x",
+      "tag": "v1.4.0",
+      "package": ".",
+      "commit": "e61a9836b9fab7ce2445f5c04ce2cd03dd2376bd",
+      "sha256": "7bc418708a8ad2b470521ec8383f7a45e2ca1d15892352a82ba4c380a508d543",
+      "bytes": 2690,
+      "files": 8,
+      "pages": 7
+    },
+    {
+      "version": "1.3.x",
+      "tag": "v1.3.0",
+      "package": ".",
+      "commit": "771f431039ce0fc21a497fd7ffbefff82e5ddfa6",
+      "sha256": "7f7d4a620a98440d3334a7d330cdddbf1ded56364ec28867a2da9267fb346812",
+      "bytes": 2685,
+      "files": 8,
+      "pages": 7
+    },
+    {
+      "version": "1.2.x",
+      "tag": "v1.2.0",
+      "package": ".",
+      "commit": "e69492c9355b1496d9fd9c604a2c5e501907f268",
+      "sha256": "e422dc96f1bd93782c77b90e23aae19bc0b5e09ec82f147635e61cdd8438cb21",
+      "bytes": 2689,
+      "files": 8,
+      "pages": 7
+    },
+    {
+      "version": "1.1.x",
+      "tag": "v1.1.0",
+      "package": ".",
+      "commit": "ac4c291a2aa68bfa62eb431988d732d7dd22b83c",
+      "sha256": "3792bf55aca37a4b12edbdfc89b6d8602596a88092cf836eebfc0677f3793870",
+      "bytes": 2687,
+      "files": 8,
+      "pages": 7
+    },
+    {
+      "version": "1.0.x",
+      "tag": null,
+      "package": ".",
+      "commit": "dcabf218c37066c61799f4632e6779e9aee0559e",
+      "sha256": "70df97f2a4cc9fae3cfd7b029c926f093f149a69b3886714be0aaa001037b004",
+      "bytes": 2686,
+      "files": 8,
+      "pages": 7
+    }
+  ]
 }

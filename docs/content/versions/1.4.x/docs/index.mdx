@@ -1,0 +1,79 @@
+---
+title: Getting started
+description: Install react-native-graph 1.4 to draw line graphs in a React Native app.
+---
+
+react-native-graph draws line graphs in React Native with [React Native Skia](https://wcandillon.github.io/react-native-skia/). You pass a list of points, each with a `Date` for its horizontal position and a number for its vertical value. A graph can stay static, or animate the line to its new shape when the points change.
+
+![An animated line graph](/img/demo.gif)
+
+These docs cover 1.4. The latest stable release is 1.6, with its own [docs](/docs/1.6.x).
+
+## Install
+
+```sh
+yarn add react-native-graph@1.4
+yarn add @shopify/react-native-skia@2.5.3
+yarn add react-native-gesture-handler@2
+yarn add react-native-reanimated react-native-worklets
+```
+
+| Package | What the graph uses it for | Supported versions |
+| --- | --- | --- |
+| `@shopify/react-native-skia` | Draws the graph. | 2.x, up to 2.13 |
+| `react-native-reanimated` | Runs the animations on the UI thread. | 3 or 4 |
+| `react-native-worklets` | Reanimated 4 needs it. Leave it out with Reanimated 3. | The version your Reanimated version lists |
+| `react-native-gesture-handler` | Detects the pan gesture. | 2.5.0 or later, but not 3 |
+
+Install all of them, even if you only draw static graphs, because the package imports them. Your package manager doesn't warn when Skia or Gesture Handler is missing. Pick a Reanimated version that your Skia version supports. Reanimated 4 needs the New Architecture.
+
+Skia 2.14 removed functions that this version uses to build its line, so stay on 2.13 or earlier.
+
+In an Expo app on SDK 55, let Expo pick the versions of the dependencies:
+
+```sh
+npx expo install @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
+```
+
+## Wrap your app in `GestureHandlerRootView`
+
+Gesture Handler needs a `GestureHandlerRootView` above every view that detects gestures, including the graph. Wrap the root of your app in it once:
+
+```tsx
+import { StyleSheet } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { PriceScreen } from './PriceScreen'
+
+export default function App() {
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <PriceScreen />
+    </GestureHandlerRootView>
+  )
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+})
+```
+
+## Add the Babel plugin
+
+Expo's Babel preset adds the plugin for you. In an app without Expo, add `react-native-worklets/plugin` to your Babel config with Reanimated 4, or `react-native-reanimated/plugin` with Reanimated 3. See [Reanimated's installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started).
+
+## Rebuild the native app
+
+The dependencies contain native code, so rebuild the app after you install them.
+
+## Next steps
+
+- [Draw your first graph](/docs/first-graph) builds a list of points, draws a static graph, animates it, and adds the pan gesture.
+- [Using the graph](/docs/using-the-graph) shows how to size, style and animate the graph, and which props you need.
+- [Points and ranges](/docs/concepts/points-and-ranges) explains how the graph places your data. The other concept pages cover sampling, animation, sizing and gestures.
+- The guides show one task each, such as [the pan gesture](/docs/guides/pan-gesture) or [the gradient fill](/docs/guides/gradient-fill).
+- The [API reference](/api/props/LineGraphProps) lists every prop with its type and default value.
+
+## What newer versions change
+
+- **1.5** adds `panGestureHorizontalSlop` for graphs in scroll views, and `checkExactPoints` to draw every point.
+- **1.6** places points with uneven dates correctly, draws single points and flat data, and takes every color string React Native accepts.
