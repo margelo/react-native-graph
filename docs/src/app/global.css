@@ -283,6 +283,7 @@ article .prose :not(pre) > code {
     --fd-banner-height: 3.5rem;
   }
 
+  .docs-shell #nd-sidebar a[href='/'],
   .docs-shell #nd-sidebar > :last-child {
     display: none;
   }
