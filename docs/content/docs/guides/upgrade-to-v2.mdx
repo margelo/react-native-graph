@@ -1,0 +1,39 @@
+---
+title: Upgrade from 1.x to 2.0
+description: What changes when you upgrade react-native-graph from 1.6, and what 2.0 adds.
+---
+
+2.0 keeps the components, props and defaults of `react-native-graph` 1.6, so most apps upgrade without code changes. It adds more ways to draw the graph, a second renderer for React Native, and a package for NitroUI.
+
+> [!NOTE]
+> 2.0 is in alpha. On npm, the `latest` tag of `react-native-graph` still installs 1.x.
+
+## Upgrade
+
+1. If your app is on 1.5 or older, read the [1.6.0 release notes](https://github.com/margelo/react-native-graph/releases/tag/v1.6.0) first. That release changed how the graph samples points and draws flat or empty data, and it needs Skia and Gesture Handler as peer dependencies.
+2. Install 2.0. Its peer dependencies are the same as in 1.6:
+
+   ```sh
+   yarn add react-native-graph@alpha
+   ```
+
+3. Check your app for the changes below.
+
+## What looks different
+
+| Case | 1.6 | 2.0 |
+| --- | --- | --- |
+| An animated graph gets a different number of points | The line jumps to its new shape | The old line fades out while the new one fades in |
+| A static graph has `gradientFillColors` | Draws no fill | Draws the fill. Remove the prop if you don't want it. |
+| A custom selection dot, with `selectionDotShadowColor` set | Doesn't receive the color | Receives it as `shadowColor` |
+
+## What 2.0 adds
+
+- [Several lines on one scale](/docs/guides/multiple-lines), with `MultiLineGraph`.
+- [Grid lines and tick marks](/docs/guides/grid-lines), with `gridLines` and `tickMarks`.
+- [A gradient along the line, and straight segments](/docs/guides/line-style), with `lineColors` and `curve`.
+- [A selection that stays](/docs/guides/pan-gesture#keep-the-last-point-selected) after the finger lifts, with `persistSelectedDot`.
+- [The position of a value](/docs/guides/grid-lines#place-something-at-a-value) on the graph, with `getYForValue`.
+- The exported types `StaticLineGraphProps`, `AnimatedLineGraphProps` and `GraphRange`.
+- [TGFX](/docs/renderers) as a second renderer on React Native, in `react-native-graph-tgfx`. `react-native-graph` still draws with Skia, so you don't have to switch.
+- [NitroUI](/docs/nitro-ui) support, in `nitro-ui-graph`.

@@ -1,0 +1,101 @@
+---
+title: Add axis labels
+description: Render your own labels above and below the graph, such as the highest and lowest price, and position them inside the rows the graph reserves.
+---
+
+`TopAxisLabel` and `BottomAxisLabel` render a component of yours in a row above or below the graph line. Most apps show the highest value on top and the lowest value below.
+
+![A price graph with a maximum label above and a minimum label below](/img/label.png)
+
+## Before you start
+
+- Axis labels need `animated={true}`. The static graph ignores both props.
+- Each prop takes a function that returns a React Native element, such as a `Text`, or `null`. You compute what the label shows.
+
+## What the graph positions for you
+
+Each label gets a row that is 17 dp tall, plus 20 dp of space to the graph's edge. That takes 37 dp of the graph's height per label. The row doesn't grow, so keep the label to one line of small text, such as `fontSize: 12`.
+
+Inside the row, the label lays out like any React Native view: it starts at the left edge. Use your own styles, such as `textAlign` or padding, to move it.
+
+## Show the highest and lowest price
+
+```tsx
+import { useCallback, useMemo } from 'react'
+import { StyleSheet, Text } from 'react-native'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+export function PriceGraph({ points }: { points: GraphPoint[] }) {
+  const { min, max } = useMemo(() => {
+    const values = points.map((point) => point.value)
+    return { min: Math.min(...values), max: Math.max(...values) }
+  }, [points])
+
+  const hasPoints = points.length > 0
+
+  const TopAxisLabel = useCallback(
+    () =>
+      hasPoints ? (
+        <Text style={styles.label}>{`High $${max.toFixed(2)}`}</Text>
+      ) : null,
+    [hasPoints, max]
+  )
+  const BottomAxisLabel = useCallback(
+    () =>
+      hasPoints ? (
+        <Text style={styles.label}>{`Low $${min.toFixed(2)}`}</Text>
+      ) : null,
+    [hasPoints, min]
+  )
+
+  return (
+    <LineGraph
+      style={styles.graph}
+      points={points}
+      animated={true}
+      color="#4484B2"
+      TopAxisLabel={TopAxisLabel}
+      BottomAxisLabel={BottomAxisLabel}
+    />
+  )
+}
+
+const styles = StyleSheet.create({
+  graph: { height: 260 },
+  label: { fontSize: 12, color: '#6b7280', paddingHorizontal: 15 },
+})
+```
+
+The labels return `null` while `points` is empty, because an empty list has no highest or lowest price.
+
+The graph renders each prop as a component, `<TopAxisLabel />`. Wrap the functions in `useCallback`, as above. An inline arrow function is a new component on every render, so React unmounts and remounts the label each time.
+
+## Show the first and last date
+
+A label can hold any layout that fits in the row. This bottom label puts the first date on the left and the last date on the right:
+
+```tsx
+const BottomAxisLabel = useCallback(
+  () => (
+    <View style={styles.dateRow}>
+      <Text style={styles.label}>{points[0]?.date.toLocaleDateString()}</Text>
+      <Text style={styles.label}>
+        {points[points.length - 1]?.date.toLocaleDateString()}
+      </Text>
+    </View>
+  ),
+  [points]
+)
+```
+
+Import `View` from `react-native`, and add `dateRow: { flexDirection: 'row', justifyContent: 'space-between' }` to the style sheet.
+
+## Labels and a custom range
+
+With a custom `range`, the top and bottom of the graph stand for `range.y.max` and `range.y.min`, not for the highest and lowest points. Show the range's values in the labels so they match what the graph draws. See [Set a custom range](/docs/guides/custom-range).
+
+## Troubleshooting
+
+- **No label shows.** Set `animated={true}`.
+- **A tall label doesn't fit.** The row is 17 dp tall and doesn't grow. Use smaller text on a single line.
+- **The graph line got shorter.** Each label takes 37 dp of the graph's height. Raise the graph's `height` to keep the line's size.

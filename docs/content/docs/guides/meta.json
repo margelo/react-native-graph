@@ -1,0 +1,24 @@
+{
+  "title": "Guides",
+  "pages": [
+    "animate-data-changes",
+    "custom-range",
+    "multiple-lines",
+    "line-style",
+    "gradient-fill",
+    "grid-lines",
+    "large-datasets",
+    "---React Native---",
+    "pan-gesture",
+    "selection-dot",
+    "axis-labels",
+    "indicator",
+    "expo",
+    "---NitroUI---",
+    "nitro-ui-sizing",
+    "---Project---",
+    "upgrade-to-v2",
+    "ai-agents",
+    "releasing"
+  ]
+}
