@@ -4,6 +4,7 @@ import {
   getPulseProgress,
   getSpringProgress,
   runFrames,
+  springRadius,
 } from '../animation.ts';
 
 test('the spring starts at rest, overshoots and settles', () => {
@@ -48,4 +49,27 @@ test('runs frames until the callback stops them', () => {
 
   assert.deepEqual(elapsed, [0, 16, 32]);
   assert.equal(callbacks.length, 0);
+});
+
+test('springs a radius past its first overshoot to the exact target', () => {
+  const frames: ((timestamp: number) => void)[] = [];
+  const scheduler = {
+    requestAnimationFrame: (callback: (timestamp: number) => void) =>
+      frames.push(callback),
+    cancelAnimationFrame: () => {},
+  };
+  const spring = (from: number, to: number): number[] => {
+    const radii: number[] = [];
+    springRadius(scheduler, from, to, (radius) => radii.push(radius));
+    for (let time = 0; frames.length > 0; time += 8) frames.shift()?.(time);
+    return radii;
+  };
+
+  const shown = spring(0, 7);
+  assert.ok(Math.max(...shown) > 7);
+  assert.equal(shown.at(-1), 7);
+
+  const hidden = spring(7, 0);
+  assert.ok(Math.min(...hidden) >= 0);
+  assert.equal(hidden.at(-1), 0);
 });

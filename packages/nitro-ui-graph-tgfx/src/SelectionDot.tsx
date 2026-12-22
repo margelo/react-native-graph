@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { AnimationFrameScheduler } from 'nitro-ui-core';
 import { Circle, DropShadow, Group, useNode } from 'nitro-ui-tgfx';
 import { CIRCLE_RADIUS, CIRCLE_RADIUS_MULTIPLIER } from './core/SelectionDot';
-import { getSpringProgress, runFrames } from './animation';
+import { springRadius } from './animation';
 
 /**
  * Props of the dot that marks the selected point while the user scrubs the
@@ -40,18 +40,14 @@ export function SelectionDot({
   // A layout effect writes the spring's first frame in the same task as the commit that draws the target.
   useLayoutEffect(() => {
     const from = radius.current;
-    const draw = (progress: number): void => {
-      radius.current = from + (target - from) * progress;
-      dot.set({ r: radius.current });
-      halo.set({ r: radius.current * CIRCLE_RADIUS_MULTIPLIER });
-    };
     if (from === target) return;
-    draw(0);
-    return runFrames(new AnimationFrameScheduler(), (elapsed) => {
-      const progress = getSpringProgress(elapsed);
-      draw(progress);
-      return progress < 1;
-    });
+    const draw = (r: number): void => {
+      radius.current = r;
+      dot.set({ r });
+      halo.set({ r: r * CIRCLE_RADIUS_MULTIPLIER });
+    };
+    draw(from);
+    return springRadius(new AnimationFrameScheduler(), from, target, draw);
   }, [dot, halo, target]);
 
   return (

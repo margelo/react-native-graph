@@ -34,7 +34,7 @@ yarn add nitro-ui-graph@alpha nitro-ui-tgfx
 | --- | --- | --- |
 | `points` | The points to draw, ordered from oldest to newest. | Required |
 | `color` | The line color. | Required |
-| `width`, `height` | The size of the graph in layout points. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing). | Required |
+| `width`, `height` | The size of the graph in layout points. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing). | Set by `layout` and the parent |
 | `animated` | Animates the line and the fill to new points. | `false` |
 | `gradientFillColors` | Colors of the fill below the line, from top to bottom. | No fill |
 | `lineColors` | Colors along the line, from left to right. | The line uses `color` |
@@ -44,12 +44,16 @@ yarn add nitro-ui-graph@alpha nitro-ui-tgfx
 | `gridLines` | Grid lines behind the graph. | None |
 | `tickMarks` | Dates to mark along the bottom edge. | None |
 | `checkExactPoints` | Skips points that sit less than 2 dp apart, so a short spike can disappear. Set it to `false` to draw every point. | `true` |
-| `layout`, `style` | NitroUI layout and style of the canvas. | None |
+| `enableFadeInMask` | Fades in the start of the line. | `false` |
+| `horizontalPadding`, `verticalPadding` | Space between the edges of the graph and the line. | `lineThickness`, or `10` on the sides with `enableIndicator` |
+| `enablePanGesture` | Lets the user scrub through the points. See [Scrub through points on NitroUI](/docs/guides/nitro-ui-scrubbing) for the gesture, callback and selection dot props. | `false` |
+| `enableIndicator`, `indicatorPulsating` | Mark the last point with a dot, and let it pulse. | `false` |
+| `layout`, `style` | NitroUI layout and style of the graph. | None |
 | `composite` | How NitroUI composites the canvas. The default keeps the background transparent on Android. | `'texture'` |
 
 To draw several lines on one scale, use `MultiLineGraph`. See [Draw several lines](/docs/guides/multiple-lines).
 
-The graph has no gestures, indicator or axis labels yet. [Issue #154](https://github.com/margelo/react-native-graph/issues/154) tracks them.
+The graph has no axis label props. Place your own `Text` above or below it.
 
 ## Run the example app
 
@@ -71,4 +75,4 @@ bun run android --device <emulator-serial>
 
 ## Next steps
 
-[Draw your first graph](/docs/nitro-ui/first-graph) with a fixed size, then animate it and fill the area under the line.
+[Draw your first graph](/docs/nitro-ui/first-graph) at a fixed height, then animate it and fill the area under the line.

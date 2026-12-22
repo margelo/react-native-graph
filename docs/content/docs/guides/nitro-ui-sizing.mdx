@@ -1,16 +1,15 @@
 ---
 title: Size the graph on NitroUI
-description: Pass width and height to nitro-ui-graph, combine them with the layout prop, and follow the root view's size when the screen rotates.
+description: Give nitro-ui-graph a height, let it fill the width its parent gives it, and follow rotations.
 ---
 
-On NitroUI, you tell the graph its size. NitroUI can't report a view's measured size, so the graph draws the line for the `width` and `height` you pass, in layout points.
+On NitroUI, the graph fills the space its layout gives it and redraws the line when that space changes, for example after a rotation.
 
 ## Before you start
 
-- `width` and `height` are required, and each must be a finite number, zero or more. Otherwise the graph throws `nitro-ui-graph: LineGraph needs numeric width and height props`.
-- A size the parent computes, such as a percentage or `flex: 1`, can size the canvas, but the line can't follow it.
+Give the graph a height. A graph without a height has no room, so it draws nothing. The width follows the parent, as with any view.
 
-## Pass a fixed size
+## Fill the width
 
 ```tsx
 import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
@@ -19,90 +18,34 @@ export function PriceGraph({ points }: { points: GraphPoint[] }) {
   return (
     <LineGraph
       points={points}
-      width={360}
       height={240}
       color="#4484B2"
+      layout={{ marginHorizontal: 16 }}
     />
   )
 }
 ```
 
-## What `layout` overrides
+The graph is as wide as its parent, minus the margins.
 
-The `layout` prop styles the canvas, and it applies over `width` and `height`:
+## Other ways to set the size
 
-| You set | The canvas | The line |
-| --- | --- | --- |
-| `width` and `height` only | Has that size | Drawn for that size |
-| A number in `layout.width` or `layout.height` | Uses the `layout` number | Drawn for the `layout` number |
-| Numeric `minWidth`, `maxWidth`, `minHeight` or `maxHeight` in `layout` | Clamped by them | Clamped the same way. When a minimum and a maximum conflict, the minimum wins. |
-| A percentage, `flex`, `flexGrow`, `flexShrink` or `aspectRatio` in `layout` | Sized by the parent | Still drawn for the `width` and `height` props |
+The graph takes `width` and `height` as numbers in layout points, and a NitroUI `layout`. `layout` applies over the two props.
 
-Margins and other `layout` keys apply to the canvas as usual and don't change the line.
+| You set | The size of the graph |
+| --- | --- |
+| `width` and `height` | Exactly that size |
+| `layout={{ flex: 1 }}` | The space left in a parent that has a height |
+| `layout={{ width: '100%', aspectRatio: 1.4 }}` | The parent's width, with a height that follows it |
+| `minWidth`, `maxWidth`, `minHeight` or `maxHeight` in `layout` | Limited by them |
 
-In the last row, keep `width` and `height` equal to the size the canvas ends up with. If they differ, the line is stretched short or cut off.
-
-## Follow the screen size
-
-To fill the screen width and follow rotations, read the root view's size and pass it on. The example app's `useRootSize` hook reads the root view's frame and subscribes to its size changes:
-
-```ts
-import { useMemo, useSyncExternalStore } from 'react'
-import { useRootContext } from 'nitro-ui-renderer'
-
-/** The size of the root view in points. NitroUI has no `useWindowDimensions`. */
-export function useRootSize() {
-  const controller = useRootContext()
-  const store = useMemo(() => {
-    const view = controller.view
-    let snapshot = { width: 0, height: 0 }
-    return {
-      getSnapshot: () => {
-        const { width, height } = view.getFrame()
-        if (width !== snapshot.width || height !== snapshot.height)
-          snapshot = { width, height }
-        return snapshot
-      },
-      subscribe: (onChange: () => void) =>
-        controller.addOnSizeChangedListener(onChange).remove,
-    }
-  }, [controller])
-  return useSyncExternalStore(store.subscribe, store.getSnapshot)
-}
-```
-
-The hook keeps the same snapshot object while the size stays the same, so it renders again only when the size changes. Subtract the horizontal margins around the graph, and render the graph only once the width is above `0`, as the example app does:
-
-```tsx
-import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
-import { useRootSize } from './useRootSize'
-
-const MARGIN = 16
-
-export function FullWidthPriceGraph({ points }: { points: GraphPoint[] }) {
-  const { width } = useRootSize()
-  if (width === 0) return null
-
-  return (
-    <LineGraph
-      points={points}
-      width={Math.max(0, width - 2 * MARGIN)}
-      height={240}
-      color="#4484B2"
-      layout={{ marginHorizontal: MARGIN }}
-    />
-  )
-}
-```
-
-`Math.max` keeps the width from going negative on a very narrow frame, which would throw.
+`MultiLineGraph` takes the same props.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `LineGraph needs numeric width and height props` | `width` or `height` is missing, negative, or not a number | Pass finite numbers, zero or more |
-| The line is stretched short or cut off | The canvas got a size from the parent that differs from `width` and `height` | Pass the canvas's real size, or set it with numbers in `layout` |
-| The line doesn't follow a rotation | `width` stays the same | Read the size with `useRootSize` and pass it on |
+| The graph doesn't show | It has no height | Set `height`, or give it a height with `layout` |
+| The graph has no width in a row | A row doesn't stretch its children sideways | Add `flex: 1` to the graph's `layout` |
 
 See [Layout and sizing](/docs/concepts/layout-and-sizing) for the padding around the line.

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimationFrameScheduler } from 'nitro-ui-core';
-import { View } from 'nitro-ui-renderer';
+import { View, useViewSize } from 'nitro-ui-renderer';
 import {
   Blend,
   Canvas,
@@ -51,9 +51,9 @@ import { toSvgPath } from './core/ToSvgPath';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { getPersistedPointX } from './core/utils/getPersistedPointX';
 import { getSelectionPosition } from './core/utils/getSelectionPosition';
-import { getPulseProgress, getSpringProgress, runFrames } from './animation';
-import { getCanvasLayout } from './getCanvasLayout';
+import { getPulseProgress, runFrames, springRadius } from './animation';
 import { getGradientFill } from './getGradientFill';
+import { FILL_VIEW } from './fillView';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
 import type { SelectionDotProps } from './SelectionDot';
 import { usePanGesture } from './usePanGesture';
@@ -64,20 +64,12 @@ export interface LineGraphProps
     StaticGraphProps,
     AnimatedGraphProps,
     Pick<CanvasProps, 'style' | 'composite'> {
-  /**
-   * Layout of the canvas, applied over `width` and `height`. The path uses numeric `width` and
-   * `height` from here, clamped by numeric min and max sizes. Sizes the parent computes, such as
-   * percentages, `flex`, and `aspectRatio`, still size the canvas, but NitroUI can't report the
-   * result yet, so the path draws at the `width` and `height` props: keep them equal to that size.
-   */
+  /** Layout of the graph, applied over `width` and `height`. The line follows the size it results in. */
   layout?: CanvasProps['layout'];
-  /**
-   * Width of the graph in points. NitroUI has no layout callback yet, so the
-   * graph can't measure itself. The path is rebuilt only when the width or height changes.
-   */
-  width: number;
-  /** Height of the graph in points. */
-  height: number;
+  /** Width of the graph in points. Without it, `layout` and the parent size the graph. */
+  width?: number;
+  /** Height of the graph in points. Without it, `layout` and the parent size the graph. */
+  height?: number;
   /**
    * Morph the line and the gradient fill to new points with a spring. Paths that can't morph,
    * such as ones with another point count, crossfade instead.
@@ -145,7 +137,9 @@ export function LineGraph({
   layout,
   style,
 }: LineGraphProps): React.ReactElement {
-  const canvas = getCanvasLayout(layout, width, height);
+  // The first size arrives in the same frame as the first commit, so the empty graph never shows.
+  const { ref: sizeRef, size: canvas = { width: 0, height: 0 } } =
+    useViewSize();
   const pathRange = useMemo(
     () => getGraphPathRange(points, range),
     [points, range]
@@ -293,20 +287,18 @@ export function LineGraph({
 
   const springIndicator = (target: number): void => {
     stopIndicator.current?.();
-    const from = scrub.indicatorRadius;
     if (!hasIndicator) {
       scrub.indicatorRadius = target;
       return;
     }
-    stopIndicator.current = runFrames(
+    stopIndicator.current = springRadius(
       new AnimationFrameScheduler(),
-      (elapsed) => {
-        const progress = getSpringProgress(elapsed);
-        const radius = from + (target - from) * progress;
+      scrub.indicatorRadius,
+      target,
+      (radius) => {
         scrub.indicatorRadius = radius;
         indicatorNode.set({ r: radius });
         indicatorBorderNode.set({ r: radius * INDICATOR_BORDER_MULTIPLIER });
-        return progress < 1;
       }
     );
   };
@@ -415,9 +407,13 @@ export function LineGraph({
   );
 
   // The morph and the frame loops call the latest render's functions.
-  const latest = useRef({ drawSelection, updatePersistedSelection });
+  const latest = useRef({
+    drawSelection,
+    updatePersistedSelection,
+    onGestureEnd,
+  });
   useLayoutEffect(() => {
-    latest.current = { drawSelection, updatePersistedSelection };
+    latest.current = { drawSelection, updatePersistedSelection, onGestureEnd };
   });
 
   useLayoutEffect(() => {
@@ -452,9 +448,14 @@ export function LineGraph({
   }, [scrub, animated, lineCommands, fillCommands, shouldFillGradient]);
 
   useLayoutEffect(() => {
+    latest.current.updatePersistedSelection();
+  }, [persistSelectedDot]);
+
+  useLayoutEffect(() => {
     if (canDrawGraph) return;
     // Forget the selection, as the graph does when it has nothing to draw. The disabled gesture
     // may not report its end.
+    if (scrub.isActive) latest.current.onGestureEnd?.();
     scrub.isActive = false;
     scrub.pointIndex = undefined;
     scrub.selectedPoint = undefined;
@@ -468,9 +469,7 @@ export function LineGraph({
 
   useLayoutEffect(() => {
     // The gesture and a persisted dot stop the pulse, and resetSelection restarts it.
-    if (!shouldPulsate || scrub.isActive || scrub.persistedPoint != null)
-      return;
-    startPulsating();
+    if (!scrub.isActive && scrub.persistedPoint == null) startPulsating();
     return stopPulsating;
     // The pulse restarts only when it turns on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -524,10 +523,11 @@ export function LineGraph({
 
   return (
     <View
-      layout={canvas.layout}
+      ref={sizeRef}
+      layout={{ width, height, ...layout }}
       gestureRecognizers={gesture == null ? undefined : [gesture]}
     >
-      <Canvas layout={FILL_PARENT} style={style} composite={composite}>
+      <Canvas layout={FILL_VIEW} style={style} composite={composite}>
         {gridPath != null && (
           <Path
             path={gridPath}
@@ -610,8 +610,6 @@ export function LineGraph({
     </View>
   );
 }
-
-const FILL_PARENT = { width: '100%', height: '100%' } as const;
 
 function getDotTransform({ x, y }: Point) {
   return [{ translateX: x }, { translateY: y }];

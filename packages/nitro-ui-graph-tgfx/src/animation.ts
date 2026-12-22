@@ -45,6 +45,21 @@ export function getSpringProgress(elapsed: number): number {
   );
 }
 
+/** Springs a radius from `from` to `to`, and returns a function that stops it. */
+export function springRadius(
+  scheduler: FrameScheduler,
+  from: number,
+  to: number,
+  onRadius: (radius: number) => void
+): () => void {
+  return runFrames(scheduler, (elapsed) => {
+    const progress = getSpringProgress(elapsed);
+    // The spring overshoots its target, which would make a hiding dot's radius negative.
+    onRadius(Math.max(0, from + (to - from) * progress));
+    return progress !== 1;
+  });
+}
+
 const PULSE_DELAY = 1000;
 const PULSE_RISE = 1100;
 const PULSE_GAP = 1200;

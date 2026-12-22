@@ -1,0 +1,98 @@
+---
+title: Scrub through points on NitroUI
+description: Let users drag across a nitro-ui-graph graph to read each point, customize the selection dot, and mark the last point with an indicator.
+---
+
+With the pan gesture, the user presses the graph and drags across it. A selection dot follows the finger along the line, the line to the right of the finger dims, and your callbacks receive the point closest to the finger.
+
+## Show the selected price
+
+Set `enablePanGesture`, and keep the point from `onPointSelected` in state:
+
+```tsx
+import { useState } from 'react'
+import { Text, View } from 'nitro-ui-renderer'
+import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
+
+export function PriceChart({ points }: { points: GraphPoint[] }) {
+  const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
+  const shownPoint = selectedPoint ?? points[points.length - 1]
+
+  return (
+    <View>
+      <Text fontSize={32}>{`$${shownPoint?.value.toFixed(2) ?? ''}`}</Text>
+      <LineGraph
+        points={points}
+        height={200}
+        color="#4484B2"
+        animated
+        enablePanGesture
+        onPointSelected={setSelectedPoint}
+        onGestureEnd={() => setSelectedPoint(undefined)}
+      />
+    </View>
+  )
+}
+```
+
+| Prop | When it runs | Argument |
+| --- | --- | --- |
+| `onGestureStart` | Scrubbing starts | None |
+| `onPointSelected` | The point closest to the finger changes | The `GraphPoint` from your `points` array |
+| `onGestureEnd` | The finger lifts, or another gesture cancels the scrub | None |
+
+To keep the dot at the last selected point after the finger lifts, set `persistSelectedDot` and leave out the reset in `onGestureEnd`.
+
+## Change when scrubbing starts
+
+By default, the user holds the graph for 300 milliseconds before scrubbing starts. `panGestureDelay` changes that time.
+
+Set `panGestureHorizontalSlop` to start on a sideways drag instead of a hold. A drag that is more vertical than horizontal goes to a parent scroll view. NitroUI decides how far the finger moves before a drag starts, so any number works the same.
+
+## Change the selection dot
+
+`selectionDotShadowColor` changes the color of the halo around the dot, and `SelectionDot={null}` hides the dot. To draw your own, pass a component that draws `nitro-ui-tgfx` elements around the point (0, 0). The graph moves it along the line:
+
+```tsx
+import { Circle } from 'nitro-ui-tgfx'
+import { LineGraph, type SelectionDotProps } from 'nitro-ui-graph'
+
+function FlatSelectionDot({ isActive, color }: SelectionDotProps) {
+  return <Circle cx={0} cy={0} r={5} color={color} visible={isActive} />
+}
+
+<LineGraph
+  points={points}
+  height={200}
+  color="#4484B2"
+  enablePanGesture
+  SelectionDot={FlatSelectionDot}
+/>
+```
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `isActive` | `boolean` | Whether to show the dot. Stays `true` after the gesture with `persistSelectedDot`. |
+| `color` | `string` | The graph's `color` |
+| `lineThickness` | `number` | The graph's line width |
+| `shadowColor` | `string \| undefined` | The graph's `selectionDotShadowColor` |
+
+## Mark the last point
+
+`enableIndicator` draws a dot with a white ring at the last point, and `indicatorPulsating` lets it pulse. Both hide while the user scrubs.
+
+```tsx
+<LineGraph
+  points={points}
+  height={200}
+  color="#4484B2"
+  enableIndicator
+  indicatorPulsating
+  horizontalPadding={15}
+  verticalPadding={10}
+/>
+```
+
+The graph leaves room for the ring on the sides. When the last point is the highest or lowest value, set `verticalPadding` to `10` or more, or the ring is cut off. The pulse grows to a radius of about 29 points, so more `horizontalPadding` shows more of it.
+
+See [Gestures and selection](/docs/concepts/gestures-and-selection) for which point the graph selects.

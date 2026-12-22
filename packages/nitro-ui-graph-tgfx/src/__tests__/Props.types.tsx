@@ -60,16 +60,16 @@ const series: LineGraphSeries[] = [
 export const multiGraph = (
   <MultiLineGraph series={series} width={360} height={300} />
 );
-// NitroUI can't measure the canvas, so the multi-line graph needs a size too.
-// @ts-expect-error
-export const unsizedMultiGraph = <MultiLineGraph series={series} />;
+export const measuredMultiGraph = (
+  <MultiLineGraph series={series} layout={{ flex: 1 }} />
+);
 
 // The graph pads by its line thickness, so that is the vertical padding to pass.
 export const maxY: number = getYForValue({
   value: 2,
   points,
   range: props.range,
-  canvasHeight: props.height,
+  canvasHeight: 300,
   verticalPadding: 2,
 });
 
@@ -93,10 +93,10 @@ export const panGraph = (
 );
 export const dotGraph = <LineGraph {...props} SelectionDot={CustomDot} />;
 export const dotlessGraph = <LineGraph {...props} SelectionDot={null} />;
-// @ts-expect-error The graph reports plain points, not shared values.
 export const sharedValueCallback = (
   <LineGraph
     {...props}
+    // @ts-expect-error The graph reports plain points, not shared values.
     onPointSelected={(point: { value: { value: number } }) => point}
   />
 );
