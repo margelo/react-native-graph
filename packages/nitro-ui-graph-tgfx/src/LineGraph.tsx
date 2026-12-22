@@ -26,6 +26,7 @@ import { toSvgPath } from './core/ToSvgPath';
 import { getCanvasLayout } from './getCanvasLayout';
 import { getGradientFill } from './getGradientFill';
 
+/** Props of `LineGraph`. */
 export interface LineGraphProps
   extends GraphProps,
     StaticGraphProps,
