@@ -61,7 +61,7 @@ export function homeOptions({
 export function sidebarOptions(selector: React.ReactNode): BaseLayoutProps {
   return {
     nav: {
-      title: <Brand className="md:hidden" />,
+      title: <Brand />,
       children: (
         <div className="flex items-center justify-end gap-1 pe-1 md:hidden">
           {selector}
@@ -130,9 +130,9 @@ export function MargeloCallout() {
   )
 }
 
-function Brand({ className = '' }: { className?: string }) {
+function Brand() {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <span className="inline-flex items-center gap-2.5">
       <Image
         src="/react-native-graph-mark.svg"
         alt=""
