@@ -32,6 +32,14 @@ export function VersionLayout({
       <DocsLayout
         {...sidebarOptions(selector)}
         tree={source.pageTree}
+        containerProps={
+          section === 'api'
+            ? {
+                className:
+                  'api-reference-layout md:[--fd-sidebar-width:19rem] lg:[--fd-sidebar-width:20rem]',
+              }
+            : undefined
+        }
         sidebar={{
           collapsible: false,
           banner: (
