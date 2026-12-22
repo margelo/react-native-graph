@@ -1,0 +1,58 @@
+---
+title: Add grid lines and tick marks
+description: Draw a grid behind the line with gridLines, and mark dates along the bottom edge with tickMarks.
+---
+
+## Draw a grid
+
+`gridLines` draws evenly spaced lines behind the graph. This grid has four horizontal and five vertical lines:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  gridLines={{ horizontal: 4, vertical: 5 }}
+/>
+```
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `horizontal` | How many horizontal lines to draw, up to 100 | `0` |
+| `vertical` | How many vertical lines to draw, up to 100 | `0` |
+| `color` | The color of the lines | `'rgba(128, 128, 128, 0.3)'` |
+| `thickness` | The width of the lines | `1` |
+
+The lines split the graph into equal sections. They don't snap to dates or round values. To mark dates, use tick marks.
+
+## Mark dates
+
+`tickMarks` draws a short tick at the bottom edge for each date you pass. A tick lines up with the point at the same date:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  tickMarks={[
+    new Date('2026-08-03T00:00:00Z'),
+    new Date('2026-08-10T00:00:00Z'),
+    new Date('2026-08-17T00:00:00Z'),
+  ]}
+/>
+```
+
+You choose the dates, for example one per week. Dates outside the range aren't drawn. The ticks use the graph's `color` at half opacity.
+
+## Place something at a value
+
+`getYForValue` returns how far from the top of the graph a value sits. Use it to draw your own view on top of the graph, such as a target price:
+
+```ts
+const y = getYForValue({
+  value: targetPrice,
+  points: priceHistory,
+  canvasHeight: 200,
+  verticalPadding: 3,
+})
+```
+
+`canvasHeight` is the graph's height, and `verticalPadding` its padding, which is `lineThickness` by default. If the graph has a `range`, pass it too.

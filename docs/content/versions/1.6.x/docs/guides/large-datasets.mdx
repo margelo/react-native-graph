@@ -1,0 +1,64 @@
+---
+title: Draw large datasets and many graphs
+description: Choose how many points the graph draws, and keep lists of small graphs fast.
+---
+
+## Long histories
+
+You can pass thousands of points. By default, the graph draws at most one point for every 2 dp of its width (dp is the unit layout sizes use), so a graph 360 dp wide draws about 180 points, whether you pass 500 or 50,000.
+
+A short spike can disappear between two drawn points. If every spike has to show, turn this off with `checkExactPoints={false}`:
+
+```tsx
+<LineGraph
+  points={minutePrices}
+  color="#4484B2"
+  checkExactPoints={false}
+/>
+```
+
+The graph then draws every point, which costs more with a long list. [Paths and sampling](/docs/concepts/paths-and-sampling) explains the details.
+
+## Many graphs in a list
+
+For rows of small graphs, such as a sparkline next to each asset, use the static graph by leaving `animated` out:
+
+```tsx
+const AssetRow = memo(function AssetRow({ asset }: { asset: Asset }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.name}>{asset.name}</Text>
+      <LineGraph
+        style={styles.sparkline}
+        points={asset.priceHistory}
+        color="#4484B2"
+      />
+    </View>
+  )
+})
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', padding: 16 },
+  name: { flex: 1, fontSize: 16 },
+  sparkline: { width: 80, height: 32 },
+})
+```
+
+## Convert your data once
+
+The graph rebuilds its line when it gets a new `points` array. Convert and sort API data when it arrives, and store the result. Don't do it while rendering:
+
+```ts
+type PriceResponse = { prices: [timestamp: number, price: number][] }
+
+function toGraphPoints(response: PriceResponse): GraphPoint[] {
+  return response.prices
+    .map(([timestamp, price]) => ({ date: new Date(timestamp), value: price }))
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+}
+```
+
+## Troubleshooting
+
+- **A spike is missing from the line.** Set `checkExactPoints={false}`, or make the graph wider.
+- **A list of graphs scrolls slowly.** Use static graphs, and check that each row gets the same `points` array between renders.

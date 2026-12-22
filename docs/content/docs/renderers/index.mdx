@@ -1,0 +1,43 @@
+---
+title: Choose a renderer
+description: Compare Skia and TGFX on React Native, pick one, and switch between them.
+---
+
+On React Native, the graph draws with one of two graphics libraries: [Skia](/docs/renderers/skia) through `@shopify/react-native-skia`, or [TGFX](/docs/renderers/tgfx) through `react-native-tgfx`. Each has its own package. Both packages export the same components, take the same props and draw the same graph.
+
+## Compare Skia and TGFX
+
+| | Skia | TGFX |
+| --- | --- | --- |
+| Package | `react-native-graph` | `react-native-graph-tgfx` |
+| Draws with | `@shopify/react-native-skia` | `react-native-tgfx` |
+| iOS and Android | Yes | Yes |
+| Web | Yes | No |
+| Expo Go | Yes, on Expo SDK 57 | No, use a development build |
+| Architecture | New Architecture with Reanimated 4, either one with Reanimated 3 | New Architecture |
+| Reanimated | 3 or 4 | 4 |
+| Gesture Handler | 2.5.0 or later, including 3 | 2 |
+| Props | All `LineGraph` props | All `LineGraph` props |
+| Custom selection dot | Drawn with Skia elements, such as `Circle` from `@shopify/react-native-skia` | Drawn with react-native-tgfx elements, such as `Circle` from `react-native-tgfx` |
+
+## Pick one
+
+- If your app already uses Skia or react-native-tgfx, pick that one, so you don't ship a second graphics library.
+- If your app runs in Expo Go or on the web, pick Skia.
+- Otherwise, pick either. Switching later changes one import, plus a custom selection dot if you have one.
+
+## Switch renderers
+
+Install the other renderer's dependencies, as [Install on React Native](/docs/react-native) shows, then change the import:
+
+```tsx
+// Skia
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+// TGFX
+import { LineGraph, type GraphPoint } from 'react-native-graph-tgfx'
+```
+
+If you pass your own `SelectionDot`, rewrite it with the other library's elements. The props it receives stay the same. See [Customize the selection dot](/docs/guides/selection-dot).
+
+An app can use both packages at once. The example app in `examples/react-native` does this to switch between them at runtime.

@@ -1,0 +1,63 @@
+---
+title: Fill the area under the line
+description: Draw a vertical gradient below the graph line with gradientFillColors.
+---
+
+`gradientFillColors` fills the area below the line with a vertical gradient. The first color sits at the top of the graph and the last at the bottom.
+
+## Fade the line color out
+
+The most common fill is the line color fading to transparent. With hex colors, append the opacity as two extra digits: `5D` is about 36% and `00` is transparent.
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    ```tsx
+    import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+    const FILL_COLORS = ['#4484B25D', '#4484B200']
+
+    export function PriceGraph({ points }: { points: GraphPoint[] }) {
+      return (
+        <LineGraph
+          style={{ height: 200 }}
+          points={points}
+          color="#4484B2"
+          gradientFillColors={FILL_COLORS}
+        />
+      )
+    }
+    ```
+  </Tab>
+  <Tab value="NitroUI">
+    ```tsx
+    import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
+
+    const FILL_COLORS = ['#4484B25D', '#4484B200']
+
+    export function PriceGraph({ points }: { points: GraphPoint[] }) {
+      return (
+        <LineGraph
+          points={points}
+          width={360}
+          height={200}
+          color="#4484B2"
+          gradientFillColors={FILL_COLORS}
+        />
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
+
+Add more colors to shape the fade. Three stops such as `['#4484B25D', '#4484B24D', '#4484B200']` keep the fill stronger near the top.
+
+For a solid fill, pass one color. To turn the fill off, pass `undefined` or an empty array.
+
+## Troubleshooting
+
+- **The fill covers part of the line.** The colors are opaque. Use semi-transparent colors.
+- **The fill looks lighter than its first color.** The gradient spans the full height of the graph, not the space below the line, so a low line starts partway down the gradient.

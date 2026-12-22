@@ -1,0 +1,73 @@
+---
+title: Skia
+description: Draw the graph on React Native with React Native Skia, on iOS, Android and the web.
+---
+
+`react-native-graph` draws the graph with [React Native Skia](https://github.com/wcandillon/react-native-skia). It runs on iOS, Android and the web, and in Expo Go on Expo SDK 57. To install it, follow [Install on React Native](/docs/react-native#install-with-skia).
+
+`react-native-graph` re-exports the package `react-native-graph-skia`, which holds the renderer. Import from either one, but not from both at different versions. See the [API reference](/api/react-native-graph) for every export.
+
+## Draw a custom selection dot
+
+The graph draws the selection dot inside its Skia canvas, so a custom `SelectionDot` returns Skia elements. This one draws a flat circle that grows when the gesture starts:
+
+```tsx
+import { useCallback } from 'react'
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated'
+import { Circle } from '@shopify/react-native-skia'
+import type { SelectionDotProps } from 'react-native-graph'
+
+export function FlatSelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+}: SelectionDotProps) {
+  const radius = useSharedValue(0)
+
+  const setIsActive = useCallback(
+    (active: boolean) => {
+      radius.value = withSpring(active ? 5 : 0, {
+        mass: 1,
+        stiffness: 1000,
+        damping: 50,
+        velocity: 0,
+      })
+    },
+    [radius],
+  )
+
+  useAnimatedReaction(
+    () => isActive.value,
+    (active) => {
+      runOnJS(setIsActive)(active)
+    },
+    [isActive, setIsActive],
+  )
+
+  return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
+}
+```
+
+Pass it as `SelectionDot={FlatSelectionDot}` on an animated graph with `enablePanGesture`. See [Customize the selection dot](/docs/guides/selection-dot).
+
+## The web
+
+React Native Skia's web API exists only after CanvasKit, Skia's WebAssembly build, has loaded, so load it before any module that imports the graph. The example app's `index.web.js` loads CanvasKit with `LoadSkiaWeb` and only then imports the app:
+
+```js
+import { registerRootComponent } from 'expo'
+import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web'
+
+LoadSkiaWeb({ locateFile: (file) => `/${file}` }).then(async () => {
+  const { default: App } = await import('./src/App')
+  registerRootComponent(App)
+})
+```
+
+`locateFile` points at the site's root, so the example's `web` and `export:web` scripts first run `setup-skia-web public`, a command from React Native Skia that copies `canvaskit.wasm` into the `public` folder. See the web instructions in the [React Native Skia documentation](https://wcandillon.github.io/react-native-skia/docs/getting-started/web) for other setups.

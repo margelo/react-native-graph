@@ -1,0 +1,36 @@
+---
+title: Gestures and selection
+description: How the pan gesture starts and ends, which point it selects, and what the selection dot shows.
+---
+
+With the pan gesture, the user presses the graph and drags a finger along it to read single points. The graph reports the selected point and marks its position with the selection dot. It needs an animated graph with `enablePanGesture`.
+
+![Scrubbing through a graph with the pan gesture](/img/pan.gif)
+
+## What happens during a gesture
+
+1. `onGestureStart` runs once when the gesture starts.
+2. `onPointSelected` runs with a `GraphPoint` each time the finger reaches a different point.
+3. `onGestureEnd` runs once when the finger lifts, or when another gesture takes over, such as a parent scroll view.
+
+`onGestureEnd` also runs once when the graph first renders. A touch that never starts the gesture runs none of them. While the user scrubs, the line to the right of the finger is dimmed, and the indicator hides.
+
+When the gesture ends, the selection dot disappears and the line returns to its full color.
+
+## How the gesture starts
+
+The gesture starts after the user holds the finger on the graph for `panGestureDelay` milliseconds, 300 by default. `0` starts it at once.
+
+Inside a vertical `ScrollView` or `FlatList`, a quick swipe over the graph scrolls the page, and the user has to hold still to scrub.
+
+## Which point is selected
+
+By default, the graph selects by position in the list, as if your dates were evenly spaced. Halfway along the line, it selects the middle point of the list. With evenly spaced dates, that's the point closest to the finger. With uneven dates, it can be a point further away.
+
+The finger's vertical position doesn't matter. When the range ends after your data, a finger over the empty part selects the last point. Points outside the range can't be selected.
+
+## Where the selection dot sits
+
+The dot sits on the line at the finger's horizontal position and slides with the finger, so it can sit between two points. The line is smoothed, so the dot's height can differ a little from the selected point's value. Show the point's `value` in your interface, not a value read from the dot's position.
+
+For complete examples, see [Scrub through points with the pan gesture](/docs/guides/pan-gesture) and [Customize the selection dot](/docs/guides/selection-dot).

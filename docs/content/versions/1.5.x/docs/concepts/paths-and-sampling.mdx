@@ -1,0 +1,40 @@
+---
+title: Paths and sampling
+description: How the graph turns points into a line, and what checkExactPoints changes.
+---
+
+By default, the graph draws a smooth curve near your points, and draws a sample of them. This page explains what that means for how your data looks, and how to change it.
+
+## The smooth curve
+
+The line starts at the first point and ends at the last. Between them, it rounds your points off:
+
+- The line has no sharp corners.
+- Peaks and dips draw flatter than their values. A single spike between two equal neighbors reaches about two thirds of its height.
+- A label with the highest value can sit above the line's highest spot.
+
+## What `checkExactPoints` does
+
+`checkExactPoints` decides whether the graph samples your points. The name reads the other way around: `true` skips points, and `false` draws all of them.
+
+| `checkExactPoints` | Points in the line |
+| --- | --- |
+| `true`, the default | At most one point for every 2 dp of the graph's width, plus the first and the last one. Evenly spaced dates only. |
+| `false` | Every point inside the range |
+
+Dp is the unit that layout sizes use. With the default, a graph 300 dp wide draws at most about 150 points, even if you pass 10,000. Long histories stay cheap to draw.
+
+A short spike can disappear, though, when its neighbors sit within 2 dp of it. Two ways to keep it:
+
+- Set `checkExactPoints={false}`. The graph then draws every point, which costs more with a long list.
+- Reduce the data yourself before you pass it, for example to the lowest and highest price of each hour. Give the reduced points evenly spaced dates at least 2 dp apart, or the graph leaves some of them out.
+
+See [Draw large datasets and many graphs](/docs/guides/large-datasets) for long lists and lists of graphs.
+
+## Uneven dates
+
+The default sampling expects evenly spaced dates. It looks for each point where it would sit if all dates were evenly spaced, and leaves the point out when its date puts it elsewhere. Ten daily prices with one weekend gap draw as seven points. With larger gaps, only the first and last point can remain.
+
+Set `checkExactPoints={false}` when your dates are unevenly spaced, such as daily closing prices without weekends.
+
+The points that are drawn sit at their own dates, so a gap in your data stays visible.

@@ -1,0 +1,98 @@
+---
+title: Use the graph with Expo
+description: Run the Skia graph in Expo Go, build a development build for TGFX, and export the Skia graph for the web.
+---
+
+In an Expo app, `react-native-graph` draws with Skia and runs in Expo Go. `react-native-graph-tgfx` draws with TGFX and needs a development build.
+
+| Renderer | Expo Go | Development build | Web |
+| --- | --- | --- | --- |
+| Skia, `react-native-graph` | Yes, on Expo SDK 57 | Yes | Yes |
+| TGFX, `react-native-graph-tgfx` | No | Yes | No |
+
+> [!NOTE]
+> 2.0 is in alpha. The commands on this page install it with the `alpha` tag.
+
+## Draw with Skia in Expo Go
+
+Install the graph with the versions of Skia, Reanimated, Worklets and Gesture Handler that your Expo SDK lists as compatible. `npx expo install` picks those versions:
+
+```sh
+npx expo install react-native-graph@alpha @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
+```
+
+Leave out `react-native-worklets` on an Expo SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. The graph supports `@shopify/react-native-skia` 0.1.233 to 2.14, Gesture Handler 2.5.0 or later and Reanimated 3 or 4, as [Supported platforms](/docs/supported-platforms#react-native-graph) lists.
+
+Wrap your app in `GestureHandlerRootView` if you use the [pan gesture](/docs/guides/pan-gesture). Then start the app with `npx expo start` and open it in Expo Go. See [Draw your first graph](/docs/react-native/first-graph) for a complete component.
+
+## Draw with TGFX in a development build
+
+`react-native-graph-tgfx` draws with `react-native-tgfx`, a Nitro module. Expo Go doesn't include it, so build your own app with the native modules in it. `react-native-tgfx` also needs the New Architecture.
+
+```sh
+npx expo install react-native-tgfx react-native-nitro-modules
+npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler
+npx expo install react-native-graph-tgfx@alpha
+npx expo run:ios
+npx expo run:android
+```
+
+`expo run:ios` and `expo run:android` build the app and install it on a simulator, an emulator or a connected device. Run them again after you add or update a native module. The example app needs no config plugin for `react-native-tgfx`.
+
+## Export for the web
+
+The web export draws with Skia. `react-native-tgfx` has no web support, so a web bundle must not import `react-native-graph-tgfx`. If your app uses TGFX on iOS and Android, put the import in a file with a `.web.ts` twin, as the example app does:
+
+```ts
+// Graph.ts: iOS and Android
+export { LineGraph } from 'react-native-graph-tgfx'
+```
+
+```ts
+// Graph.web.ts: web
+export { LineGraph } from 'react-native-graph'
+```
+
+Import `LineGraph` from `./Graph` in your screens. Metro picks `Graph.web.ts` for the web build. A custom selection dot needs the same split, because it draws with the renderer's elements. See [Customize the selection dot](/docs/guides/selection-dot).
+
+The web build needs `react-dom`, `react-native-web` and `@expo/metro-runtime`.
+
+Skia draws in the browser with CanvasKit, its WebAssembly build, and its web API exists only after CanvasKit has loaded. Load it before you import any module that imports the graph. The example app's web entry file, `index.web.js`, loads CanvasKit and only then imports the app:
+
+```js
+import { registerRootComponent } from 'expo'
+import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web'
+
+LoadSkiaWeb({ locateFile: (file) => `/${file}` }).then(async () => {
+  const { default: App } = await import('./src/App')
+  registerRootComponent(App)
+})
+```
+
+`locateFile` loads `canvaskit.wasm` from the site's root. Copy the file into your `public` folder with React Native Skia's `setup-skia-web` command, then export the web build:
+
+```sh
+npx setup-skia-web public
+npx expo export --platform web
+```
+
+See the [React Native Skia web setup](https://wcandillon.github.io/react-native-skia/docs/getting-started/web) for the details.
+
+## Run the example app
+
+The React Native example in `examples/react-native` is an Expo SDK 57 app that switches between Skia and TGFX at runtime. Because it includes TGFX, it runs as a development build on iOS and Android, not in Expo Go. From the repository root:
+
+```sh
+bun install
+bun example:react-native ios
+bun example:react-native android
+bun example:react-native web
+```
+
+The web build uses Skia only. The example's `web` script copies `canvaskit.wasm` into `public` before it starts. `bun example:react-native export:web` exports the web build the same way, and `bun example:react-native test:web` then starts the export in a simulated browser and fails if the app throws or renders nothing.
+
+## Troubleshooting
+
+- **Expo Go reports a missing native module.** Your app imports `react-native-graph-tgfx` or another module Expo Go doesn't include. Use a development build, or draw with `react-native-graph`.
+- **The web build fails on `react-native-tgfx`.** A file the web bundle imports pulls in `react-native-graph-tgfx`. Move that import into a file with a `.web.ts` twin.
+- **The app fails to build or start after you add the graph.** Check that Skia, Reanimated, Worklets and Gesture Handler match your Expo SDK. `npx expo install --check` lists mismatched versions.

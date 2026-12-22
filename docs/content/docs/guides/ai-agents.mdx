@@ -1,0 +1,33 @@
+---
+title: Use AI coding agents
+description: Give coding agents the docs as Markdown, and check generated graph code for the mistakes agents make most.
+---
+
+Coding agents write better graph code when they read these docs instead of guessing from older versions of the library. Every page here is available as plain Markdown, and the site lists all pages in one file for agents.
+
+## Give the agent the docs
+
+- **`/llms.txt`** lists every page with a one-line summary. Point the agent at `https://graph.margelo.com/llms.txt` first, so it can pick the pages it needs.
+- **Markdown pages.** Every guide is available as Markdown under `/markdown/docs/...`, and every API reference page under `/markdown/api/...`. Put `/markdown` in front of any page's path to get its Markdown.
+- **Page buttons.** At the top of each page, **Copy Markdown** copies the page as Markdown to paste into a chat. **Open** links to the page's source on GitHub and, on the published site, starts a ChatGPT or Claude conversation that reads the page.
+
+An agent that knows only `react-native-graph` 1.x doesn't know the props and packages that 2.0 adds. Check generated calls against the [API reference](/api).
+
+## Check generated code
+
+Review graph code from an agent for these mistakes:
+
+- **Points.** Each point is `{ date, value }`, with `date` as a `Date` object and `value` as a number. The points are sorted from oldest to newest. See [Points and ranges](/docs/concepts/points-and-ranges).
+- **Stable props.** `points` and `range` are kept in state, in a constant or in `useMemo`, not built inline on every render. See [Animate data changes](/docs/guides/animate-data-changes).
+- **Invented exports.** The packages export no `AxisLabel` component and no data-fetching hook.
+
+For React Native:
+
+- **Props that need `animated`.** The pan gesture and its callbacks, `SelectionDot`, `enableIndicator`, `indicatorPulsating`, `TopAxisLabel` and `BottomAxisLabel` do nothing without `animated={true}`.
+- **A height.** Without a `height` in its style, or a flex parent that gives it one, the graph draws nothing.
+- **A custom selection dot.** It draws with elements of `@shopify/react-native-skia` for `react-native-graph`, and of `react-native-tgfx` for `react-native-graph-tgfx`. A React Native `View` doesn't work in either. See [Customize the selection dot](/docs/guides/selection-dot).
+
+For NitroUI:
+
+- **A size.** The graph needs numeric `width` and `height` props, and throws without them. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+- **Missing features.** The graph has no pan gesture, selection dot, indicator or axis labels, so code that passes those props is wrong.
