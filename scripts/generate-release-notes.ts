@@ -37,7 +37,7 @@ export async function generateReleaseNotes(version: string): Promise<string> {
       error.code !== 'ENOENT'
     )
       throw error;
-    announcement = `react-native-graph ${version} is available. The changes since ${previousTag} are listed below.`;
+    announcement = `graph ${version} is available. The changes since ${previousTag} are listed below.`;
   }
   const changelog = versionChangelog(
     await readFile('CHANGELOG.md', 'utf8'),

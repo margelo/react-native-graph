@@ -1,7 +1,7 @@
 {
   "name": "react-native-graph-core",
   "private": true,
-  "description": "Platform-independent path and point math shared by the react-native-graph host packages",
+  "description": "Platform-independent path and point math shared by the graph packages",
   "scripts": {
     "test": "jest"
   },

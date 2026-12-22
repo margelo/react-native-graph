@@ -154,4 +154,4 @@ behavior is intentional, explain why in the review thread.
 
 Comment `@coderabbitai review` to request an incremental review after a push or
 to start a review on an existing PR. The repository's
-[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to react-native-graph.
+[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to graph.

@@ -12,7 +12,7 @@
   "bugs": {
     "url": "https://github.com/margelo/react-native-graph/issues"
   },
-  "homepage": "https://github.com/margelo/react-native-graph/tree/main/packages/nitro-ui-graph#readme",
+  "homepage": "https://graph.margelo.com",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
