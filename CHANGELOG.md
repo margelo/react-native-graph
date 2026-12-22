@@ -62,6 +62,12 @@
 * configure CodeRabbit reviews ([#161](https://github.com/margelo/react-native-graph/issues/161)) ([35d5150](https://github.com/margelo/react-native-graph/commit/35d5150e5165fab80691550d27af3b46b8cd11ea))
 * merge main 1.6.0 into v2 ([#222](https://github.com/margelo/react-native-graph/issues/222)) ([151b4cc](https://github.com/margelo/react-native-graph/commit/151b4cc96132a42dba224a53969ca667b48a8ac2))
 * merge main into v2 ([956b088](https://github.com/margelo/react-native-graph/commit/956b088d3eeeb91bcf551b07607e3b330f8109d5))
+## [1.6.1](https://github.com/margelo/react-native-graph/compare/v1.6.0...v1.6.1) (2026-12-21)
+
+
+### 📚 Documentation
+
+* add Margelo banners to the READMEs ([#229](https://github.com/margelo/react-native-graph/issues/229)) ([ecfce0a](https://github.com/margelo/react-native-graph/commit/ecfce0a5f8bd1cfd9d5a8b9569861e9675e0ea07))
 
 ## [1.6.0](https://github.com/margelo/react-native-graph/compare/v1.5.0...v1.6.0) (2026-12-18)
 

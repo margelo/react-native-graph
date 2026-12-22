@@ -14,7 +14,7 @@ Beautiful, high-performance Graphs/Charts for React Native.
 
 ## About
 
-**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia". It's used in the [Bamboo app](https://bambooassets.com) to power thousands of token graphs every day.
+**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
 
 - 🏎️ Faster and smoother than react-native-svg graphs
 - ⚡️ Native path interpolation in Skia
@@ -28,7 +28,7 @@ Beautiful, high-performance Graphs/Charts for React Native.
 
 <pre>
 yarn add <b>react-native-graph</b>
-yarn add <a href="https://github.com/Shopify/react-native-skia">@shopify/react-native-skia</a>
+yarn add <a href="https://github.com/wcandillon/react-native-skia">@shopify/react-native-skia</a>
 yarn add <a href="https://github.com/software-mansion/react-native-gesture-handler">react-native-gesture-handler</a>
 yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a>
 </pre>
@@ -80,7 +80,7 @@ The [Expo example](./examples/react-native/) also draws with the tgfx renderer, 
 
 ### Choosing a renderer
 
-`react-native-graph` draws with [Skia](https://github.com/Shopify/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
+`react-native-graph` draws with [Skia](https://github.com/wcandillon/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
 
 ```tsx
 import { LineGraph } from 'react-native-graph-tgfx';
@@ -191,7 +191,7 @@ interface GraphGridLines {
 
 Whether to animate between data changes. Defaults to `false` when omitted.
 
-Animations run using the [Skia animation system](https://shopify.github.io/react-native-skia/docs/animations/animations), with path interpolation handled on the UI thread.
+Animations run using the [Skia animation system](https://wcandillon.github.io/react-native-skia/docs/animations/animations/), with path interpolation handled on the UI thread.
 
 If `animated` is `false`, the graph uses a lightweight static renderer. This is useful when displaying many graphs in a list.
 
@@ -420,14 +420,6 @@ const maxY = getYForValue({
 Pass the same `points` and `range` as the graph, the canvas height from `onLayout`, and the graph's `verticalPadding`, which defaults to `lineThickness`. The height is rounded to whole points, as the graph rounds the height it measures. For the point at an index, pass `points[index].value`. The canvas does not include the rows for `TopAxisLabel` and `BottomAxisLabel`.
 
 The result is where the graph places the data point. The drawn line is smoothed, so it can pass slightly above or below that coordinate, especially at sharp peaks.
-
-## Sponsor
-
-<img src="./img/pinkpanda.png" align="right" height="50">
-
-**react-native-graph** is sponsored by [Pink Panda](https://pinkpanda.io).
-
-Download the Pink Panda mobile app to see react-native-graph in action!
 
 ## Community Discord
 

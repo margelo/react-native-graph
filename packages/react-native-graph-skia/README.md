@@ -8,7 +8,7 @@
 
 # react-native-graph-skia
 
-The Skia renderer for [`react-native-graph`](https://www.npmjs.com/package/react-native-graph), drawn with [`@shopify/react-native-skia`](https://github.com/Shopify/react-native-skia). `react-native-graph` re-exports it, so most apps install `react-native-graph` and never import this package directly.
+The Skia renderer for [`react-native-graph`](https://www.npmjs.com/package/react-native-graph), drawn with [`@shopify/react-native-skia`](https://github.com/wcandillon/react-native-skia). `react-native-graph` re-exports it, so most apps install `react-native-graph` and never import this package directly.
 
 Install it directly to pin the renderer:
 
