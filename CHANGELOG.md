@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.6.2](https://github.com/margelo/react-native-graph/compare/v1.6.1...v1.6.2) (2026-12-22)
+
+
+### 📚 Documentation
+
+* add an edition for each released minor version and serve 1.6 as the stable docs ([#216](https://github.com/margelo/react-native-graph/issues/216)) ([a874e3d](https://github.com/margelo/react-native-graph/commit/a874e3d90139b7f4d07a65cee25dae206433b823))
+* add the concept pages ([#214](https://github.com/margelo/react-native-graph/issues/214)) ([00c1727](https://github.com/margelo/react-native-graph/commit/00c1727c95fb4f3a2630e4c653aa6ee74d0a2b03))
+* add the documentation site ([#211](https://github.com/margelo/react-native-graph/issues/211)) ([85bf624](https://github.com/margelo/react-native-graph/commit/85bf624470f84715dce64e1d1279d07a89e679c1))
+* add the getting started, platform and renderer pages ([#213](https://github.com/margelo/react-native-graph/issues/213)) ([381a0be](https://github.com/margelo/react-native-graph/commit/381a0be669b75d80d14e99d081f57937e6ddedc1))
+* add the guides ([#215](https://github.com/margelo/react-native-graph/issues/215)) ([ba99a80](https://github.com/margelo/react-native-graph/commit/ba99a801d7688ec35026fdac13436b689cac7cca))
+* fix the API sidebar width, a hidden home link and unclear sampling notes ([#241](https://github.com/margelo/react-native-graph/issues/241)) ([17b07ec](https://github.com/margelo/react-native-graph/commit/17b07ec0b618a98ba49edb1641aa0a1f5b18d565))
+* generate the API reference with TypeDoc ([#212](https://github.com/margelo/react-native-graph/issues/212)) ([8829227](https://github.com/margelo/react-native-graph/commit/882922704c789307a33536190571938afb364df9))
+* link the READMEs and package homepages to the documentation site ([#217](https://github.com/margelo/react-native-graph/issues/217)) ([1f6ce0a](https://github.com/margelo/react-native-graph/commit/1f6ce0a1c8c5ff24f4fe0f735f2a53779f457bde))
+* remove Bamboo and Pink Panda references and update Skia links ([#232](https://github.com/margelo/react-native-graph/issues/232)) ([91fa59b](https://github.com/margelo/react-native-graph/commit/91fa59b74d4b918b7b8b3b871a3a11169b3fcb21))
+
 ## [1.6.1](https://github.com/margelo/react-native-graph/compare/v1.6.0...v1.6.1) (2026-12-21)
 
 
