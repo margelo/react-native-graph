@@ -304,6 +304,106 @@ function PriceGraph() {
 }
 ```
 
+#### Month labels from raw data
+
+The graph doesn't create tick labels, but you can derive them from the same points. This recipe takes API rows of `[price string, Unix seconds]` in any order, shows the highest and lowest values above the graph, and places a label at the start of every month below it:
+
+```tsx
+import { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { LineGraph, type GraphPoint } from 'react-native-graph';
+
+type PriceRow = [price: string, unixSeconds: number];
+
+const monthFormat = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+function toGraphPoints(rows: PriceRow[]): GraphPoint[] {
+  return rows
+    .map(([price, seconds]) => ({
+      value: Number.parseFloat(price),
+      date: new Date(seconds * 1000),
+    }))
+    .filter(
+      (point) =>
+        Number.isFinite(point.value) && Number.isFinite(point.date.getTime())
+    )
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+function getMonthStarts(min: Date, max: Date): Date[] {
+  const months: Date[] = [];
+  for (let month = min.getUTCMonth(); ; month++) {
+    const start = new Date(Date.UTC(min.getUTCFullYear(), month, 1));
+    if (start.getTime() > max.getTime()) return months;
+    if (start.getTime() >= min.getTime()) months.push(start);
+  }
+}
+
+function YearGraph({ rows }: { rows: PriceRow[] }) {
+  const points = useMemo(() => toGraphPoints(rows), [rows]);
+  if (points.length === 0) return <Text>No price data</Text>;
+
+  // The graph's x range: the first and last point, or your `range.x`.
+  const min = points[0]!.date;
+  const max = points[points.length - 1]!.date;
+  const span = max.getTime() - min.getTime();
+  const values = points.map((point) => point.value);
+  const high = values.reduce((a, b) => Math.max(a, b));
+  const low = values.reduce((a, b) => Math.min(a, b));
+
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      animated={true}
+      color="#4484B2"
+      checkExactPoints={false}
+      TopAxisLabel={() => (
+        <Text>{`High ${high.toFixed(2)} · Low ${low.toFixed(2)}`}</Text>
+      )}
+      BottomAxisLabel={() => (
+        <View style={styles.monthRow}>
+          {span > 0 &&
+            getMonthStarts(min, max).map((month) => {
+              const share = (month.getTime() - min.getTime()) / span;
+              return (
+                <Text
+                  key={month.getTime()}
+                  style={[styles.month, { left: `${share * 100}%` }]}
+                >
+                  {monthFormat.format(month)}
+                </Text>
+              );
+            })}
+        </View>
+      )}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  monthRow: { flex: 1 },
+  month: {
+    position: 'absolute',
+    width: 32,
+    marginLeft: -16,
+    textAlign: 'center',
+    fontSize: 12,
+  },
+});
+```
+
+- Each label sits at its date's share of the x range, the same scale the line uses. Months without data still get a label in the right place, and the line runs straight across the gap.
+- `checkExactPoints={false}` draws every point at its date. The default sampling picks points by index, so it can skip points when they are spaced unevenly.
+- The recipe uses UTC months, so labels don't move with the device time zone. For local months, use `getFullYear()`, `getMonth()`, `new Date(year, month, 1)`, and drop `timeZone` from the formatter.
+- Drop `* 1000` if your timestamps are already in milliseconds. Rows with unparseable prices or dates are skipped.
+- A single point or a single timestamp has no time span, so no month labels are drawn.
+- The recipe works the same with `react-native-graph-tgfx`: import `LineGraph` from there instead.
+- If you set `horizontalPadding`, add the same `marginHorizontal` to `monthRow`. With `enableIndicator`, pass `horizontalPadding` yourself so you know the value. With `animated={false}`, render the row below the graph yourself with `marginHorizontal` set to `lineThickness`.
+
 ### `range`
 
 <img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/range.png" align="right" height="150" />
