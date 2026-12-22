@@ -10,7 +10,7 @@
 
 The [`react-native-graph`](https://www.npmjs.com/package/react-native-graph) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of [Skia](https://www.npmjs.com/package/react-native-graph-skia). It takes the same props as `react-native-graph`.
 
-The [documentation](https://graph.margelo.com/docs/2.0-alpha/renderers/tgfx) covers what the renderer needs and how it differs from Skia.
+The [documentation](https://graph.margelo.com/docs/renderers/tgfx) covers what the renderer needs and how it differs from Skia.
 
 ## Installation
 
