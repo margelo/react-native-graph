@@ -43,7 +43,7 @@ yarn add nitro-ui-graph@alpha nitro-ui-tgfx
 | `range` | Fixes the x-axis range, the y-axis range or both. | Fits the points |
 | `gridLines` | Grid lines behind the graph. | None |
 | `tickMarks` | Dates to mark along the bottom edge. | None |
-| `checkExactPoints` | Skips points that sit too close together to tell apart. Set it to `false` to draw every point. | `true` |
+| `checkExactPoints` | Skips points that sit less than 2 dp apart, so a short spike can disappear. Set it to `false` to draw every point. | `true` |
 | `layout`, `style` | NitroUI layout and style of the canvas. | None |
 | `composite` | How NitroUI composites the canvas. The default keeps the background transparent on Android. | `'texture'` |
 

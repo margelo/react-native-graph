@@ -36,7 +36,7 @@ export function VersionLayout({
           section === 'api'
             ? {
                 className:
-                  'api-reference-layout md:[--fd-sidebar-width:19rem] lg:[--fd-sidebar-width:20rem]',
+                  'api-reference-layout md:[--fd-sidebar-width:19rem]! lg:[--fd-sidebar-width:20rem]!',
               }
             : undefined
         }
