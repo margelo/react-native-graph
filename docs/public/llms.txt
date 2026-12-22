@@ -1,0 +1,7 @@
+# react-native-graph
+
+> react-native-graph draws line graphs from a list of dated points, on React Native and on NitroUI. These docs cover 2.0, which is in alpha. The npm `latest` tag installs 1.x.
+
+## Documentation (2.0)
+
+- [Getting started](/docs) explains what the graph draws. Each page is also available as Markdown at [/markdown/docs](/markdown/docs).
