@@ -10,15 +10,12 @@ In an Expo app, `react-native-graph` draws with Skia and runs in Expo Go. `react
 | Skia, `react-native-graph` | Yes, on Expo SDK 57 | Yes | Yes |
 | TGFX, `react-native-graph-tgfx` | No | Yes | No |
 
-> [!NOTE]
-> 2.0 is in alpha. The commands on this page install it with the `alpha` tag.
-
 ## Draw with Skia in Expo Go
 
 Install the graph with the versions of Skia, Reanimated, Worklets and Gesture Handler that your Expo SDK lists as compatible. `npx expo install` picks those versions:
 
 ```sh
-npx expo install react-native-graph@alpha @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
+npx expo install react-native-graph @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
 ```
 
 Leave out `react-native-worklets` on an Expo SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. The graph supports `@shopify/react-native-skia` 0.1.233 to 2.14, Gesture Handler 2.5.0 or later and Reanimated 3 or 4, as [Supported platforms](/docs/supported-platforms#react-native-graph) lists.
@@ -32,7 +29,7 @@ Wrap your app in `GestureHandlerRootView` if you use the [pan gesture](/docs/gui
 ```sh
 npx expo install react-native-tgfx react-native-nitro-modules
 npx expo install react-native-reanimated react-native-worklets react-native-gesture-handler
-npx expo install react-native-graph-tgfx@alpha
+npx expo install react-native-graph-tgfx
 npx expo run:ios
 npx expo run:android
 ```

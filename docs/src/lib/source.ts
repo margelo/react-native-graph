@@ -58,10 +58,10 @@ export function resolvePage(
     return { ...resolved, page }
   }
 
-  // Keep incoming links to pages that were public before the prerelease got its own URLs.
+  // Keep incoming links to pages that only the 1.6 edition has.
   if (resolved.version === stableVersion && path?.[0] !== stableVersion.id) {
-    const current = resolveSection(section, [workingVersion.id])
-    const previouslyPublished = current.source.getPage(resolved.slugs)
+    const previous = resolveSection(section, ['1.6.x'])
+    const previouslyPublished = previous.source.getPage(resolved.slugs)
     if (previouslyPublished) redirect(prefix + previouslyPublished.url)
   }
   notFound()

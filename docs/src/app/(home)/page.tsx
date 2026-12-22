@@ -20,9 +20,8 @@ export default function HomePage() {
           </h1>
           <p className="hero-description">
             Draw a line from a list of points, move it to new points, and let
-            people scrub through them with a finger. Version 2.0, now in alpha,
-            adds several lines on one scale, grid lines, and support for
-            NitroUI.
+            people scrub through them with a finger. Version 2.0 adds several
+            lines on one scale, grid lines, and support for NitroUI.
           </p>
           <div className="hero-actions">
             <Link
@@ -37,12 +36,6 @@ export default function HomePage() {
             >
               API reference <ArrowIcon />
             </Link>
-            <Link
-              className="button button-secondary"
-              href="/docs/2.0-alpha"
-            >
-              Preview 2.0 <ArrowIcon />
-            </Link>
           </div>
         </div>
         <HeroGraph />
@@ -52,7 +45,7 @@ export default function HomePage() {
         aria-label="Explore graph"
       >
         <Link
-          href="/docs/first-graph"
+          href="/docs/react-native/first-graph"
           className="home-link"
         >
           <span className="home-link-number">React Native</span>
@@ -64,23 +57,22 @@ export default function HomePage() {
           </span>
         </Link>
         <Link
-          href="/docs/using-the-graph"
+          href="/docs/guides/upgrade-to-v2"
           className="home-link"
         >
-          <span className="home-link-number">LineGraph</span>
+          <span className="home-link-number">From 1.x</span>
           <span className="home-link-title">
-            Use the graph <ArrowIcon />
+            Upgrade to 2.0 <ArrowIcon />
           </span>
           <span className="home-link-description">
-            Size, style and animate the graph, and let users scrub through its
-            points.
+            See what looks different in 2.0, and what it adds.
           </span>
         </Link>
         <Link
-          href="/docs/2.0-alpha/nitro-ui"
+          href="/docs/nitro-ui"
           className="home-link"
         >
-          <span className="home-link-number">NitroUI, 2.0 preview</span>
+          <span className="home-link-number">NitroUI</span>
           <span className="home-link-title">
             Set up NitroUI <ArrowIcon />
           </span>
@@ -89,10 +81,10 @@ export default function HomePage() {
           </span>
         </Link>
         <Link
-          href="/docs/2.0-alpha/renderers"
+          href="/docs/renderers"
           className="home-link"
         >
-          <span className="home-link-number">React Native, 2.0 preview</span>
+          <span className="home-link-number">React Native</span>
           <span className="home-link-title">
             Choose Skia or TGFX <ArrowIcon />
           </span>
