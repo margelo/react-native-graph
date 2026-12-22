@@ -1,0 +1,12 @@
+---
+title: react-native-graph 0.x
+description: The first releases of react-native-graph, 0.1 to 0.3.
+---
+
+react-native-graph 0.1, 0.2 and 0.3 are legacy releases from 2022. They have no documentation here beyond this page.
+
+To upgrade, [install the current release](/docs/1.6.x) with the versions of React Native Skia, Reanimated and Gesture Handler it supports. Then check these changes:
+
+- **Custom selection dot.** `circleX` and `circleY` are Reanimated shared values now, not Skia values. See [Customize the selection dot](/docs/1.6.x/guides/selection-dot).
+- **Pan gesture.** The user still holds the graph for 300 milliseconds before scrubbing starts. `panGestureDelay` and `panGestureHorizontalSlop` can change that now.
+- **Long lists.** The graph draws a sample of your points by default. Set `checkExactPoints={false}` to draw every point, as 0.3 did. See [Paths and sampling](/docs/1.6.x/concepts/paths-and-sampling).

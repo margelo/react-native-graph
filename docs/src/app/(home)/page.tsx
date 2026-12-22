@@ -19,10 +19,10 @@ export default function HomePage() {
             React Native
           </h1>
           <p className="hero-description">
-            Draw line graphs in React Native with Skia or TGFX, and in NitroUI
-            with TGFX. Animated graphs morph the line to new points, and on
-            React Native people can scrub through the points with a pan gesture.
-            These docs cover 2.0, which is in alpha.
+            Draw a line from a list of points, move it to new points, and let
+            people scrub through them with a finger. Version 2.0, now in alpha,
+            adds several lines on one scale, grid lines, and support for
+            NitroUI.
           </p>
           <div className="hero-actions">
             <Link
@@ -37,6 +37,12 @@ export default function HomePage() {
             >
               API reference <ArrowIcon />
             </Link>
+            <Link
+              className="button button-secondary"
+              href="/docs/2.0-alpha"
+            >
+              Preview 2.0 <ArrowIcon />
+            </Link>
           </div>
         </div>
         <HeroGraph />
@@ -46,55 +52,53 @@ export default function HomePage() {
         aria-label="Explore react-native-graph"
       >
         <Link
-          href="/docs/react-native"
+          href="/docs/first-graph"
           className="home-link"
         >
           <span className="home-link-number">React Native</span>
           <span className="home-link-title">
-            Set up React Native <ArrowIcon />
+            Draw your first graph <ArrowIcon />
           </span>
           <span className="home-link-description">
-            Install react-native-graph or react-native-graph-tgfx and draw your
-            first line graph.
+            Draw a static line graph, animate it, and add the pan gesture.
           </span>
         </Link>
         <Link
-          href="/docs/nitro-ui"
+          href="/docs/using-the-graph"
           className="home-link"
         >
-          <span className="home-link-number">NitroUI</span>
+          <span className="home-link-number">LineGraph</span>
+          <span className="home-link-title">
+            Use the graph <ArrowIcon />
+          </span>
+          <span className="home-link-description">
+            Size, style and animate the graph, and let users scrub through its
+            points.
+          </span>
+        </Link>
+        <Link
+          href="/docs/2.0-alpha/nitro-ui"
+          className="home-link"
+        >
+          <span className="home-link-number">NitroUI, 2.0 preview</span>
           <span className="home-link-title">
             Set up NitroUI <ArrowIcon />
           </span>
           <span className="home-link-description">
-            Install nitro-ui-graph and draw a static or animated line graph with
-            TGFX.
+            Install nitro-ui-graph and draw a static or animated line graph.
           </span>
         </Link>
         <Link
-          href="/docs/renderers"
+          href="/docs/2.0-alpha/renderers"
           className="home-link"
         >
-          <span className="home-link-number">Renderers</span>
+          <span className="home-link-number">React Native, 2.0 preview</span>
           <span className="home-link-title">
             Choose Skia or TGFX <ArrowIcon />
           </span>
           <span className="home-link-description">
-            Compare Expo Go and web support, native build requirements, and
-            custom selection dots.
-          </span>
-        </Link>
-        <Link
-          href="/api"
-          className="home-link"
-        >
-          <span className="home-link-number">API reference</span>
-          <span className="home-link-title">
-            Look up the props <ArrowIcon />
-          </span>
-          <span className="home-link-description">
-            Find every prop and type of LineGraph and SelectionDot in each
-            package.
+            Compare the two graphics libraries that can draw the graph on React
+            Native.
           </span>
         </Link>
       </section>
