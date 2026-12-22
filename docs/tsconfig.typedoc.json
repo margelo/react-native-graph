@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "paths": {
+      "react-native-graph-skia": [
+        "../packages/react-native-graph-skia/src/index.ts"
+      ]
+    }
+  },
+  "files": [
+    "../packages/react-native-graph/src/index.ts",
+    "../packages/react-native-graph-skia/src/index.ts",
+    "../packages/react-native-graph-tgfx/src/index.ts"
+  ]
+}

@@ -30,3 +30,15 @@ export const gitRevision =
     cwd: repositoryDirectory,
     encoding: 'utf8',
   }).trim()
+
+export function getRepositorySourceUrl(path, line) {
+  return `${repositoryUrl}/blob/${gitRevision}/${resolveSourcePath(path)}${line ? `#L${line}` : ''}`
+}
+
+// Each package's src/core is a Git-ignored copy of the shared core sources, so link to the original.
+export function resolveSourcePath(path) {
+  return path.replace(
+    /^packages\/[^/]+\/src\/core\//,
+    'packages/react-native-graph-core/src/',
+  )
+}

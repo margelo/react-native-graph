@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "working": {
+    "version": "2.0-alpha",
+    "tag": null,
+    "package": "packages",
+    "commit": "97f52c46464168794cc23bc864b4d68bda9e4d1a",
+    "sha256": "9039a2909d6f57b541c7c18f87a7aa04121cca92d257165d060a086814cc94dd",
+    "bytes": 7450,
+    "files": 65,
+    "pages": 61
+  },
+  "releases": []
+}
