@@ -1,0 +1,99 @@
+---
+title: Release the packages
+description: How maintainers publish every graph package at one version, approve the staged npm versions, and resume a stopped release.
+---
+
+This page is for maintainers. The Release workflow in `.github/workflows/release.yml` publishes `react-native-graph-skia`, `react-native-graph-tgfx`, `react-native-graph`, `nitro-ui-graph-tgfx` and `nitro-ui-graph` together with [Release Please](https://github.com/googleapis/release-please). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), which decide the next version and the changelog. Each npm version needs a maintainer's approval with two-factor authentication before it goes public.
+
+## Start a release
+
+**From `main`.** Every push to `main` opens or refreshes a release pull request titled `chore: release <version>`. It bumps every version, updates `CHANGELOG.md`, and commits the regenerated `bun.lock`. `fix` commits make a patch release, `feat` commits a minor release, and breaking changes a major release. Merge the pull request to start the release.
+
+**On demand.** Open the **Release** workflow in GitHub Actions, select **Run workflow**, choose the branch, and set **version** to `patch`, `minor`, `major`, `prerelease`, or an exact version such as `2.0.0-beta.0`. The workflow creates the release pull request on that branch, commits the lockfile through GitHub's signed commit API, waits for the pull request's checks and required reviews, and merges it. If the checks or reviews take longer than about an hour, the merge job fails with `Release PR still needs checks or required reviews`. Complete them and rerun that job. The workflow never bypasses branch protection.
+
+Releases run one at a time across all branches.
+
+## One version for every package
+
+The root `package.json` and all five published packages share one version, and Release Please bumps them together. `react-native-graph` depends on `react-native-graph-skia` at that exact version, and `nitro-ui-graph` on `nitro-ui-graph-tgfx`. The publish job checks both before it uploads anything.
+
+## Release checks and tagging
+
+After the merge, the workflow runs the CI workflow on the merge commit: linting, type checks, unit tests, the release automation tests, the library build, the example's web build, the NitroUI example's type check and the documentation build. Only when they pass does it create the `v<version>` tag and a draft GitHub release at that commit.
+
+## Approve the staged npm versions
+
+The publish job checks out the tag and type-checks, lints and builds every package. It checks that every version matches, that each package's trusted publisher works, and that no version is already published from another commit. Then it stages all packages with `npm stage publish`, with provenance, under one npm channel. No npm token is involved.
+
+A staged version stays private until a maintainer approves it:
+
+1. Open the **Staged Packages** tab on npmjs.com.
+2. Approve the staged version of each package with two-factor authentication: `react-native-graph-skia`, `react-native-graph-tgfx`, `react-native-graph`, `nitro-ui-graph-tgfx` and `nitro-ui-graph`.
+
+The workflow waits up to 20 minutes for each approved version to appear on npm, and the publish job stops after 45 minutes. Then the workflow publishes the GitHub release.
+
+## npm channels
+
+All packages publish to one channel:
+
+| Version | Channel |
+| --- | --- |
+| Prerelease, such as `2.0.0-beta.1` | The prerelease name without its number, such as `beta` |
+| Older than any package's current `latest` | `maintenance-<major>.<minor>` |
+| Any other version | `latest` |
+
+A package without a stable release, or with only the 0.0.0 placeholder that reserved its name, is the exception. Its prerelease or maintenance version publishes to `latest` first, because npm shows a package's README only from that channel. The workflow then adds the version's own channel.
+
+The GitHub release is marked latest only when the version publishes to `latest`, and marked as a prerelease for prerelease versions.
+
+`prerelease` continues the current prerelease, so `2.0.0-beta.0` becomes `2.0.0-beta.1`. From a prerelease, `patch` finishes it, `minor` finishes it when its patch number is `0`, and `major` finishes it when its minor and patch numbers are `0`. Each prerelease channel counts only its own tags.
+
+## Release announcements
+
+Release notes are the announcement, a divider, the version's section of `CHANGELOG.md`, and a new contributors section when GitHub finds first-time contributors.
+
+The announcement comes from `docs/releases/v<version>.md` at the release commit. To write one, fill in **announcement** when you run the workflow: `scripts/commit-release-lockfiles.ts` saves it to that file on the release branch. You can also commit the file yourself before the release. Without the file, the workflow writes a short announcement that names graph, the version and the previous tag. An empty file fails the release.
+
+## Resume a stopped release
+
+- **A release check failed for a temporary reason, such as a network error, before the tag exists.** Use **Re-run failed jobs** on the same run. The tag, publication and announcement follow once the checks pass. A merged release pull request keeps its `autorelease: pending` label, so a later push to `main` also picks it up.
+- **A release check failed because the code needs a fix, before the tag exists.** Rerunning doesn't help, because every run tests the same merge commit. Remove the `autorelease: pending` label from the merged release pull request, since Release Please opens no new one while it is there. Merge the fix, then start a new release with the next version.
+- **The run stopped after the tag exists**, for example because nobody approved a staged version within 20 minutes. Approve the staged versions, then run the Release workflow on the same branch with **release_tag** set to the tag, such as `v2.0.0`. The run skips the version bump and the pull request, runs the release checks on the tag again, and skips every package already published from that commit. It refuses a version published from another commit.
+- **The tagged commit itself is broken**, for example because its announcement file is empty. Resuming reads the same commit and fails again. If no package is staged or published yet, delete the tag and the draft GitHub release, merge the fix, and start a new release with the next version. Fill in **announcement** for that release, because it doesn't read the file of the broken version.
+
+## Update the docs for a release
+
+The documentation site has one edition per minor version. It serves the latest stable edition at `/docs` and `/api`, lists older ones under **Archive**, and marks the alpha edition with a banner. Editions are listed in `docs/src/lib/versions.ts`, and `docs/README.md` explains how they are served. Today the stable edition is 1.6.x, with its pages in `docs/content/versions/1.6.x/docs/` and its API reference restored from `docs/api-archives/1.6.x.json.gz`. The 2.0 pages are in `docs/content/docs/`, and `main` serves the 2.0 API reference from `docs/api-archives/2.0-alpha.json.gz` until 2.0 ships.
+
+**A patch release, such as 1.6.2,** keeps its edition. Update the edition's pages if the release changes what they describe. To regenerate its API reference, set the new tag and its commit in `docs/api-archives/manifest.json`, fetch the tag, and run `node docs/scripts/refresh-api-archives.mjs 1.6.x` from the repository root. Commit the snapshot and the manifest together.
+
+**A minor release, such as 1.7.0,** gets its own edition:
+
+1. Copy `docs/content/versions/1.6.x/` to `docs/content/versions/1.7.x/` and update the pages.
+2. Add 1.7.x to the manifest, and run the script for it.
+3. In `docs/src/lib/versions.ts`, make 1.7.x the `stableVersion`, and add `1.6.x` to the archived editions.
+4. Point the links in the older editions that name the latest stable release at 1.7.x.
+
+**A 2.0 prerelease that changes the public API** needs a new snapshot. Run `bun docs archive:api` in a `v2` checkout with the current `docs/`, and commit the snapshot and the manifest to `main`.
+
+**When 2.0.0 ships to `latest`:**
+
+1. In `docs/src/lib/versions.ts`, give `workingVersion` the label `2.0.x` and the channel `latest`, and make it `stableVersion`. The 2.0 pages are then served at `/docs` and `/api`, without the banner. Keep its ID, `2.0-alpha`: the site redirects a URL with the stable edition's ID, such as `/docs/2.0-alpha/guides/pan-gesture`, to the same page without it, so published 2.0 links keep working.
+2. Add `1.6.x` to the archived editions. The version selector lists it under **Archive**, and its pages and API reference stay at `/docs/1.6.x` and `/api/1.6.x`.
+3. Remove the notes that say 2.0 is in alpha and the `@alpha` tag from the 2.0 pages, and update `docs/public/llms.txt`, the READMEs and the home page.
+
+When `docs/content/docs/` starts to document the next version, copy the 2.0 pages from the release tag to `docs/content/versions/2.0.x/docs/` and add that edition, as 1.6.x is added today. Its API reference then needs an archive too. `scripts/refresh-api-archives.mjs` archives 1.x releases, which have one package. A 2.0 tag has five packages, so the script needs a change before it can archive 2.0.
+
+## Credentials
+
+The `RELEASE_PLEASE_TOKEN` repository secret needs write access to contents, pull requests and issues. The workflow falls back to `RELEASE_IT_GITHUB_TOKEN`. A token separate from the workflow's built-in token makes GitHub run the usual checks on the release pull request.
+
+Each published package needs a trusted publisher on npmjs.com for `margelo/react-native-graph`, workflow `release.yml`, with no environment. A package without a stable release publishes prereleases and maintenance versions to `latest` first, so it also needs **Allow npm dist-tag** on its trusted publisher.
+
+## Add a package
+
+1. Put the package in `packages/<name>` and add its name to `releasePackages` in `scripts/release-registry.ts`, after the packages it depends on.
+2. Give it `typecheck` and `prepublishOnly` scripts. The publish job runs both, and `lint` when the package has one.
+3. In its `package.json`, set `repository.url` to `git+https://github.com/margelo/react-native-graph.git` and `repository.directory` to `packages/<name>`. npm rejects provenance for a package whose repository differs.
+4. Add its `$.version`, and every dependency it has on another published package, to the `extra-files` in `release-please-config.json` and to `validateReleaseVersions` in `scripts/release-plan.ts`. Dependencies between published packages pin the exact release version.
+5. On npmjs.com, add the trusted publisher described under [Credentials](#credentials).

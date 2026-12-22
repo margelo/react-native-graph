@@ -4,12 +4,29 @@ import type { GraphCurve } from './GraphProps';
 
 const PIXEL_RATIO = 2;
 
+/** One point of the graph's line. */
 export interface GraphPoint {
+  /**
+   * Sets the point's vertical position
+   */
   value: number;
+  /**
+   * Sets the point's horizontal position. Order points from oldest to newest.
+   */
   date: Date;
 }
 
-export type GraphRange = Partial<GraphPathRange>;
+/** The part of the axes the graph shows. An axis you leave out fits the points. */
+export interface GraphRange {
+  /**
+   * Dates at the left and right edges of the graph
+   */
+  x?: { min: Date; max: Date };
+  /**
+   * Values at the bottom and top edges of the graph
+   */
+  y?: { min: number; max: number };
+}
 
 export interface GraphXRange {
   min: Date;

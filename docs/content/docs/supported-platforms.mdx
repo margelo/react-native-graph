@@ -1,0 +1,70 @@
+---
+title: Supported platforms
+description: Where each graph package runs, which versions it needs, and which features it supports.
+---
+
+| Package | Platform | Renderer | iOS and Android | Web | Expo Go |
+| --- | --- | --- | --- | --- | --- |
+| `react-native-graph` | React Native | Skia | Yes | Yes | Yes, on Expo SDK 57 |
+| `react-native-graph-tgfx` | React Native | TGFX | Yes | No | No, use a development build |
+| `nitro-ui-graph` | NitroUI | TGFX | Yes | No | Not applicable |
+
+To install a package, follow [Install on React Native](/docs/react-native) or [Install on NitroUI](/docs/nitro-ui).
+
+## Versions
+
+All graph packages share one version number. If your app uses more than one, install the same version of each.
+
+### `react-native-graph`
+
+| Dependency | Supported versions | Tested with |
+| --- | --- | --- |
+| `@shopify/react-native-skia` | 0.1.233 to 2.14 | 2.6.2 |
+| `react-native-reanimated` | 3 or 4 | 4.5.1 |
+| `react-native-worklets` | The version your Reanimated 4 version lists. Reanimated 3 doesn't need it. | 0.10.1 |
+| `react-native-gesture-handler` | 2.5.0 or later, including 3 | 2.32 |
+
+Skia 2.15 and later is published as `react-native-skia`, which this version doesn't import. Reanimated 4 needs the New Architecture.
+
+### `react-native-graph-tgfx`
+
+| Dependency | Supported versions | Tested with |
+| --- | --- | --- |
+| `react-native-tgfx` | 0.3.0 or later | 0.3.0 |
+| `react-native-nitro-modules` | 0.37.2 or later | 0.37.2 |
+| `react-native-reanimated` | 4 | 4.5.1 |
+| `react-native-worklets` | The version your Reanimated version lists | 0.10.1 |
+| `react-native-gesture-handler` | 2 | 2.32 |
+
+react-native-tgfx needs the New Architecture and a native build.
+
+Both React Native packages are tested with React Native 0.86.3, React 19.2.3 and Expo SDK 57.
+
+### `nitro-ui-graph`
+
+| Dependency | Supported versions | Tested with |
+| --- | --- | --- |
+| `nitro-ui-core` | 0.6.1 or later | 0.6.1 |
+| `nitro-ui-tgfx` | 0.5.0 or later | 0.5.0 |
+| `react` | 19.2.0 or later | 19.3.0 |
+
+## Features
+
+The two React Native packages have the same features, so they share a column.
+
+| Feature | React Native | NitroUI |
+| --- | --- | --- |
+| Static graph | Yes | Yes |
+| Animated graph | Yes | Yes |
+| Several lines on one scale, with `MultiLineGraph` | Yes, static | Yes, static |
+| Gradient fill below the line | Yes | Yes |
+| Gradient along the line | Yes | Yes |
+| Straight segments, with `curve="linear"` | Static graph | Static and animated graph |
+| Grid lines and tick marks | Yes | Yes |
+| Custom range | Yes | Yes |
+| Fade-in at the start of the line | Yes | On `MultiLineGraph` |
+| Pan gesture and selection dot | Animated graph | No |
+| Indicator at the last point | Animated graph | No |
+| Axis labels | Animated graph | No |
+
+[Issue #154](https://github.com/margelo/react-native-graph/issues/154) tracks the features that are missing on NitroUI.

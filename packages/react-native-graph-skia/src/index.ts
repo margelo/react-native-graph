@@ -4,6 +4,7 @@ export * from './MultiLineGraph';
 export { getYForValue } from './core/CreateGraphPath';
 export type { YForValueConfig } from './core/CreateGraphPath';
 export type {
+  AnimatedLineGraphProps,
   GraphCurve,
   GraphGridLines,
   GraphPoint,
@@ -12,4 +13,5 @@ export type {
   LineGraphSeries,
   MultiLineGraphProps,
   SelectionDotProps,
+  StaticLineGraphProps,
 } from './LineGraphProps';

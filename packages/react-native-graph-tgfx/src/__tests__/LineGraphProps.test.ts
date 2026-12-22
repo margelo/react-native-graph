@@ -1,4 +1,8 @@
-import type { LineGraphProps } from '../LineGraphProps';
+import type {
+  AnimatedLineGraphProps,
+  LineGraphProps,
+  StaticLineGraphProps,
+} from '../index';
 
 const points = [
   { value: 1, date: new Date('2026-01-01T00:00:00.000Z') },
@@ -25,6 +29,19 @@ describe('LineGraphProps', () => {
     });
 
     expect(props.animated).toBe(true);
+  });
+
+  it('accepts props typed for one renderer', () => {
+    const staticProps: StaticLineGraphProps = { points, color: '#4484B2' };
+    const animatedProps: AnimatedLineGraphProps = {
+      ...staticProps,
+      enablePanGesture: true,
+    };
+
+    expect(acceptLineGraphProps(staticProps).animated).toBeUndefined();
+    expect(
+      acceptLineGraphProps({ animated: true, ...animatedProps }).animated
+    ).toBe(true);
   });
 
   it('accepts curve only on the static renderer', () => {

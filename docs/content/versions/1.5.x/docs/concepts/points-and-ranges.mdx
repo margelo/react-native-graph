@@ -1,0 +1,84 @@
+---
+title: Points and ranges
+description: How the graph places your points, infers its range, and what a custom range changes.
+---
+
+The graph draws one line through a list of points. A point's date sets its horizontal position and its value sets its vertical position. The range is the span of dates and values that the graph shows. The graph takes it from your points unless you set `range`.
+
+## Points
+
+Each point has a `Date` and a number:
+
+```ts
+const priceHistory = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+]
+```
+
+`react-native-graph` exports this type as `GraphPoint`. The horizontal axis is always time, so the graph has no categories or string labels on it.
+
+### Order points from oldest to newest
+
+The graph doesn't sort your points. It reads the first one as the start of the time axis and the last one as its end:
+
+- A list from newest to oldest draws mirrored.
+- A shuffled list makes the line double back, and points outside the first and last date disappear.
+
+Sort the list once when you build it:
+
+```ts
+const sortedHistory = [...priceHistory].sort(
+  (a, b) => a.date.getTime() - b.date.getTime(),
+)
+```
+
+## How points map to the graph
+
+- The first date sits at the left edge and the last date at the right edge. Time sets the spacing, not the position in the list. With uneven dates, the graph can leave points out. See [Uneven dates](/docs/concepts/paths-and-sampling#uneven-dates).
+- The lowest value sits at the bottom edge and the highest at the top.
+
+The line is smoothed between the points, so it can stay below a peak's value. [Paths and sampling](/docs/concepts/paths-and-sampling) explains the curve.
+
+## Lists with few points or equal values
+
+| Points | What the graph draws |
+| --- | --- |
+| None, or none inside the range | The static graph draws nothing. The animated graph keeps the line it showed before, or draws a flat line if it had none. |
+| One point | No line. Pass at least two points. |
+| Several points with the same value | Nothing. Set a `y` range to draw a horizontal line at the value. |
+
+## The inferred range
+
+Without `range`, the date range runs from the first point to the last, and the value range from the lowest value to the highest. Your data fills the graph. When a new point is higher than the others, the whole line rescales to fit it.
+
+## Set a custom range
+
+![A graph whose date range runs past its last point, which leaves the right side empty](/img/range.png)
+
+`range` fixes one axis or both. If you set one axis, the graph infers the other from your points:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  range={{
+    x: {
+      min: new Date('2026-08-01T00:00:00Z'),
+      max: new Date('2026-08-31T00:00:00Z'),
+    },
+  }}
+/>
+```
+
+This graph shows all of August, so the line covers only the days with data.
+
+A fixed `y` range keeps the scale steady between data sets, for example from 0 to the highest price you expect. Small changes then look small instead of filling the whole height.
+
+### Points outside the range
+
+- Points outside the `x` range aren't drawn and can't be selected.
+- Points outside the `y` range are still drawn, but the edge of the graph cuts the line off. Pick a `y` range that holds all your values.
+
+For complete examples, see [Set a custom range](/docs/guides/custom-range).

@@ -8,7 +8,8 @@
     "packages/react-native-graph-skia",
     "packages/react-native-graph-tgfx",
     "packages/react-native-graph",
-    "examples/react-native"
+    "examples/react-native",
+    "docs"
   ],
   "scripts": {
     "core": "bun --cwd packages/react-native-graph-core",
@@ -18,6 +19,7 @@
     "nitro-ui": "bun --cwd packages/nitro-ui-graph-tgfx",
     "example:react-native": "bun --cwd examples/react-native",
     "example:nitro-ui": "bun --cwd examples/nitro-ui",
+    "docs": "bun run --cwd docs",
     "clean": "bun skia clean && bun tgfx clean && bun graph clean",
     "prepare": "bun skia prepare && bun tgfx prepare && bun graph prepare",
     "typecheck": "tsc --build",

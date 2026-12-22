@@ -1,0 +1,80 @@
+---
+title: Using the graph
+description: Size, style and animate a LineGraph in react-native-graph 1.5, and let users scrub through its points.
+---
+
+`LineGraph` draws one line from a list of points. This page shows what you can do with it and which props you need. [LineGraphProps](/api/props/LineGraphProps) in the API reference lists every prop with its type and default value.
+
+Sizes are in dp, the unit that React Native layout sizes use.
+
+## Draw a line
+
+Pass `points`, a `color` and a height:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+/>
+```
+
+Each point has a `date` and a numeric `value`. Order the points from oldest to newest. [Points and ranges](/docs/concepts/points-and-ranges) explains where the graph places them.
+
+`LineGraph` also takes the props of a React Native [`View`](https://reactnative.dev/docs/view#props), such as `style`, and passes them to its root view. The static graph never calls `onLayout`. The graph fills that view. See [Layout and sizing](/docs/concepts/layout-and-sizing).
+
+## Choose a static or an animated graph
+
+`LineGraph` is static by default, which suits many small graphs in a list. Set `animated` to move the line to its new shape when your data changes:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  animated
+/>
+```
+
+The gradient fill, the pan gesture, the indicator, the axis labels and the padding need `animated` too. The static graph ignores their props. See [Static and animated graphs](/docs/concepts/static-and-animated-graphs).
+
+## Style the line
+
+- `color` takes a hex color: `#RGB`, `#RRGGBB` or `#RRGGBBAA`. Other formats throw.
+- `lineThickness` sets the width of the line.
+- `enableFadeInMask` fades the line in across the first 15% of the graph's width.
+- `gradientFillColors` [fills the area under the line](/docs/guides/gradient-fill) of an animated graph.
+
+## Show a fixed time frame or value scale
+
+The axes fit your points. Pass a `range` to fix the x-axis, the y-axis or both, for example to keep a full trading day on screen while the prices come in. See [Set a custom range](/docs/guides/custom-range).
+
+## Let users scrub through the points
+
+On an animated graph, `enablePanGesture` lets the user hold the graph and drag across it. `onPointSelected` receives the selected point:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  color="#4484B2"
+  animated
+  enablePanGesture
+  onPointSelected={(point) => setPrice(point.value)}
+  onGestureEnd={() => setPrice(latestPrice)}
+/>
+```
+
+- [Scrub through points with the pan gesture](/docs/guides/pan-gesture) covers the callbacks, the hold time and graphs in a scroll view.
+- [Customize the selection dot](/docs/guides/selection-dot) replaces or hides the dot that follows the finger.
+
+## Mark and label values
+
+Both need an animated graph:
+
+- `enableIndicator` [marks the last point](/docs/guides/indicator), and `indicatorPulsating` lets the mark pulse.
+- `TopAxisLabel` and `BottomAxisLabel` [render your labels](/docs/guides/axis-labels) above and below the line.
+
+## Draw long histories
+
+The graph draws a sample of your points, so long lists stay cheap to draw. Set `checkExactPoints={false}` to draw every point, which you need when the dates are unevenly spaced. See [Draw large datasets and many graphs](/docs/guides/large-datasets).

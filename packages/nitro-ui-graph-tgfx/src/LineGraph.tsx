@@ -58,6 +58,7 @@ import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
 import type { SelectionDotProps } from './SelectionDot';
 import { usePanGesture } from './usePanGesture';
 
+/** Props of `LineGraph`. */
 export interface LineGraphProps
   extends GraphProps,
     StaticGraphProps,

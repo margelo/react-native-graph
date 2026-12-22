@@ -1,0 +1,69 @@
+---
+title: Draw several lines
+description: Compare data on one shared scale with MultiLineGraph.
+---
+
+`MultiLineGraph` draws several lines in one graph, for example actual prices and a forecast. All lines share one scale that covers the dates and values of every line, so you can compare them directly.
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    ```tsx
+    import { MultiLineGraph, type GraphPoint } from 'react-native-graph'
+
+    type ForecastGraphProps = { actual: GraphPoint[]; forecast: GraphPoint[] }
+
+    export function ForecastGraph({ actual, forecast }: ForecastGraphProps) {
+      return (
+        <MultiLineGraph
+          style={{ height: 200 }}
+          series={[
+            { points: actual, color: '#4484B2' },
+            { points: forecast, color: '#DA8051', lineThickness: 2 },
+          ]}
+        />
+      )
+    }
+    ```
+  </Tab>
+  <Tab value="NitroUI">
+    ```tsx
+    import { MultiLineGraph, type GraphPoint } from 'nitro-ui-graph'
+
+    type ForecastGraphProps = { actual: GraphPoint[]; forecast: GraphPoint[] }
+
+    export function ForecastGraph({ actual, forecast }: ForecastGraphProps) {
+      return (
+        <MultiLineGraph
+          width={360}
+          height={200}
+          series={[
+            { points: actual, color: '#4484B2' },
+            { points: forecast, color: '#DA8051', lineThickness: 2 },
+          ]}
+        />
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
+
+The last line in `series` draws on top. A line without points draws nothing.
+
+## Style each line
+
+Each entry in `series` takes these props:
+
+| Prop | What it does | Default |
+| --- | --- | --- |
+| `points` | The points of the line, ordered from oldest to newest | Required |
+| `color` | The line color | Required |
+| `lineThickness` | The line width | The graph's `lineThickness`, `3` |
+| `enableFadeInMask` | Fades in the start of the line | `false` |
+
+`range` on the graph fixes the shared scale, as on `LineGraph`. See [Set a custom range](/docs/guides/custom-range).
+
+`MultiLineGraph` is always static. It has no gradient fill, grid lines or gestures.

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "../.."
+  },
+  "files": [
+    "./nitro-ui-tgfx.d.ts",
+    "../../packages/nitro-ui-graph-tgfx/src/index.ts"
+  ]
+}

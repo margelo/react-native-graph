@@ -12,6 +12,7 @@ import { createMultiGraphPaths } from './core/MultiGraphPaths';
 import { toSvgPath } from './core/ToSvgPath';
 import { getCanvasLayout } from './getCanvasLayout';
 
+/** Props of `MultiLineGraph`. */
 export interface MultiLineGraphProps
   extends MultiGraphProps,
     Pick<CanvasProps, 'style' | 'composite'> {
