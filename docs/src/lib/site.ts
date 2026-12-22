@@ -1,5 +1,5 @@
 export const site = {
-  name: 'react-native-graph',
+  name: 'graph',
   description: 'Line graphs for React Native, drawn with Skia or TGFX, and for NitroUI, drawn with TGFX. Maintained by Margelo.',
   url: 'https://graph.margelo.com',
   repositoryUrl: process.env.NEXT_PUBLIC_DOCS_REPOSITORY_URL ?? 'https://github.com/margelo/react-native-graph',

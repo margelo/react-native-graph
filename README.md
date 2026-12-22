@@ -14,7 +14,7 @@ Beautiful, high-performance Graphs/Charts for React Native.
 
 ## About
 
-**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
+**graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
 
 - 🏎️ Faster and smoother than react-native-svg graphs
 - ⚡️ Native path interpolation in Skia
@@ -42,7 +42,7 @@ yarn add <a href="https://github.com/software-mansion/react-native-gesture-handl
 yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a>
 </pre>
 
-react-native-graph needs these peer dependencies:
+`react-native-graph` needs these peer dependencies:
 
 | Package                        | Supported versions   |
 | ------------------------------ | -------------------- |
@@ -50,14 +50,14 @@ react-native-graph needs these peer dependencies:
 | `react-native-gesture-handler` | 2.5.0 or later       |
 | `react-native-reanimated`      | 3 or 4               |
 
-react-native-graph imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
+`react-native-graph` imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
 
 ### Reanimated 3 or 4
 
 - **Reanimated 4** requires the New Architecture and [react-native-worklets](https://github.com/software-mansion/react-native-reanimated/tree/main/packages/react-native-worklets). Install the Worklets version that your Reanimated version lists, and add `react-native-worklets/plugin` to your Babel config.
 - **Reanimated 3** does not use react-native-worklets. Add `react-native-reanimated/plugin` to your Babel config.
 
-react-native-graph does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
+`react-native-graph` does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
 
 ### Gesture Handler root view
 
@@ -432,11 +432,11 @@ The result is where the graph places the data point. The drawn line is smoothed,
 
 ## Community Discord
 
-[Join the Margelo Community Discord](https://discord.gg/6CSHz2qAvA) to chat about react-native-graph or other Margelo libraries.
+[Join the Margelo Community Discord](https://discord.gg/6CSHz2qAvA) to chat about graph or other Margelo libraries.
 
 ## Adopting at scale
 
-react-native-graph was built at Margelo, an elite app development agency. For enterprise support or other business inquiries, contact us at <a href="mailto:hello@margelo.com?subject=Adopting react-native-graph at scale">hello@margelo.com</a>!
+graph was built at Margelo, an elite app development agency. For enterprise support or other business inquiries, contact us at <a href="mailto:hello@margelo.com?subject=Adopting graph at scale">hello@margelo.com</a>!
 
 ## Thanks
 
