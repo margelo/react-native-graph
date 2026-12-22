@@ -7,6 +7,7 @@ import {
   useSafeAreaInsets,
 } from 'nitro-ui-renderer';
 import { LineGraph, MultiLineGraph } from 'nitro-ui-graph';
+import type { GraphPoint } from 'nitro-ui-graph';
 import { generateRandomGraphData } from './data';
 import { useRootSize } from './useRootSize';
 
@@ -42,6 +43,9 @@ export function App() {
   const [isGridEnabled, setIsGridEnabled] = useState(false);
   const [areTicksEnabled, setAreTicksEnabled] = useState(false);
   const [isMulticolor, setIsMulticolor] = useState(false);
+  const [persistSelectedDot, setPersistSelectedDot] = useState(false);
+  const [isFadeInEnabled, setIsFadeInEnabled] = useState(false);
+  const [selectedPoint, setSelectedPoint] = useState<GraphPoint>();
   const tickMarks = useMemo(() => {
     const first = points[0]?.date.getTime();
     const last = points[points.length - 1]?.date.getTime();
@@ -73,6 +77,13 @@ export function App() {
       >
         NitroUI Graph
       </Text>
+      <Text
+        fontSize={17}
+        color={textColor}
+        layout={{ marginHorizontal: 16, marginBottom: 8 }}
+      >
+        {formatPoint(selectedPoint ?? points[points.length - 1])}
+      </Text>
       {width > 0 && showMultipleLines && (
         <MultiLineGraph series={series} width={width} height={GRAPH_HEIGHT} />
       )}
@@ -83,6 +94,15 @@ export function App() {
           height={GRAPH_HEIGHT}
           color={COLOR}
           animated
+          enablePanGesture
+          persistSelectedDot={persistSelectedDot}
+          onPointSelected={setSelectedPoint}
+          onGestureEnd={() => {
+            if (!persistSelectedDot) setSelectedPoint(undefined);
+          }}
+          enableIndicator
+          indicatorPulsating
+          enableFadeInMask={isFadeInEnabled}
           curve={isLinearCurve ? 'linear' : 'bezier'}
           gridLines={isGridEnabled ? GRID_LINES : undefined}
           tickMarks={tickMarks}
@@ -100,6 +120,7 @@ export function App() {
           color={textColor}
           onTap={() => {
             setPoints(generateRandomGraphData(POINT_COUNT));
+            setSelectedPoint(undefined);
             setSecondPoints(
               generateRandomGraphData(POINT_COUNT, SECOND_LINE_FIRST_DAY)
             );
@@ -135,6 +156,19 @@ export function App() {
           color={textColor}
           onTap={() => setIsMulticolor((enabled) => !enabled)}
         />
+        <Button
+          label={persistSelectedDot ? 'Release selection' : 'Keep selection'}
+          color={textColor}
+          onTap={() => {
+            setPersistSelectedDot((enabled) => !enabled);
+            setSelectedPoint(undefined);
+          }}
+        />
+        <Button
+          label={isFadeInEnabled ? 'No fade-in' : 'Fade in'}
+          color={textColor}
+          onTap={() => setIsFadeInEnabled((enabled) => !enabled)}
+        />
       </View>
     </View>
   );
@@ -164,4 +198,9 @@ function Button({
       {label}
     </Text>
   );
+}
+
+function formatPoint(point: GraphPoint | undefined): string {
+  if (point == null) return ' ';
+  return `${point.value.toFixed(2)} · ${point.date.toLocaleDateString()}`;
 }
