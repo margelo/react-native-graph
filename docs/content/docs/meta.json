@@ -1,5 +1,9 @@
 {
   "pages": [
-    "index"
+    "index",
+    "supported-platforms",
+    "react-native",
+    "renderers",
+    "nitro-ui"
   ]
 }

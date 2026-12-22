@@ -1,0 +1,74 @@
+---
+title: Install on NitroUI
+description: Add nitro-ui-graph to a NitroUI app, and see which props the graph takes.
+---
+
+`nitro-ui-graph` draws line graphs in a [NitroUI](https://github.com/margelo/nitro-ui) app on iOS and Android. It draws with TGFX, through `nitro-ui-tgfx`.
+
+> [!NOTE]
+> 2.0 is in alpha. The command on this page installs it with the `alpha` tag.
+
+## Requirements
+
+| Package | Version |
+| --- | --- |
+| `nitro-ui-core` | 0.6.1 or later |
+| `nitro-ui-tgfx` | 0.5.0 or later |
+| `react` | 19.2.0 or later |
+
+## Add the packages
+
+From your app's directory, add the graph and the library it draws with:
+
+```sh
+yarn add nitro-ui-graph@alpha nitro-ui-tgfx
+```
+
+`nitro-ui-tgfx` contains native code, so rebuild the app after you add it. With the NitroUI CLI, run `nitro-ui prepare`, then `nitro-ui ios` or `nitro-ui android`. Use your app's own scripts if they wrap these steps.
+
+## Props
+
+`LineGraph` takes these props. The [API reference](/api/nitro-ui-graph/props/LineGraphProps) lists them with their types.
+
+| Prop | What it does | Default |
+| --- | --- | --- |
+| `points` | The points to draw, ordered from oldest to newest. | Required |
+| `color` | The line color. | Required |
+| `width`, `height` | The size of the graph in layout points. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing). | Required |
+| `animated` | Animates the line and the fill to new points. | `false` |
+| `gradientFillColors` | Colors of the fill below the line, from top to bottom. | No fill |
+| `lineColors` | Colors along the line, from left to right. | The line uses `color` |
+| `lineThickness` | The line width in layout points. | `3` |
+| `curve` | `'bezier'` draws a smooth line, `'linear'` draws straight segments. | `'bezier'` |
+| `range` | Fixes the x-axis range, the y-axis range or both. | Fits the points |
+| `gridLines` | Grid lines behind the graph. | None |
+| `tickMarks` | Dates to mark along the bottom edge. | None |
+| `checkExactPoints` | Skips points that sit too close together to tell apart. Set it to `false` to draw every point. | `true` |
+| `layout`, `style` | NitroUI layout and style of the canvas. | None |
+| `composite` | How NitroUI composites the canvas. The default keeps the background transparent on Android. | `'texture'` |
+
+To draw several lines on one scale, use `MultiLineGraph`. See [Draw several lines](/docs/guides/multiple-lines).
+
+The graph has no gestures, indicator or axis labels yet. [Issue #154](https://github.com/margelo/react-native-graph/issues/154) tracks them.
+
+## Run the example app
+
+The app in `examples/nitro-ui` draws an animated graph with a gradient fill. From the root of the [repository](https://github.com/margelo/react-native-graph), install its dependencies and start the JavaScript server:
+
+```sh
+cd examples/nitro-ui
+bun install --frozen-lockfile
+bun run start
+```
+
+In a second terminal in `examples/nitro-ui`, build and launch the app on your device:
+
+```sh
+bun run ios --device <simulator-udid>
+# or
+bun run android --device <emulator-serial>
+```
+
+## Next steps
+
+[Draw your first graph](/docs/nitro-ui/first-graph) with a fixed size, then animate it and fill the area under the line.
