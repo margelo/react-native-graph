@@ -26,18 +26,17 @@ description: How the graph gets its size, and what padding and axis labels take 
     When the size changes, for example after a rotation, the graph redraws the line for the new size.
   </Tab>
   <Tab value="NitroUI">
-    Pass `width` and `height` as numbers. The graph can't measure itself, and throws without them:
+    The graph fills the space its layout gives it, so give it a height. A graph without a height has no room, so it draws nothing. The width follows the parent, as with any view.
 
     ```tsx
     <LineGraph
       points={priceHistory}
-      width={360}
       height={300}
       color="#4484B2"
     />
     ```
 
-    To fill the screen width and follow rotations, see [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+    When the size changes, for example after a rotation, the graph redraws the line for the new size. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
   </Tab>
 </Tabs>
 
@@ -77,6 +76,13 @@ Padding is space between the edges of the graph and the line. It takes that spac
     `TopAxisLabel` and `BottomAxisLabel` each take 37 dp of the graph's height for your label. See [Add axis labels](/docs/guides/axis-labels).
   </Tab>
   <Tab value="NitroUI">
-    The graph pads every edge by `lineThickness`, so the round ends of the line stay visible. You can't change it.
+    Set the padding with these props:
+
+    | Prop | Default |
+    | --- | --- |
+    | `horizontalPadding` | `lineThickness`, or `10` with `enableIndicator` |
+    | `verticalPadding` | `lineThickness` |
+
+    The built-in selection dot has a radius of 5 points, so a padding of 8 keeps it whole at the edges. `MultiLineGraph` always pads by its thickest line.
   </Tab>
 </Tabs>

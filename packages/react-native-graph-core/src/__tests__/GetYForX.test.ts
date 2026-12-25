@@ -93,3 +93,24 @@ it('stops scanning after the selected interval', () => {
 
   expect(getYForX(commands, 0)).toBe(100);
 });
+
+it('resolves a linear path between its points', () => {
+  const points = [
+    { date: new Date(0), value: 0 },
+    { date: new Date(1), value: 100 },
+    { date: new Date(2), value: 40 },
+  ];
+  const commands = createGraphPath({
+    pointsInRange: points,
+    range: getGraphPathRange(points),
+    horizontalPadding: 0,
+    verticalPadding: 0,
+    canvasHeight: 100,
+    canvasWidth: 100,
+    curve: 'linear',
+  });
+
+  expect(getYForX(commands, 25)).toBeCloseTo(50);
+  expect(getYForX(commands, 75)).toBeCloseTo(30);
+  expect(getYForX(commands, 100)).toBeCloseTo(60);
+});

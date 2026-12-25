@@ -7,8 +7,8 @@ import {
   useSafeAreaInsets,
 } from 'nitro-ui-renderer';
 import { LineGraph, MultiLineGraph } from 'nitro-ui-graph';
+import type { GraphPoint } from 'nitro-ui-graph';
 import { generateRandomGraphData } from './data';
-import { useRootSize } from './useRootSize';
 
 const POINT_COUNT = 100;
 const GRAPH_HEIGHT = 300;
@@ -29,7 +29,6 @@ const BUTTON_STYLE = {
 export function App() {
   const isDarkMode = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
-  const { width } = useRootSize();
   const [points, setPoints] = useState(() =>
     generateRandomGraphData(POINT_COUNT)
   );
@@ -42,6 +41,9 @@ export function App() {
   const [isGridEnabled, setIsGridEnabled] = useState(false);
   const [areTicksEnabled, setAreTicksEnabled] = useState(false);
   const [isMulticolor, setIsMulticolor] = useState(false);
+  const [persistSelectedDot, setPersistSelectedDot] = useState(false);
+  const [isFadeInEnabled, setIsFadeInEnabled] = useState(false);
+  const [selectedPoint, setSelectedPoint] = useState<GraphPoint>();
   const tickMarks = useMemo(() => {
     const first = points[0]?.date.getTime();
     const last = points[points.length - 1]?.date.getTime();
@@ -58,6 +60,10 @@ export function App() {
     ],
     [points, secondPoints]
   );
+  // Refreshed points keep their dates, and so does a kept selection.
+  const shownPoint = points.find(
+    ({ date }) => date.getTime() === selectedPoint?.date.getTime()
+  );
   const textColor = isDarkMode ? 'white' : 'black';
 
   return (
@@ -73,16 +79,30 @@ export function App() {
       >
         NitroUI Graph
       </Text>
-      {width > 0 && showMultipleLines && (
-        <MultiLineGraph series={series} width={width} height={GRAPH_HEIGHT} />
-      )}
-      {width > 0 && !showMultipleLines && (
+      <Text
+        fontSize={17}
+        color={textColor}
+        layout={{ marginHorizontal: 16, marginBottom: 8 }}
+      >
+        {formatPoint(shownPoint ?? points[points.length - 1])}
+      </Text>
+      {showMultipleLines ? (
+        <MultiLineGraph series={series} height={GRAPH_HEIGHT} />
+      ) : (
         <LineGraph
           points={points}
-          width={width}
           height={GRAPH_HEIGHT}
           color={COLOR}
           animated
+          enablePanGesture
+          persistSelectedDot={persistSelectedDot}
+          onPointSelected={setSelectedPoint}
+          onGestureEnd={() => {
+            if (!persistSelectedDot) setSelectedPoint(undefined);
+          }}
+          enableIndicator
+          indicatorPulsating
+          enableFadeInMask={isFadeInEnabled}
           curve={isLinearCurve ? 'linear' : 'bezier'}
           gridLines={isGridEnabled ? GRID_LINES : undefined}
           tickMarks={tickMarks}
@@ -113,7 +133,10 @@ export function App() {
         <Button
           label={showMultipleLines ? 'Single line' : 'Multiple lines'}
           color={textColor}
-          onTap={() => setShowMultipleLines((enabled) => !enabled)}
+          onTap={() => {
+            setShowMultipleLines((enabled) => !enabled);
+            setSelectedPoint(undefined);
+          }}
         />
         <Button
           label={isLinearCurve ? 'Bezier curve' : 'Linear curve'}
@@ -134,6 +157,19 @@ export function App() {
           label={isMulticolor ? 'Single color' : 'Multicolor'}
           color={textColor}
           onTap={() => setIsMulticolor((enabled) => !enabled)}
+        />
+        <Button
+          label={persistSelectedDot ? 'Release selection' : 'Keep selection'}
+          color={textColor}
+          onTap={() => {
+            setPersistSelectedDot((enabled) => !enabled);
+            setSelectedPoint(undefined);
+          }}
+        />
+        <Button
+          label={isFadeInEnabled ? 'No fade-in' : 'Fade in'}
+          color={textColor}
+          onTap={() => setIsFadeInEnabled((enabled) => !enabled)}
         />
       </View>
     </View>
@@ -164,4 +200,9 @@ function Button({
       {label}
     </Text>
   );
+}
+
+function formatPoint(point: GraphPoint | undefined): string {
+  if (point == null) return ' ';
+  return `${point.value.toFixed(2)} · ${point.date.toLocaleDateString()}`;
 }

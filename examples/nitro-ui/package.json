@@ -14,11 +14,11 @@
   },
   "dependencies": {
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
-    "nitro-ui-cli": "0.6.1",
-    "nitro-ui-core": "0.6.1",
+    "nitro-ui-cli": "0.8.0",
+    "nitro-ui-core": "0.8.0",
     "nitro-ui-graph": "file:../../packages/nitro-ui-graph",
     "nitro-ui-graph-tgfx": "file:../../packages/nitro-ui-graph-tgfx",
-    "nitro-ui-renderer": "0.6.1",
+    "nitro-ui-renderer": "0.8.0",
     "nitro-ui-tgfx": "0.5.0",
     "react": "19.3.0"
   },

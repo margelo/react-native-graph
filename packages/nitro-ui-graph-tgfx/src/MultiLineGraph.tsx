@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { View, useViewSize } from 'nitro-ui-renderer';
 import {
   Blend,
   Canvas,
@@ -10,18 +11,18 @@ import type { CanvasProps } from 'nitro-ui-tgfx';
 import type { MultiGraphProps } from './core/GraphProps';
 import { createMultiGraphPaths } from './core/MultiGraphPaths';
 import { toSvgPath } from './core/ToSvgPath';
-import { getCanvasLayout } from './getCanvasLayout';
+import { FILL_VIEW } from './fillView';
 
 /** Props of `MultiLineGraph`. */
 export interface MultiLineGraphProps
   extends MultiGraphProps,
     Pick<CanvasProps, 'style' | 'composite'> {
-  /** Layout of the canvas, applied over `width` and `height`, as on `LineGraph`. */
+  /** Layout of the graph, applied over `width` and `height`, as on `LineGraph`. */
   layout?: CanvasProps['layout'];
-  /** Width of the graph in points. NitroUI has no layout callback yet, so the graph can't measure itself. */
-  width: number;
-  /** Height of the graph in points. */
-  height: number;
+  /** Width of the graph in points. Without it, `layout` and the parent size the graph. */
+  width?: number;
+  /** Height of the graph in points. Without it, `layout` and the parent size the graph. */
+  height?: number;
 }
 
 const GRADIENT_FROM = { x: 0, y: 0 };
@@ -43,7 +44,8 @@ export function MultiLineGraph({
   layout,
   style,
 }: MultiLineGraphProps): React.ReactElement {
-  const canvas = getCanvasLayout(layout, width, height);
+  const { ref: sizeRef, size: canvas = { width: 0, height: 0 } } =
+    useViewSize();
   const lines = useMemo(
     () =>
       createMultiGraphPaths({
@@ -69,29 +71,31 @@ export function MultiLineGraph({
   );
 
   return (
-    <Canvas layout={canvas.layout} style={style} composite={composite}>
-      {lines.map((line, index) => (
-        <Path
-          key={index}
-          path={line.path}
-          color={line.series.enableFadeInMask ? undefined : line.series.color}
-          style="stroke"
-          strokeWidth={line.lineThickness}
-          strokeJoin="round"
-          strokeCap="round"
-        >
-          {line.series.enableFadeInMask && (
-            <Blend mode="dstIn">
-              <ColorShader color={line.series.color} />
-              <LinearGradient
-                start={GRADIENT_FROM}
-                end={gradientTo}
-                colors={FADE_IN_MASK}
-              />
-            </Blend>
-          )}
-        </Path>
-      ))}
-    </Canvas>
+    <View ref={sizeRef} layout={{ width, height, ...layout }}>
+      <Canvas layout={FILL_VIEW} style={style} composite={composite}>
+        {lines.map((line, index) => (
+          <Path
+            key={index}
+            path={line.path}
+            color={line.series.enableFadeInMask ? undefined : line.series.color}
+            style="stroke"
+            strokeWidth={line.lineThickness}
+            strokeJoin="round"
+            strokeCap="round"
+          >
+            {line.series.enableFadeInMask && (
+              <Blend mode="dstIn">
+                <ColorShader color={line.series.color} />
+                <LinearGradient
+                  start={GRADIENT_FROM}
+                  end={gradientTo}
+                  colors={FADE_IN_MASK}
+                />
+              </Blend>
+            )}
+          </Path>
+        ))}
+      </Canvas>
+    </View>
   );
 }

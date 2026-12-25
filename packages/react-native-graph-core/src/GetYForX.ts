@@ -137,6 +137,15 @@ interface Cubic {
   to: Point;
 }
 
+const mixPoints = (from: Point, to: Point, amount: number): Point => {
+  'worklet';
+
+  return {
+    x: from.x + (to.x - from.x) * amount,
+    y: from.y + (to.y - from.y) * amount,
+  };
+};
+
 export const selectCurve = (
   cmds: PathCommand[],
   x: number
@@ -153,15 +162,26 @@ export const selectCurve = (
     if (cmd == null) return undefined;
     if (cmd[0] === PathVerb.Move) {
       from = { x: cmd[1] ?? 0, y: cmd[2] ?? 0 };
-    } else if (cmd[0] === PathVerb.Cubic) {
-      const to = { x: cmd[5] ?? 0, y: cmd[6] ?? 0 };
+    } else if (cmd[0] === PathVerb.Cubic || cmd[0] === PathVerb.Line) {
+      const isLine = cmd[0] === PathVerb.Line;
+      const to = isLine
+        ? { x: cmd[1] ?? 0, y: cmd[2] ?? 0 }
+        : { x: cmd[5] ?? 0, y: cmd[6] ?? 0 };
       if (x >= from.x && x <= to.x) {
-        curve = {
-          from,
-          c1: { x: cmd[1] ?? 0, y: cmd[2] ?? 0 },
-          c2: { x: cmd[3] ?? 0, y: cmd[4] ?? 0 },
-          to,
-        };
+        // A line is the cubic whose control points split it in thirds.
+        curve = isLine
+          ? {
+              from,
+              c1: mixPoints(from, to, 1 / 3),
+              c2: mixPoints(from, to, 2 / 3),
+              to,
+            }
+          : {
+              from,
+              c1: { x: cmd[1] ?? 0, y: cmd[2] ?? 0 },
+              c2: { x: cmd[3] ?? 0, y: cmd[4] ?? 0 },
+              to,
+            };
       } else if (curve != null) {
         break;
       }

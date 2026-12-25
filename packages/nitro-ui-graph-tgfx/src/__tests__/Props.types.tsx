@@ -33,7 +33,7 @@ const props: LineGraphProps = {
 export const graph = <LineGraph {...props} />;
 export const animatedGraph = <LineGraph {...props} animated />;
 export const linearGraph = <LineGraph {...props} curve="linear" />;
-// NitroUI has no pan gesture, so the curve works on animated graphs too.
+// Unlike react-native-graph, the curve also works on animated graphs, which can scrub it too.
 export const animatedLinearGraph = (
   <LineGraph {...props} animated curve="linear" />
 );
@@ -60,41 +60,60 @@ const series: LineGraphSeries[] = [
 export const multiGraph = (
   <MultiLineGraph series={series} width={360} height={300} />
 );
-// NitroUI can't measure the canvas, so the multi-line graph needs a size too.
-// @ts-expect-error
-export const unsizedMultiGraph = <MultiLineGraph series={series} />;
+export const measuredMultiGraph = (
+  <MultiLineGraph series={series} layout={{ flex: 1 }} />
+);
 
 // The graph pads by its line thickness, so that is the vertical padding to pass.
 export const maxY: number = getYForValue({
   value: 2,
   points,
   range: props.range,
-  canvasHeight: props.height,
+  canvasHeight: 300,
   verticalPadding: 2,
 });
 
 function print(): void {}
 
-// Scrubbing needs touch locations from margelo/nitro-ui#1108, so the graph takes no props for it yet.
-// @ts-expect-error
-export const panGraph = <LineGraph {...props} enablePanGesture />;
-// @ts-expect-error
+export const panGraph = (
+  <LineGraph
+    {...props}
+    animated
+    enablePanGesture
+    panGestureHorizontalSlop={20}
+    persistSelectedDot
+    onPointSelected={(point) => point.date.getTime()}
+    onGestureStart={print}
+    onGestureEnd={print}
+    enableIndicator
+    indicatorPulsating
+    enableFadeInMask
+    selectionDotShadowColor="#4484B2"
+  />
+);
 export const dotGraph = <LineGraph {...props} SelectionDot={CustomDot} />;
-// @ts-expect-error
-export const callbackGraph = <LineGraph {...props} onGestureEnd={print} />;
+export const dotlessGraph = <LineGraph {...props} SelectionDot={null} />;
+export const sharedValueCallback = (
+  <LineGraph
+    {...props}
+    // @ts-expect-error The graph reports plain points, not shared values.
+    onPointSelected={(point: { value: { value: number } }) => point}
+  />
+);
 
 // A custom dot gets plain values and draws around (0, 0).
 export function CustomDot({
   isActive,
   color,
   lineThickness,
+  shadowColor,
 }: SelectionDotProps): React.ReactElement {
   return (
     <Circle
       cx={0}
       cy={0}
       r={lineThickness * 2}
-      color={color}
+      color={shadowColor ?? color}
       visible={isActive}
     />
   );
