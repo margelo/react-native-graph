@@ -16,4 +16,4 @@ Install it directly to pin the renderer:
 import { LineGraph } from 'nitro-ui-graph-tgfx'
 ```
 
-It needs `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI 0.6.1 app or later. See the [`nitro-ui-graph` README](https://www.npmjs.com/package/nitro-ui-graph) for usage, sizing, and the features NitroUI doesn't support yet.
+It needs NitroUI 0.8.0 or later and `nitro-ui-tgfx` 0.5.0 or later. See the [`nitro-ui-graph` README](https://www.npmjs.com/package/nitro-ui-graph) for usage, sizing, and the features NitroUI doesn't support yet.

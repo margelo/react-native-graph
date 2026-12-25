@@ -19,7 +19,7 @@ Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its pa
 
 ## Installation
 
-Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI 0.6.1 app or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
+Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in an app on NitroUI 0.8.0 or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
 
 ## Usage
 
