@@ -19,7 +19,7 @@ Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its pa
 
 ## Installation
 
-Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in a NitroUI 0.6.1 app or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
+Install `nitro-ui-graph` with `nitro-ui-tgfx` 0.5.0 or later, in an app on NitroUI 0.8.0 or later. It ships TypeScript source, which NitroUI's bundler compiles. Its version matches `react-native-graph`.
 
 ## Usage
 
@@ -61,4 +61,4 @@ NitroUI has no layout callback yet, so the graph can't measure itself. Pass its 
 
 To follow screen size changes, such as a rotation, read the root view's size with `ViewController.addOnSizeChangedListener` and `View.getFrame()`, and subtract any horizontal margins around the graph. The example's [`useRootSize`](https://github.com/margelo/react-native-graph/blob/v2/examples/nitro-ui/src/useRootSize.ts) does this and keeps its snapshot while the size stays the same. The graph rebuilds its path only when `width` or `height` changes.
 
-See [`examples/nitro-ui`](https://github.com/margelo/react-native-graph/tree/v2/examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/2.0-alpha/nitro-ui) for installation, a first graph and sizing.
+See [`examples/nitro-ui`](https://github.com/margelo/react-native-graph/tree/main/examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/nitro-ui) for installation, a first graph and sizing.
