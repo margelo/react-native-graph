@@ -41,7 +41,7 @@ export function PriceChart({ points }: { points: GraphPoint[] }) {
 | `onPointSelected` | The point closest to the finger changes | The `GraphPoint` from your `points` array |
 | `onGestureEnd` | The finger lifts, or another gesture cancels the scrub | None |
 
-To keep the dot at the last selected point after the finger lifts, set `persistSelectedDot` and leave out the reset in `onGestureEnd`.
+To keep the dot at the last selected point after the finger lifts, set `persistSelectedDot` and leave out the reset in `onGestureEnd`. If `points` can change while the dot stays, show the point in `points` with the date of `selectedPoint`, because `selectedPoint` keeps its old value.
 
 ## Change when scrubbing starts
 

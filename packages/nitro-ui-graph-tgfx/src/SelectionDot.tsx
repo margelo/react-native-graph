@@ -60,7 +60,7 @@ export function SelectionDot({
         r={target * CIRCLE_RADIUS_MULTIPLIER}
         color={shadowColor}
       />
-      <Circle ref={dot} cx={0} cy={0} r={target} color={color}>
+      <Circle ref={dot} cx={0} cy={0} r={radius.current} color={color}>
         <DropShadow dx={0} dy={0} color="rgba(0,0,0,0.5)" blur={4} />
       </Circle>
     </Group>
