@@ -35,7 +35,7 @@
     "nitro-ui-graph-tgfx": "2.0.0-alpha.1"
   },
   "peerDependencies": {
-    "nitro-ui-core": ">=0.6.1",
+    "nitro-ui-core": ">=0.8.0",
     "nitro-ui-tgfx": ">=0.5.0",
     "react": ">=19.2.0"
   }
