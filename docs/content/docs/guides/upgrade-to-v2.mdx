@@ -5,16 +5,13 @@ description: What changes when you upgrade from 1.6, and what 2.0 adds.
 
 2.0 keeps the components, props and defaults of `react-native-graph` 1.6, so most apps upgrade without code changes. It adds more ways to draw the graph, a second renderer for React Native, and a package for NitroUI.
 
-> [!NOTE]
-> 2.0 is in alpha. On npm, the `latest` tag of `react-native-graph` still installs 1.x. The [1.6 docs](/docs/1.6.x) cover it.
-
 ## Upgrade
 
 1. If your app is on 1.5 or older, read the [1.6.0 release notes](https://github.com/margelo/react-native-graph/releases/tag/v1.6.0) first. That release changed how the graph samples points and draws flat or empty data, and it needs Skia and Gesture Handler as peer dependencies.
 2. Install 2.0. Its peer dependencies are the same as in 1.6:
 
    ```sh
-   yarn add react-native-graph@alpha
+   yarn add react-native-graph
    ```
 
 3. Check your app for the changes below.

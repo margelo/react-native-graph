@@ -63,24 +63,11 @@ The announcement comes from `docs/releases/v<version>.md` at the release commit.
 
 ## Update the docs for a release
 
-The documentation site has one edition per minor version. It serves the latest stable edition at `/docs` and `/api`, lists older ones under **Archive**, and marks the alpha edition with a banner. Editions are listed in `docs/src/lib/versions.ts`, and `docs/README.md` explains how they are served. Today the stable edition is 1.6.x, with its pages in `docs/content/versions/1.6.x/docs/` and its API reference restored from `docs/api-archives/1.6.x.json.gz`. The 2.0 pages are in `docs/content/docs/`, and `main` serves the 2.0 API reference from `docs/api-archives/2.0-alpha.json.gz` until 2.0 ships.
+The documentation site has one edition per minor version. It serves the latest stable edition at `/docs` and `/api`, and lists older ones under **Archive**. Editions are listed in `docs/src/lib/versions.ts`, and `docs/README.md` explains how they are served. Today the stable edition is 2.0.x, with its pages in `docs/content/docs/` and its API reference generated from `packages/`. Its ID is still `2.0-alpha`: the site redirects a URL with the stable edition's ID to the same page without it, so links to the alpha docs keep working. The older editions have their pages in `docs/content/versions/<edition>/docs/` and their API reference in `docs/api-archives/`.
 
-**A patch release, such as 1.6.2,** keeps its edition. Update the edition's pages if the release changes what they describe. To regenerate its API reference, set the new tag and its commit in `docs/api-archives/manifest.json`, fetch the tag, and run `node docs/scripts/refresh-api-archives.mjs 1.6.x` from the repository root. Commit the snapshot and the manifest together.
+**A patch release, such as 2.0.1,** keeps its edition. Update the pages if the release changes what they describe.
 
-**A minor release, such as 1.7.0,** gets its own edition:
-
-1. Copy `docs/content/versions/1.6.x/` to `docs/content/versions/1.7.x/` and update the pages.
-2. Add 1.7.x to the manifest, and run the script for it.
-3. In `docs/src/lib/versions.ts`, make 1.7.x the `stableVersion`, and add `1.6.x` to the archived editions.
-4. Point the links in the older editions that name the latest stable release at 1.7.x.
-
-**A 2.0 prerelease that changes the public API** needs a new snapshot. Run `bun docs archive:api` in a `v2` checkout with the current `docs/`, and commit the snapshot and the manifest to `main`.
-
-**When 2.0.0 ships to `latest`:**
-
-1. In `docs/src/lib/versions.ts`, give `workingVersion` the label `2.0.x` and the channel `latest`, and make it `stableVersion`. The 2.0 pages are then served at `/docs` and `/api`, without the banner. Keep its ID, `2.0-alpha`: the site redirects a URL with the stable edition's ID, such as `/docs/2.0-alpha/guides/pan-gesture`, to the same page without it, so published 2.0 links keep working.
-2. Add `1.6.x` to the archived editions. The version selector lists it under **Archive**, and its pages and API reference stay at `/docs/1.6.x` and `/api/1.6.x`.
-3. Remove the notes that say 2.0 is in alpha and the `@alpha` tag from the 2.0 pages, and update `docs/public/llms.txt`, the READMEs and the home page.
+**A 1.x patch release, such as 1.6.2,** updates the pages in `docs/content/versions/1.6.x/docs/`. To regenerate its API reference, set the new tag and its commit in `docs/api-archives/manifest.json`, fetch the tag, and run `node docs/scripts/refresh-api-archives.mjs 1.6.x` from the repository root. Commit the snapshot and the manifest together.
 
 When `docs/content/docs/` starts to document the next version, copy the 2.0 pages from the release tag to `docs/content/versions/2.0.x/docs/` and add that edition, as 1.6.x is added today. Its API reference then needs an archive too. `scripts/refresh-api-archives.mjs` archives 1.x releases, which have one package. A 2.0 tag has five packages, so the script needs a change before it can archive 2.0.
 

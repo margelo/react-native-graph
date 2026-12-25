@@ -9,24 +9,22 @@ export type DocsVersion = {
   unsupported?: boolean
 }
 
-export const stableVersion: DocsVersion = {
-  id: '1.6.x',
-  label: '1.6.x',
-  channel: 'latest',
-}
+/** Keeps the ID it had in alpha, so links to its pages from then still work. */
 export const workingVersion: DocsVersion = {
   id: '2.0-alpha',
-  label: '2.0.0',
-  channel: 'alpha',
+  label: '2.0.x',
+  channel: 'latest',
 }
+export const stableVersion = workingVersion
 
 export const versions: DocsVersion[] = [
   workingVersion,
-  stableVersion,
-  ...['1.5.x', '1.4.x', '1.3.x', '1.2.x', '1.1.x', '1.0.x'].map((id) => ({
-    id,
-    label: id,
-  })),
+  ...['1.6.x', '1.5.x', '1.4.x', '1.3.x', '1.2.x', '1.1.x', '1.0.x'].map(
+    (id) => ({
+      id,
+      label: id,
+    }),
+  ),
   { id: '0.x', label: '0.x.x', unsupported: true },
 ]
 
