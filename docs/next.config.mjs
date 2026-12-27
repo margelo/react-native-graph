@@ -10,7 +10,6 @@ const config = {
     NEXT_PUBLIC_DOCS_REPOSITORY_URL: repositoryUrl,
     NEXT_PUBLIC_DOCS_GIT_REVISION: gitRevision,
   },
-  turbopack: { root: process.cwd() },
 }
 
 export default withMDX(config)
