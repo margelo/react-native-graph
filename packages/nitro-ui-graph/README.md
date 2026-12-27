@@ -79,4 +79,4 @@ import { MultiLineGraph } from 'nitro-ui-graph'
 
 The graph fills the space its layout gives it and redraws the line when that changes, for example after a rotation. Give it a `height`, or a `layout` such as `{ flex: 1 }`, because a graph without a height draws nothing. The width follows the parent, unless you set `width`. `layout` applies over both props.
 
-See [`examples/nitro-ui`](https://github.com/margelo/graph/tree/v2/examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/2.0-alpha/nitro-ui) for installation, a first graph and sizing.
+See [`examples/nitro-ui`](https://github.com/margelo/graph/tree/main/examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/nitro-ui) for installation, a first graph and sizing.

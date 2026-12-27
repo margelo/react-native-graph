@@ -5,9 +5,6 @@ description: Add nitro-ui-graph to a NitroUI app, and see which props the graph 
 
 `nitro-ui-graph` draws line graphs in a [NitroUI](https://github.com/margelo/nitro-ui) app on iOS and Android. It draws with TGFX, through `nitro-ui-tgfx`.
 
-> [!NOTE]
-> 2.0 is in alpha. The command on this page installs it with the `alpha` tag.
-
 ## Requirements
 
 | Package | Version |
@@ -21,7 +18,7 @@ description: Add nitro-ui-graph to a NitroUI app, and see which props the graph 
 From your app's directory, add the graph and the library it draws with:
 
 ```sh
-yarn add nitro-ui-graph@alpha nitro-ui-tgfx
+yarn add nitro-ui-graph nitro-ui-tgfx
 ```
 
 `nitro-ui-tgfx` contains native code, so rebuild the app after you add it. With the NitroUI CLI, run `nitro-ui prepare`, then `nitro-ui ios` or `nitro-ui android`. Use your app's own scripts if they wrap these steps.

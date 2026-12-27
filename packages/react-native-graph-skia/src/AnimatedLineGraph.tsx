@@ -581,9 +581,10 @@ export function AnimatedLineGraph({
   );
 
   useAnimatedReaction(
-    () => x.value,
+    // Reading isActive selects the point again when a new gesture starts at the same x.
+    () => (isActive.value ? x.value : null),
     (fingerX) => {
-      if (canDrawGraph && (isActive.value || fingerX)) {
+      if (canDrawGraph && fingerX != null) {
         runOnJS(setFingerPoint)(fingerX);
       }
     },

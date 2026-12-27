@@ -16,13 +16,10 @@ On React Native, you choose which graphics library draws the graph: Skia or TGFX
 
 If your app already uses one of the two libraries, pick that one. If you need Expo Go or the web, pick Skia. You can switch later by changing the import. [Choose a renderer](/docs/renderers) compares them in detail.
 
-> [!NOTE]
-> 2.0 is in alpha. The commands on this page install it with the `alpha` tag. Without the tag, `react-native-graph` installs 1.x.
-
 ## Install with Skia
 
 ```sh
-yarn add react-native-graph@alpha
+yarn add react-native-graph
 yarn add @shopify/react-native-skia
 yarn add react-native-gesture-handler
 yarn add react-native-reanimated react-native-worklets
@@ -42,7 +39,7 @@ Skia 2.15 and later is published under the new name `react-native-skia`. This ve
 ## Install with TGFX
 
 ```sh
-yarn add react-native-graph-tgfx@alpha
+yarn add react-native-graph-tgfx
 yarn add react-native-tgfx react-native-nitro-modules
 yarn add react-native-gesture-handler
 yarn add react-native-reanimated react-native-worklets
