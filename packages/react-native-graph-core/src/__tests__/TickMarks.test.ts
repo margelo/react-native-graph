@@ -36,6 +36,22 @@ it('centers a tick mark on a single-date range like the graph point', () => {
   ).toEqual([50]);
 });
 
+it('places no tick marks when the padding leaves no drawing area', () => {
+  const xRange = {
+    min: new Date('2024-01-01T00:00:00.000Z'),
+    max: new Date('2024-01-11T00:00:00.000Z'),
+  };
+
+  expect(
+    getTickMarkXs({
+      dates: [xRange.min, xRange.max],
+      xRange,
+      canvasWidth: 40,
+      horizontalPadding: 30,
+    })
+  ).toEqual([]);
+});
+
 it('draws each tick up from the bottom edge', () => {
   expect(createTickMarksPath([10, 40], 100)).toEqual([
     [PathVerb.Move, 10, 94],
