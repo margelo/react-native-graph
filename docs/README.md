@@ -1,6 +1,6 @@
-# react-native-graph documentation
+# graph documentation
 
-This directory contains the Next.js and Fumadocs site for react-native-graph. It is part of the repository's Bun workspace, so a full checkout installs its dependencies from the root lockfile.
+This directory contains the Next.js and Fumadocs site for graph. It is part of the repository's Bun workspace, so a full checkout installs its dependencies from the root lockfile.
 
 ## Local development
 

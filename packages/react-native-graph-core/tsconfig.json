@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/core",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "tsBuildInfoFile": "../../.tsbuild/core/tsconfig.tsbuildinfo",
+    "types": ["jest"]
+  }
+}

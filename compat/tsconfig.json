@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": ["../package/src"],
-  "exclude": ["../package/src/__tests__"],
+  "include": ["../packages/react-native-graph-skia/src"],
+  "exclude": ["../packages/react-native-graph-skia/src/__tests__"],
   "compilerOptions": {
     "noEmit": true,
     "types": [],

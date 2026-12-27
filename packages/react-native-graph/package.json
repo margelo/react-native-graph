@@ -1,0 +1,77 @@
+{
+  "name": "react-native-graph",
+  "version": "2.0.0-alpha.1",
+  "description": "📈 Beautiful, high-performance Graphs and Charts for React Native",
+  "main": "./lib/module/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./src/index.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "lib",
+    "!**/.*"
+  ],
+  "scripts": {
+    "clean": "del-cli lib",
+    "prepare": "../../node_modules/.bin/bob build",
+    "prepublishOnly": "bun run prepare",
+    "typecheck": "tsc --build"
+  },
+  "keywords": [
+    "react-native",
+    "ios",
+    "android",
+    "react",
+    "svg",
+    "chart",
+    "charts",
+    "library",
+    "performance",
+    "react-native",
+    "crypto",
+    "graph",
+    "animation",
+    "graphs",
+    "stock",
+    "beautiful",
+    "wallet",
+    "animated",
+    "skia",
+    "linegraph"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "directory": "packages/react-native-graph"
+  },
+  "author": "Marc Rousavy <me@mrousavy.com> (https://github.com/mrousavy)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/margelo/react-native-graph/issues"
+  },
+  "homepage": "https://graph.margelo.com",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "react-native-graph-skia": "2.0.0-alpha.1"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ]
+    ]
+  }
+}

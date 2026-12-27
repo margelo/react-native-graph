@@ -1,6 +1,6 @@
 const workingEdition = {
   description:
-    'Generated TypeScript reference for react-native-graph on React Native and nitro-ui-graph on NitroUI.',
+    'Generated TypeScript reference for graph on React Native and NitroUI.',
   overview: `This reference is generated from the TypeScript source of the graph packages.
 
 On React Native:

@@ -1,6 +1,6 @@
 ---
 title: Release the packages
-description: How maintainers publish every react-native-graph package at one version, approve the staged npm versions, and resume a stopped release.
+description: How maintainers publish every graph package at one version, approve the staged npm versions, and resume a stopped release.
 ---
 
 This page is for maintainers. The Release workflow in `.github/workflows/release.yml` publishes `react-native-graph-skia`, `react-native-graph-tgfx`, `react-native-graph`, `nitro-ui-graph-tgfx` and `nitro-ui-graph` together with [Release Please](https://github.com/googleapis/release-please). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), which decide the next version and the changelog. Each npm version needs a maintainer's approval with two-factor authentication before it goes public.
@@ -52,7 +52,7 @@ The GitHub release is marked latest only when the version publishes to `latest`,
 
 Release notes are the announcement, a divider, the version's section of `CHANGELOG.md`, and a new contributors section when GitHub finds first-time contributors.
 
-The announcement comes from `docs/releases/v<version>.md` at the release commit. To write one, fill in **announcement** when you run the workflow: `scripts/commit-release-lockfiles.ts` saves it to that file on the release branch. You can also commit the file yourself before the release. Without the file, the workflow writes a short announcement that names react-native-graph, the version and the previous tag. An empty file fails the release.
+The announcement comes from `docs/releases/v<version>.md` at the release commit. To write one, fill in **announcement** when you run the workflow: `scripts/commit-release-lockfiles.ts` saves it to that file on the release branch. You can also commit the file yourself before the release. Without the file, the workflow writes a short announcement that names graph, the version and the previous tag. An empty file fails the release.
 
 ## Resume a stopped release
 

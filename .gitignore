@@ -43,10 +43,10 @@ android.iml
 
 # Cocoapods
 #
-example/ios/Pods
+examples/react-native/ios/Pods
 
 # Ruby
-example/vendor/
+examples/react-native/vendor/
 
 # node.js
 #
@@ -79,5 +79,7 @@ android/generated
 nitrogen/
 
 # Copied from canvaskit-wasm by setup-skia-web
-example/public/canvaskit.wasm
-example/dist/
+examples/react-native/public/canvaskit.wasm
+examples/react-native/dist/
+# Copied from packages/react-native-graph-core/src by each host package's sync-core script
+packages/*/src/core/

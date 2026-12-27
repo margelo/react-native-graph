@@ -49,7 +49,7 @@ export default function HomePage() {
       </section>
       <section
         className="home-links"
-        aria-label="Explore react-native-graph"
+        aria-label="Explore graph"
       >
         <Link
           href="/docs/first-graph"

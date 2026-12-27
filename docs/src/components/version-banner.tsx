@@ -11,7 +11,7 @@ export function VersionBanner({ version }: { version: DocsVersion }) {
     >
       <p>
         {isPrerelease
-          ? `These docs cover react-native-graph ${version.label}, which is in alpha.`
+          ? `These docs cover graph ${version.label}, which is in alpha.`
           : `react-native-graph ${version.label} is no longer maintained.`}
       </p>
       <Link

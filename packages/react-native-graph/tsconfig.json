@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "references": [{ "path": "../react-native-graph-skia" }],
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/react-native-graph",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "tsBuildInfoFile": "../../.tsbuild/react-native-graph/tsconfig.tsbuildinfo",
+    "paths": {
+      "react-native-graph-skia": ["../react-native-graph-skia/src/index"]
+    }
+  }
+}

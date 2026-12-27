@@ -1,0 +1,5 @@
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  // The bundler uses the nearest tsconfig that includes a file, so this keeps app files off the repository's React Native presets.
+  "include": ["src"]
+}

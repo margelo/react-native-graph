@@ -10,11 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { mock } from 'node:test';
-import {
-  GitHub,
-  type ChangelogSection,
-  type ReleaserConfig,
-} from 'release-please';
+import { GitHub, type ChangelogSection } from 'release-please';
+import type { ExtraFile } from 'release-please/build/src/manifest.js';
 import { Version } from 'release-please/build/src/version.js';
 import { Node } from 'release-please/build/src/strategies/node.js';
 import { TagName } from 'release-please/build/src/util/tag-name.js';
@@ -29,10 +26,26 @@ import {
 import { versionChangelog } from './generate-release-notes.ts';
 import {
   distributionTag,
-  isPublished,
-  checkTrustedPublisher,
+  pendingPackages,
+  checkTrustedPublishers,
+  releasePackages,
   verifyPublication,
 } from './release-registry.ts';
+
+const releaseConfig: {
+  packages: Record<
+    string,
+    {
+      'changelog-sections': ChangelogSection[];
+      'extra-files': Extract<ExtraFile, { type: 'json' }>[];
+    }
+  >;
+} = JSON.parse(
+  readFileSync(
+    new URL('../release-please-config.json', import.meta.url),
+    'utf8'
+  )
+);
 
 test('patch/minor/major resolve from the selected maintenance branch', () => {
   fixture(() => {
@@ -103,17 +116,36 @@ test('rejects reused tags, non-increasing versions and malformed input', () => {
   });
 });
 
-test('the workspace and library versions must match the release version', () => {
-  for (const path of ['package.json', 'package/package.json']) {
+test('Release Please bumps the version of every listed package', () => {
+  const extraFiles = releaseConfig.packages['.']?.['extra-files'] ?? [];
+  for (const name of releasePackages)
+    assert.ok(
+      extraFiles.some(
+        ({ path, jsonpath }) =>
+          path === `packages/${name}/package.json` && jsonpath === '$.version'
+      ),
+      name
+    );
+});
+
+test('every version and internal pin Release Please bumps must match the release version', () => {
+  for (const { path, jsonpath } of [
+    { path: 'package.json', jsonpath: '$.version' },
+    ...(releaseConfig.packages['.']?.['extra-files'] ?? []),
+  ]) {
+    const [, field, dependency] =
+      /^\$\.(\w+)(?:\['(.+)'\])?$/.exec(jsonpath) ?? [];
+    assert.ok(field, jsonpath);
     fixture((directory) => {
       validateReleaseVersions('1.0.0');
-      writeFileSync(
-        join(directory, path),
-        JSON.stringify({ version: '0.9.0' })
-      );
+      const manifestPath = join(directory, path);
+      const metadata = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      if (dependency) metadata[field][dependency] = '0.9.0';
+      else metadata[field] = '0.9.0';
+      writeFileSync(manifestPath, JSON.stringify(metadata));
       assert.throws(
         () => validateReleaseVersions('1.0.0'),
-        new RegExp(`${path}: version does not match`)
+        new RegExp(`${path}: .*does not match`)
       );
     });
   }
@@ -220,20 +252,30 @@ test('prereleases publish to their named channel and never to latest', async () 
   }
 });
 
-test('a retry skips publication only for a version from the same release commit', async () => {
-  let published = false;
-  const stub = mock.method(globalThis, 'fetch', async () =>
-    published
-      ? Response.json({ gitHead: 'release-commit' })
-      : new Response('', { status: 404 })
+test('partial publication retries skip only packages from the same release commit', async () => {
+  const published = new Set<string>();
+  const stub = mock.method(
+    globalThis,
+    'fetch',
+    async (input: string | URL | Request) =>
+      published.has(String(input).split('/').at(-2) ?? '')
+        ? Response.json({ gitHead: 'release-commit' })
+        : new Response('', { status: 404 })
   );
   try {
-    assert.equal(await isPublished('10.1.0', 'release-commit'), false);
-    published = true;
-    assert.equal(await isPublished('10.1.0', 'release-commit'), true);
-    await verifyPublication('10.1.0', 'release-commit');
+    assert.deepEqual(
+      await pendingPackages('10.1.0', 'release-commit'),
+      releasePackages
+    );
+    const [first = ''] = releasePackages;
+    published.add(first);
+    assert.deepEqual(
+      await pendingPackages('10.1.0', 'release-commit'),
+      releasePackages.slice(1)
+    );
+    await verifyPublication(first, '10.1.0', 'release-commit');
     await assert.rejects(
-      isPublished('10.1.0', 'another-commit'),
+      pendingPackages('10.1.0', 'another-commit'),
       /different commit/
     );
   } finally {
@@ -248,13 +290,13 @@ test('registry errors fail preflight rather than treating a version as unpublish
     async () => new Response('', { status: 503 })
   );
   try {
-    await assert.rejects(isPublished('10.1.0', 'release-commit'), /503/);
+    await assert.rejects(pendingPackages('10.1.0', 'release-commit'), /503/);
   } finally {
     stub.mock.restore();
   }
 });
 
-test('a missing trusted publisher fails before publication can start', async () => {
+test('every trusted publisher must pass before publication can start', async () => {
   const oldUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
   const oldToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
   process.env.ACTIONS_ID_TOKEN_REQUEST_URL =
@@ -269,15 +311,17 @@ test('a missing trusted publisher fails before publication can start', async () 
       requests.push(url);
       if (url.startsWith('https://oidc.example.invalid/'))
         return Response.json({ value: 'fixture-identity' });
-      return new Response('', { status: 403 });
+      if (url.endsWith('/package/react-native-graph-next'))
+        return new Response('', { status: 403 });
+      return Response.json({ token: 'fixture-exchange' });
     }
   );
   try {
     await assert.rejects(
-      checkTrustedPublisher(),
-      /react-native-graph: npm OIDC exchange failed/
+      checkTrustedPublishers(['react-native-graph', 'react-native-graph-next']),
+      /react-native-graph-next: npm OIDC exchange failed/
     );
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 4);
     assert.ok(requests[0]?.includes('audience=npm%3Aregistry.npmjs.org'));
     assert.ok(requests[1]?.endsWith('/package/react-native-graph'));
   } finally {
@@ -290,22 +334,8 @@ test('a missing trusted publisher fails before publication can start', async () 
   }
 });
 
-test('Release Please updates both versions and keeps the configured changelog groups', async () => {
-  const config: {
-    packages: Record<
-      string,
-      {
-        'changelog-sections': ChangelogSection[];
-        'extra-files': NonNullable<ReleaserConfig['extraFiles']>;
-      }
-    >;
-  } = JSON.parse(
-    readFileSync(
-      new URL('../release-please-config.json', import.meta.url),
-      'utf8'
-    )
-  );
-  const options = config.packages['.'];
+test('Release Please updates every public version and keeps the configured changelog groups', async () => {
+  const options = releaseConfig.packages['.'];
   assert.ok(options);
   const client = await GitHub.create({
     owner: 'margelo',
@@ -414,7 +444,12 @@ test('verification keeps polling through connection errors until npm shows the v
     return Response.json({ gitHead: 'release-commit' });
   });
   try {
-    await verifyPublication('11.0.0-next.0', 'release-commit', 1);
+    await verifyPublication(
+      'react-native-graph',
+      '11.0.0-next.0',
+      'release-commit',
+      1
+    );
     assert.equal(requests, 4);
   } finally {
     stub.mock.restore();
@@ -431,9 +466,24 @@ function fixture(run: (directory: string) => void): void {
     git('config', 'user.email', 'release-test@example.invalid');
     // These disposable fixture commits are never pushed and do not need a CI signing key.
     git('config', 'commit.gpgsign', 'false');
-    mkdirSync(join(directory, 'package'));
-    for (const path of ['package.json', 'package/package.json'])
-      writeFileSync(path, JSON.stringify({ version: '1.0.0' }));
+    const pins = Object.fromEntries(
+      releasePackages.map((name) => [name, '1.0.0'])
+    );
+    for (const path of [
+      'package.json',
+      ...releasePackages.map((name) => `packages/${name}/package.json`),
+    ]) {
+      mkdirSync(join(directory, path, '..'), { recursive: true });
+      writeFileSync(
+        path,
+        JSON.stringify({
+          version: '1.0.0',
+          dependencies: pins,
+          devDependencies: pins,
+          peerDependencies: pins,
+        })
+      );
+    }
     git('add', '.');
     git('commit', '-m', 'chore: initial release');
     git('tag', 'v1.0.0');
@@ -505,11 +555,11 @@ test('only resumed tags without the web smoke test use the original export', () 
   const web = workflowJob(ci, 'build-web');
   assert.match(
     web,
-    /inputs\.resume && hashFiles\('example\/scripts\/smoke-web\.mjs'\) == '' \}\}\s+run: bun example expo export --platform web/
+    /inputs\.resume && hashFiles\('examples\/react-native\/scripts\/smoke-web\.mjs'\) == '' \}\}\s+run: bun example expo export --platform web/
   );
   assert.match(
     web,
-    /!inputs\.resume \|\| hashFiles\('example\/scripts\/smoke-web\.mjs'\) != '' \}\}\s+run: \|\s+bun example export:web\s+bun example test:web/
+    /!inputs\.resume \|\| hashFiles\('examples\/react-native\/scripts\/smoke-web\.mjs'\) != '' \}\}\s+run: \|\s+bun example:react-native export:web\s+bun example:react-native test:web/
   );
 });
 
