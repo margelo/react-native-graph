@@ -3,7 +3,7 @@ title: Draw your first graph
 description: Draw a price history as a line graph in a NitroUI app, then animate new points and fill the area under the line.
 ---
 
-This page draws a week of prices as a line graph in a NitroUI app. You start with a static graph at a fixed size, then animate it when a new day arrives and fill the area under the line.
+This page draws a week of prices as a line graph in a NitroUI app. You start with a static graph at a fixed height, then animate it when a new day arrives and fill the area under the line.
 
 Before you start, [install nitro-ui-graph](/docs/nitro-ui) and rebuild your app.
 
@@ -28,7 +28,6 @@ export function PriceGraph() {
   return (
     <LineGraph
       points={PRICE_HISTORY}
-      width={360}
       height={200}
       color="#4484B2"
     />
@@ -36,13 +35,9 @@ export function PriceGraph() {
 }
 ```
 
-Render `PriceGraph` anywhere in your app's view tree. The graph draws a smooth line through the seven prices in a canvas 360 layout points wide and 200 tall. The first date sits at the left edge, the last date at the right edge, the lowest price at the bottom and the highest price at the top.
+Render `PriceGraph` anywhere in your app's view tree. The graph draws a smooth line through the seven prices in a graph that is 200 layout points tall. The first date sits at the left edge, the last date at the right edge, the lowest price at the bottom and the highest price at the top.
 
-### Why the size is required
-
-NitroUI can't report a view's measured size yet, so the graph draws the line for the `width` and `height` you pass. Both props are required. If either one is missing or isn't a number, the graph throws `nitro-ui-graph: LineGraph needs numeric width and height props`.
-
-A fixed width of 360 points is wider than some phone screens, and the line is cut off there. To fit the graph to the screen and follow rotations, read the root view's size and pass it as `width`. [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) shows how.
+The graph fills the width of its parent and redraws the line when that width changes. [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) shows other ways to size it.
 
 ## Animate new points and fill the area
 
@@ -97,8 +92,7 @@ export function PriceScreen() {
     <View layout={{ flex: 1, paddingTop: insets.top + 16 }}>
       <LineGraph
         points={points}
-        width={360}
-        height={200}
+          height={200}
         color={COLOR}
         animated
         gradientFillColors={[`${COLOR}5D`, `${COLOR}00`]}
@@ -121,7 +115,7 @@ The colors here are the line color with an alpha byte appended: `5D` for about 3
 
 ## If the graph doesn't show
 
-**The app throws about `width` and `height`.** Pass both as numbers. A size from a percentage or `flex` in `layout` sizes the canvas, but the line still draws at the `width` and `height` props. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+**The graph has no height.** Set `height`, or give the graph a height with `layout`. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
 
 **The line doubles back, or points are missing.** The graph takes the x-axis range from the first and the last point in the array, and joins the points in array order. Sort the points from oldest to newest before you pass them:
 
@@ -133,7 +127,8 @@ const sortedPoints = [...points].sort(
 
 ## Next steps
 
-- [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) fits the graph to the screen.
+- [Scrub through points on NitroUI](/docs/guides/nitro-ui-scrubbing) lets the user read single points.
+- [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing) fits the graph to your layout.
 - [Fill the area under the line](/docs/guides/gradient-fill) covers the fill colors in more detail.
 - [Animate data changes](/docs/guides/animate-data-changes) explains when the line morphs.
 - [Install on NitroUI](/docs/nitro-ui#props) lists every prop.

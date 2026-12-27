@@ -29,5 +29,6 @@ For React Native:
 
 For NitroUI:
 
-- **A size.** The graph needs numeric `width` and `height` props, and throws without them. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
-- **Missing features.** The graph has no pan gesture, selection dot, indicator or axis labels, so code that passes those props is wrong.
+- **A height.** Without a `height`, or a `layout` that gives it one, the graph draws nothing. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
+- **Axis labels.** The graph has no `TopAxisLabel` or `BottomAxisLabel` prop. Place a `Text` above or below it.
+- **A custom selection dot.** It draws `nitro-ui-tgfx` elements around (0, 0), and `isActive` is a plain boolean. See [Scrub through points on NitroUI](/docs/guides/nitro-ui-scrubbing).
