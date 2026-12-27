@@ -1,6 +1,16 @@
+<a href="https://margelo.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="react-native-graph-tgfx" src="./.github/assets/banner-light.png" />
+  </picture>
+</a>
+
 # react-native-graph-tgfx
 
-The [react-native-graph](https://github.com/margelo/graph#readme) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of Skia. It takes the same props as `react-native-graph`.
+The [`react-native-graph`](https://www.npmjs.com/package/react-native-graph) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of [Skia](https://www.npmjs.com/package/react-native-graph-skia). It takes the same props as `react-native-graph`.
+
+The [documentation](https://graph.margelo.com/docs/2.0-alpha/renderers/tgfx) covers what the renderer needs and how it differs from Skia.
 
 ## Installation
 

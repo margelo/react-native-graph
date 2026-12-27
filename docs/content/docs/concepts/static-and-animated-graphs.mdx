@@ -1,0 +1,75 @@
+---
+title: Static and animated graphs
+description: What the animated prop changes, when to use each graph, and when the line animates.
+---
+
+`animated` picks one of two graphs. The static graph is the default. The animated graph moves the line to its new shape when your data changes.
+
+## Which one to use
+
+| | Static graph | Animated graph |
+| --- | --- | --- |
+| New points | Replace the line at once | Animate the line to its new shape |
+| Cost | Lowest, so it suits many graphs on one screen | Higher |
+| Use it for | A row per asset in a list | One graph the user looks at |
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  animated
+/>
+```
+
+This example leaves out the size. React Native takes it from `style`, and NitroUI needs `width` and `height`. See [Layout and sizing](/docs/concepts/layout-and-sizing).
+
+![An animated graph morphing to new points](/img/change.gif)
+
+## Props that need one of them
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    These props work only with `animated={true}`:
+
+    | Prop | What it adds |
+    | --- | --- |
+    | `enablePanGesture` | Lets the user press the graph and scrub through its points |
+    | `panGestureDelay`, `panGestureHorizontalSlop` | Set how the pan gesture starts |
+    | `onGestureStart`, `onPointSelected`, `onGestureEnd` | Report the pan gesture |
+    | `SelectionDot`, `selectionDotShadowColor`, `persistSelectedDot` | Control the dot that marks the selected position |
+    | `enableIndicator`, `indicatorPulsating` | Mark the last point with a dot that can pulse |
+    | `TopAxisLabel`, `BottomAxisLabel` | Add your own label above or below the line |
+    | `horizontalPadding`, `verticalPadding` | Add space around the line |
+
+    `curve` works only on the static graph.
+  </Tab>
+  <Tab value="NitroUI">
+    Every prop works on both graphs. `animated` only adds the animation.
+  </Tab>
+</Tabs>
+
+## When the line animates
+
+The animated graph animates when `points`, `range`, its size or its padding changes. What you see depends on how many points the old and the new line draw:
+
+- **The same number.** The line morphs from one shape to the other.
+- **A different number.** The old line fades out while the new one fades in.
+
+To keep the morph for live data, drop the oldest point for each new one. With many points, [sampling](/docs/concepts/paths-and-sampling) can still make two equally long lists draw a different number of points. See [Animate data changes](/docs/guides/animate-data-changes).
+
+When new points arrive during an animation, the next one starts from the shape on screen. The speed is fixed.
+
+## Keep `points` and `range` stable
+
+The graph compares `points` and `range` by identity. A new array or object with the same content restarts the animation, so don't build them inline on every render. Keep them in state, in a constant or in `useMemo`:
+
+```tsx
+const range = useMemo(
+  () => ({ y: { min: 0, max: 5 } }),
+  [],
+)
+```

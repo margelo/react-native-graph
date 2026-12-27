@@ -7,9 +7,10 @@ import {
   runOnJS,
   useAnimatedReaction,
   withSpring,
+  useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated';
-import { Circle } from 'react-native-tgfx';
+import { Circle, Group } from 'react-native-tgfx';
 import type { SelectionDotProps } from 'react-native-graph-tgfx';
 
 export function SelectionDot({
@@ -17,8 +18,10 @@ export function SelectionDot({
   color,
   circleX,
   circleY,
+  shadowColor,
 }: SelectionDotProps): React.ReactElement {
   const circleRadius = useSharedValue(0);
+  const haloRadius = useDerivedValue(() => circleRadius.value * 3);
 
   const setIsActive = useCallback(
     (active: boolean) => {
@@ -40,5 +43,18 @@ export function SelectionDot({
     [isActive, setIsActive]
   );
 
-  return <Circle cx={circleX} cy={circleY} r={circleRadius} color={color} />;
+  return (
+    <Group>
+      {shadowColor != null && (
+        <Circle
+          cx={circleX}
+          cy={circleY}
+          r={haloRadius}
+          color={shadowColor}
+          opacity={0.2}
+        />
+      )}
+      <Circle cx={circleX} cy={circleY} r={circleRadius} color={color} />
+    </Group>
+  );
 }

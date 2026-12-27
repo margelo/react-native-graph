@@ -11,6 +11,7 @@ export const releasePackages = [
   'react-native-graph-tgfx',
   'react-native-graph',
   'nitro-ui-graph-tgfx',
+  'nitro-ui-graph',
 ];
 
 /** Select the channel without moving latest backwards on maintenance releases.

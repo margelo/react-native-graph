@@ -13,6 +13,7 @@ This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/in
 - `packages/react-native-graph-tgfx`: the same React Native library, rendered with [react-native-tgfx](https://github.com/margelo/react-native-tgfx).
 - `packages/react-native-graph`: re-exports `react-native-graph-skia`, so apps that install `react-native-graph` keep working.
 - `packages/nitro-ui-graph-tgfx`: the NitroUI library, rendered with TGFX.
+- `packages/nitro-ui-graph`: re-exports `nitro-ui-graph-tgfx`, the main NitroUI package.
 - `examples/react-native`: the React Native example app.
 - `examples/nitro-ui`: the NitroUI example app. It has its own lockfile and isn't part of the root workspaces, so the root install doesn't download the NitroUI and TGFX native binaries.
 
@@ -93,7 +94,15 @@ Remember to add tests for your change if possible. Run the unit tests by:
 bun run test
 ```
 
+### Documentation
 
+The documentation site lives in [`docs/`](docs/), a Next.js and Fumadocs app in the root workspace. Its pages are MDX files in `docs/content/docs/`. Start the site locally with:
+
+```sh
+bun docs dev
+```
+
+CI typechecks and builds the site. Run the same checks locally with `bun docs typecheck` and `bun docs build`. See the [documentation README](docs/README.md) for editions and deployment.
 
 ### Publishing to npm
 
@@ -145,4 +154,4 @@ behavior is intentional, explain why in the review thread.
 
 Comment `@coderabbitai review` to request an incremental review after a push or
 to start a review on an existing PR. The repository's
-[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to react-native-graph.
+[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to graph.

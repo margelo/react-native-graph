@@ -1,0 +1,99 @@
+---
+title: Scrub through points with the pan gesture
+description: Let users press and drag across the graph to read each point, update a label while they scrub, and keep a parent scroll view scrolling.
+---
+
+With the pan gesture, the user presses the graph and drags across it. A selection dot follows the finger along the line, the line to the right of the finger dims, and your callbacks receive the selected point.
+
+![Scrubbing through a price graph](/img/pan.gif)
+
+## Before you start
+
+- Set `animated={true}` and `enablePanGesture={true}`. The static graph has no pan gesture.
+- Wrap your app in `GestureHandlerRootView` from `react-native-gesture-handler`, as the example app does in `App.tsx`. The gesture gets no touches without it.
+- By default, the user holds the graph for 300 milliseconds before scrubbing starts. A quick drag doesn't scrub.
+
+## Update a price label while scrubbing
+
+The graph calls three props:
+
+| Prop | When it runs | Argument |
+| --- | --- | --- |
+| `onGestureStart` | Scrubbing starts | None |
+| `onPointSelected` | The selected point changes | The `GraphPoint` from your `points` array |
+| `onGestureEnd` | The finger lifts, or another gesture cancels the scrub. Also runs once when the graph first renders. | None |
+
+You can set React state in all three. Wrap them in `useCallback`, because a new `onGestureStart` or `onGestureEnd` function makes the graph call it again. This example shows the selected price and date above the graph and plays a light haptic tap when scrubbing starts, as the example app does with `expo-haptics`:
+
+```tsx
+import { useCallback, useState } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import * as Haptics from 'expo-haptics'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+const priceHistory: GraphPoint[] = [
+  { date: new Date('2026-08-24T00:00:00Z'), value: 3.41 },
+  { date: new Date('2026-08-25T00:00:00Z'), value: 3.47 },
+  { date: new Date('2026-08-26T00:00:00Z'), value: 3.39 },
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+]
+const latestPoint = priceHistory[priceHistory.length - 1]!
+
+export function PriceChart() {
+  const [selectedPoint, setSelectedPoint] = useState(latestPoint)
+
+  const onGestureStart = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+  }, [])
+  const onGestureEnd = useCallback(() => setSelectedPoint(latestPoint), [])
+
+  return (
+    <View>
+      <Text style={styles.price}>${selectedPoint.value.toFixed(2)}</Text>
+      <Text style={styles.date}>{selectedPoint.date.toLocaleDateString()}</Text>
+      <LineGraph
+        style={styles.graph}
+        points={priceHistory}
+        animated={true}
+        color="#4484B2"
+        enablePanGesture={true}
+        onGestureStart={onGestureStart}
+        onPointSelected={setSelectedPoint}
+        onGestureEnd={onGestureEnd}
+      />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  price: { fontSize: 32, fontWeight: '700' },
+  date: { fontSize: 14, color: '#6b7280' },
+  graph: { height: 200 },
+})
+```
+
+Outside Expo, use any haptics library in `onGestureStart`.
+
+## Change when scrubbing starts
+
+`panGestureDelay` is the hold time in milliseconds before scrubbing starts. It defaults to `300`. Set it to `0` to start immediately.
+
+## Put the graph in a vertical scroll view
+
+Keep the default `panGestureDelay`. A quick vertical swipe over the graph then scrolls the page, and the user holds still for 300 milliseconds to scrub. With a delay of `0`, the graph takes the touch at once.
+
+To scrub with a sideways drag and scroll with a vertical one, use `panGestureHorizontalSlop` in [1.5](/docs/1.5.x/guides/pan-gesture) or later.
+
+## Keep the dot inside the graph
+
+Without the indicator, `horizontalPadding` defaults to `0`, so half of the selection dot is cut off at the first and last points. Set `horizontalPadding` to at least the dot's radius, which is 5 dp for the default dot. To change or hide the dot, see [Customize the selection dot](/docs/guides/selection-dot).
+
+## Troubleshooting
+
+- **Nothing happens on touch.** Check that `animated` and `enablePanGesture` are both `true`, that `GestureHandlerRootView` wraps the app, and that you hold for `panGestureDelay` before dragging.
+- **The scroll view doesn't scroll.** Raise `panGestureDelay`.
+- **`onPointSelected` reports a point next to the finger.** Your dates are unevenly spaced. Space the dates evenly.
+- **The selection dot is cut off at the edges.** Raise `horizontalPadding`.
+
+[Gestures and selection](/docs/concepts/gestures-and-selection) explains which point the graph selects.

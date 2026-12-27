@@ -1,0 +1,35 @@
+---
+title: Supported platforms
+description: Where react-native-graph 1.6 runs, which versions it needs, and which features need an animated graph.
+---
+
+`react-native-graph` runs on iOS, Android and the web. It runs in Expo Go on Expo SDK 57.
+
+## Versions
+
+| Dependency | Supported versions | Tested with |
+| --- | --- | --- |
+| `@shopify/react-native-skia` | 0.1.233 to 2.14 | 2.6.2 |
+| `react-native-reanimated` | 3 or 4 | 4.5.1 |
+| `react-native-worklets` | The version your Reanimated 4 version lists. Reanimated 3 doesn't need it. | 0.10.1 |
+| `react-native-gesture-handler` | 2.5.0 or later, including 3 | 2.32 |
+
+Skia 2.15 and later is published as `react-native-skia`, which the graph doesn't import. Reanimated 4 needs the New Architecture.
+
+The package is tested with React Native 0.86.3, React 19.2.3 and Expo SDK 57.
+
+## Features
+
+| Feature | Static graph | Animated graph |
+| --- | --- | --- |
+| Custom `color` and `lineThickness` | Yes | Yes |
+| Custom range | Yes | Yes |
+| Fade-in at the start of the line | Yes | Yes |
+| Animation to new points | No | Yes |
+| Gradient fill below the line | No | Yes |
+| Pan gesture and selection dot | No | Yes |
+| Indicator at the last point | No | Yes |
+| Axis labels | No | Yes |
+| Custom padding | No | Yes |
+
+[LineGraphProps](/api/props/LineGraphProps) lists every prop.

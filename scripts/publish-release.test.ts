@@ -58,12 +58,12 @@ test('every package is staged before the first verification', () => {
   );
 });
 
-test('a package without a lint script still typechecks and builds', () => {
+test('a package without lint or prepublish scripts still typechecks', () => {
   const result = runPublication({}, '1.0.0', undefined, lastPackage);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(!result.calls.includes(`bun:${lastPackage}:run lint`));
+  assert.ok(!result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
   assert.ok(result.calls.includes(`bun:${lastPackage}:run typecheck`));
-  assert.ok(result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
 });
 
 test('a prerelease publishes every package to its channel tag', () => {
@@ -250,7 +250,7 @@ function runPublication(
   extraEnv: Record<string, string> = {},
   version = '1.0.0',
   packageWithoutRepository?: string,
-  packageWithoutLint?: string
+  packageWithoutScripts?: string
 ) {
   const directory = mkdtempSync(join(tmpdir(), 'graph-publish-test-'));
   const project = join(directory, 'project');
@@ -270,7 +270,10 @@ function runPublication(
         JSON.stringify({
           name,
           version,
-          scripts: name === packageWithoutLint ? {} : { lint: 'eslint' },
+          scripts:
+            name === packageWithoutScripts
+              ? {}
+              : { lint: 'eslint', prepublishOnly: 'build' },
           dependencies: Object.fromEntries(
             releasePackages.map((dependency) => [dependency, version])
           ),

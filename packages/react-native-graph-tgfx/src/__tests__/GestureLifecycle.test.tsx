@@ -184,14 +184,15 @@ describe('AnimatedLineGraph', () => {
           act(() => renderer.update(renderAnimatedGraph(props)));
           const { circleX, circleY } =
             renderer.root.findByType(SelectionDot).props;
-          const gradient = renderer.root.find(
+          // The fading and the current line share one gradient.
+          const [gradient] = renderer.root.findAll(
             (node) =>
               node.type === LinearGradient && node.props.positions != null
           );
           return {
             x: circleX.value,
             y: circleY.value,
-            fade: gradient.props.positions[2].value,
+            fade: gradient!.props.positions[2].value,
           };
         }
 
@@ -361,7 +362,8 @@ describe('AnimatedLineGraph', () => {
           )
         );
     const FULL_COLOR = [0, 0.15, 1, 1, 1];
-    expect(getLinePositions()).toEqual([FULL_COLOR]);
+    // The line that fades out in a crossfade shares the current line's gradient.
+    expect(getLinePositions()).toEqual([FULL_COLOR, FULL_COLOR]);
 
     mockPan.isActive.value = true;
     mockPan.x.value = 50;
@@ -370,7 +372,7 @@ describe('AnimatedLineGraph', () => {
 
     mockPan.isActive.value = false;
     act(() => renderer.update(render()));
-    expect(getLinePositions()).toEqual([FULL_COLOR]);
+    expect(getLinePositions()).toEqual([FULL_COLOR, FULL_COLOR]);
   });
 
   it.each([

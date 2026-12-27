@@ -1,0 +1,25 @@
+---
+title: Animate data changes
+description: What the animated graph does when its points change in 1.1.
+---
+
+In 1.1, the line and the gradient fill jump to their new shape when you pass new `points`, even with `animated`.
+
+To animate every change, use [1.2](/docs/1.2.x/guides/animate-data-changes) or later. Your code stays the same.
+
+## Keep the points array stable
+
+The graph builds its line again for every new `points` array, even when it has the same content. Build the array once per data change, not on every render:
+
+```tsx
+const points = useMemo(
+  () =>
+    samples.map((sample) => ({
+      date: new Date(sample.timestamp),
+      value: sample.price,
+    })),
+  [samples],
+)
+```
+
+The same applies to `range`.
