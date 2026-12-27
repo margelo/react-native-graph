@@ -50,7 +50,7 @@ Every page is also available as Markdown: put `/markdown` in front of its path, 
 ## NitroUI (2.0)
 
 - [Install on NitroUI](/docs/2.0-alpha/nitro-ui) installs nitro-ui-graph and lists the props of LineGraph.
-- [Draw your first graph](/docs/2.0-alpha/nitro-ui/first-graph) renders a LineGraph with a numeric width and height, and animates it.
+- [Draw your first graph](/docs/2.0-alpha/nitro-ui/first-graph) renders a LineGraph and animates it.
 
 ## Concepts (2.0)
 
@@ -58,7 +58,7 @@ Every page is also available as Markdown: put `/markdown` in front of its path, 
 - [Paths and sampling](/docs/2.0-alpha/concepts/paths-and-sampling) explains the smooth curve, curve and checkExactPoints.
 - [Static and animated graphs](/docs/2.0-alpha/concepts/static-and-animated-graphs) explains what the animated prop changes and which props need it.
 - [Layout and sizing](/docs/2.0-alpha/concepts/layout-and-sizing) explains how the graph gets its size, and its padding.
-- [Gestures and selection](/docs/2.0-alpha/concepts/gestures-and-selection) explains the pan gesture on React Native and which point it selects.
+- [Gestures and selection](/docs/2.0-alpha/concepts/gestures-and-selection) explains the pan gesture and which point it selects.
 
 ## Guides for every platform (2.0)
 
@@ -80,7 +80,8 @@ Every page is also available as Markdown: put `/markdown` in front of its path, 
 
 ## Guides for NitroUI (2.0)
 
-- [Size the graph on NitroUI](/docs/2.0-alpha/guides/nitro-ui-sizing) covers width, height and layout, and following the root view's size.
+- [Size the graph on NitroUI](/docs/2.0-alpha/guides/nitro-ui-sizing) covers width, height and layout.
+- [Scrub through points on NitroUI](/docs/2.0-alpha/guides/nitro-ui-scrubbing) covers enablePanGesture, its callbacks, persistSelectedDot and SelectionDot.
 
 ## Project (2.0)
 

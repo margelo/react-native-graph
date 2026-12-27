@@ -1,9 +1,9 @@
 ---
 title: Gestures and selection
-description: How the pan gesture starts and ends on React Native, which point it selects, and what the selection dot shows.
+description: How the pan gesture starts and ends, which point it selects, and what the selection dot shows.
 ---
 
-With the pan gesture, the user presses the graph and drags a finger along it to read single points. The graph reports the point under the finger and marks its position with the selection dot. The pan gesture works on React Native, on an animated graph with `enablePanGesture`.
+With the pan gesture, the user presses the graph and drags a finger along it to read single points. The graph reports the point under the finger and marks its position with the selection dot. Turn it on with `enablePanGesture`. On React Native, it needs an animated graph.
 
 ![Scrubbing through a graph with the pan gesture](/img/pan.gif)
 
@@ -22,11 +22,11 @@ When the gesture ends, the selection dot disappears and the line returns to its 
 | Prop | When the gesture starts | Default |
 | --- | --- | --- |
 | `panGestureDelay` | After the user holds the finger on the graph for this many milliseconds. `0` starts it at once. | `300` |
-| `panGestureHorizontalSlop` | As soon as the finger moves this many dp sideways, without a hold. | Not set |
+| `panGestureHorizontalSlop` | As soon as the finger moves this many dp sideways, without a hold. NitroUI uses its own drag distance, whatever number you set. | Not set |
 
 If you set `panGestureHorizontalSlop`, the graph ignores `panGestureDelay`.
 
-The difference matters inside a vertical `ScrollView` or `FlatList`. With the delay, a quick swipe over the graph scrolls the page, and the user has to hold still to scrub. With the slop, a sideways drag scrubs at once and a vertical drag scrolls.
+The difference matters inside a vertical scroll view or list. With the delay, a quick swipe over the graph scrolls the page, and the user has to hold still to scrub. With the slop, a sideways drag scrubs at once and a vertical drag scrolls.
 
 ## Which point is selected
 
@@ -38,4 +38,4 @@ The graph considers every point inside the range, including points that [samplin
 
 The dot sits on the line at the finger's horizontal position and slides with the finger, so it can sit between two points. The line is smoothed and can skip points, so the dot's height can differ from the selected point's value, most of all at a short spike. Show the point's `value` in your interface, not a value read from the dot's position.
 
-For complete examples, see [Scrub through points with the pan gesture](/docs/guides/pan-gesture) and [Customize the selection dot](/docs/guides/selection-dot).
+For complete examples on React Native, see [Scrub through points with the pan gesture](/docs/guides/pan-gesture) and [Customize the selection dot](/docs/guides/selection-dot). For NitroUI, see [Scrub through points on NitroUI](/docs/guides/nitro-ui-scrubbing).
