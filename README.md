@@ -30,8 +30,8 @@ Read the documentation at [graph.margelo.com](https://graph.margelo.com). It cov
 
 | Version | Documentation |
 | --- | --- |
-| 1.6, the latest stable release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
-| 2.0, in alpha | [graph.margelo.com/docs/2.0-alpha](https://graph.margelo.com/docs/2.0-alpha) |
+| 2.0, the latest stable release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
+| 1.6 | [graph.margelo.com/docs/1.6.x](https://graph.margelo.com/docs/1.6.x) |
 
 ## Installation
 
