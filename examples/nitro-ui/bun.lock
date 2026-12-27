@@ -11,7 +11,7 @@
         "nitro-ui-graph": "file:../../packages/nitro-ui-graph",
         "nitro-ui-graph-tgfx": "file:../../packages/nitro-ui-graph-tgfx",
         "nitro-ui-renderer": "0.8.0",
-        "nitro-ui-tgfx": "0.5.0",
+        "nitro-ui-tgfx": "0.6.0",
         "react": "19.3.0",
       },
       "devDependencies": {
@@ -266,9 +266,9 @@
 
     "nitro-ui-dev": ["nitro-ui-dev@0.8.0", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" } }, "sha512-0NAsEIwtBZVOkO5DA6JvxYlyl76MTNQWDk1WhQzumfUNDH+R2PRrmVLdZtwgtDwMyus1SCC4y9gHGCBwnYjqtg=="],
 
-    "nitro-ui-graph": ["nitro-ui-graph@file:../../packages/nitro-ui-graph", { "dependencies": { "nitro-ui-graph-tgfx": "2.0.0-alpha.1" }, "peerDependencies": { "nitro-ui-core": ">=0.8.0", "nitro-ui-tgfx": ">=0.5.0", "react": ">=19.2.0" } }],
+    "nitro-ui-graph": ["nitro-ui-graph@file:../../packages/nitro-ui-graph", { "dependencies": { "nitro-ui-graph-tgfx": "2.0.0-alpha.1" }, "peerDependencies": { "nitro-ui-core": ">=0.8.0", "nitro-ui-tgfx": ">=0.6.0", "react": ">=19.2.0" } }],
 
-    "nitro-ui-graph-tgfx": ["nitro-ui-graph-tgfx@file:../../packages/nitro-ui-graph-tgfx", { "peerDependencies": { "nitro-ui-core": ">=0.8.0", "nitro-ui-renderer": ">=0.8.0", "nitro-ui-tgfx": ">=0.5.0", "react": ">=19.2.0" } }],
+    "nitro-ui-graph-tgfx": ["nitro-ui-graph-tgfx@file:../../packages/nitro-ui-graph-tgfx", { "peerDependencies": { "nitro-ui-core": ">=0.8.0", "nitro-ui-renderer": ">=0.8.0", "nitro-ui-tgfx": ">=0.6.0", "react": ">=19.2.0" } }],
 
     "nitro-ui-harness": ["nitro-ui-harness@0.8.0", "", { "dependencies": { "nitro-networking": "0.8.0", "nitro-ui-bundler": "0.8.0", "nitro-ui-core": "0.8.0", "nitro-ui-dev": "0.8.0", "nitro-ui-renderer": "0.8.0", "nitro-ui-runtime": "0.8.0", "react": "19.3.0", "rolldown": "1.4.0", "zod": "4.6.7" } }, "sha512-uOcMajS/aY3HxOIrOX0WmjgcxFHFRPOUv3e0K5Y7V45cUXqojZr3+IEOdBmzqvtpnuGhfzwN6dDCQh43fzgdiw=="],
 
@@ -284,7 +284,7 @@
 
     "nitro-ui-swiftui": ["nitro-ui-swiftui@0.8.0", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8" } }, "sha512-Iw7euCIz045TZjUeSkg3JlSC8aNFB+USF+FnIU58+hWxv9+y5Wj598xLpqMQn0dCDyS8Sx7ekt7ABUXPibWb8Q=="],
 
-    "nitro-ui-tgfx": ["nitro-ui-tgfx@0.5.0", "", { "dependencies": { "@types/react-reconciler": "0.33.0", "react-reconciler": "0.33.0" }, "peerDependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-ui-renderer": "^0.6.1", "react": "^19.2.0" } }, "sha512-2/o+OfkpxJOK8LDTQw6YHz0qRgi9s4JWiE/VrCBaHnm+QJv2PmvMOPIMJtaCu+IK/Xshg5Bb1vRRIRB+E/pjqw=="],
+    "nitro-ui-tgfx": ["nitro-ui-tgfx@0.6.0", "", { "dependencies": { "@types/react-reconciler": "0.33.0", "react-reconciler": "0.33.0" }, "peerDependencies": { "nitro-core": ">=1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-ui-renderer": ">=0.6.1", "react": "^19.2.0" } }, "sha512-ySiu3JU/aGuFhxJ2j37EWB1vZiIBGFG6h4RiYcX+2Ukc+lbKer83yEtcvhqaOurygr7tRbbbz0WHp3apU4PDUQ=="],
 
     "nitrogen": ["nitrogen@1.0.0-alpha.nightly.137.gd4793c40b8b8", "", { "dependencies": { "chalk": "^5.3.0", "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "ts-morph": "^28.0.0", "yargs": "^18.1.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "bin/nitrogen.js" } }, "sha512-U+/MugSAIfM55gzXCFyND9vb2c4FCOWROr/TlYEHE3Bt+55lXmxEFsmK/ohdGL3n7jiDrrWcR2gf7uf55C9eHw=="],
 
@@ -384,7 +384,7 @@
 
     "cliui/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
-    "nitro-ui-graph/nitro-ui-graph-tgfx": ["nitro-ui-graph-tgfx@file:../../packages/nitro-ui-graph-tgfx", { "peerDependencies": { "nitro-ui-core": ">=0.8.0", "nitro-ui-renderer": ">=0.8.0", "nitro-ui-tgfx": ">=0.5.0", "react": ">=19.2.0" } }],
+    "nitro-ui-graph/nitro-ui-graph-tgfx": ["nitro-ui-graph-tgfx@file:../../packages/nitro-ui-graph-tgfx", { "peerDependencies": { "nitro-ui-core": ">=0.8.0", "nitro-ui-renderer": ">=0.8.0", "nitro-ui-tgfx": ">=0.6.0", "react": ">=19.2.0" } }],
 
     "nitro-ui-tgfx/@types/react-reconciler": ["@types/react-reconciler@0.33.0", "", { "peerDependencies": { "@types/react": "*" } }, "sha512-HZOXsKT0tGI9LlUw2LuedXsVeB88wFa536vVL0M6vE8zN63nI+sSr1ByxmPToP5K5bukaVscyeCJcF9guVNJ1g=="],
 
