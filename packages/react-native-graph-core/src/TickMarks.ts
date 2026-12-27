@@ -9,7 +9,8 @@ export const TICK_MARK_THICKNESS = 1;
 
 /**
  * Returns the canvas x coordinate of every date inside the x range, using the
- * same padded drawing area as the graph path. Dates outside the range are skipped.
+ * same padded drawing area as the graph path. Dates outside the range are skipped,
+ * and so is every date when the padding leaves no drawing area.
  */
 export function getTickMarkXs({
   dates,
@@ -23,6 +24,8 @@ export function getTickMarkXs({
   horizontalPadding: number;
 }): number[] {
   const drawingWidth = canvasWidth - 2 * horizontalPadding;
+  if (drawingWidth <= 0) return [];
+
   const xs: number[] = [];
 
   for (const date of dates) {

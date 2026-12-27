@@ -316,6 +316,21 @@ describe('AnimatedLineGraph persistSelectedDot', () => {
     expect(mockPulse.isRunning).toBe(true);
   });
 
+  it('selects the point again when a new gesture stays at the same position', () => {
+    const onPointSelected = jest.fn();
+    const renderer = selectMiddlePoint({ onPointSelected });
+    const update = () =>
+      act(() => renderer.update(renderPersistingGraph({ onPointSelected })));
+
+    mockPan.isActive.value = true;
+    update();
+    mockPan.isActive.value = false;
+    for (let i = 0; i < 2; i++) update();
+
+    expect(onPointSelected.mock.calls).toEqual([[POINTS[1]], [POINTS[1]]]);
+    expect(isDotShown(renderer)).toBe(true);
+  });
+
   it('clears the persisted dot when a new gesture starts and ends elsewhere', () => {
     const renderer = selectMiddlePoint({ persistSelectedDot: true });
 
