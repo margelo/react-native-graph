@@ -7,12 +7,12 @@ react-native-graph draws line graphs in React Native with [React Native Skia](ht
 
 ![An animated line graph](/img/demo.gif)
 
-These docs cover 1.6, the latest stable release.
+These docs cover 1.6. The latest stable release is 2.0, with its own [docs](/docs/2.0-alpha).
 
 ## Install
 
 ```sh
-yarn add react-native-graph
+yarn add react-native-graph@1.6
 yarn add @shopify/react-native-skia
 yarn add react-native-gesture-handler
 yarn add react-native-reanimated react-native-worklets
@@ -32,7 +32,7 @@ Skia 2.15 and later is published under the new name `react-native-skia`. The gra
 In an Expo app, let Expo pick the versions that match your SDK:
 
 ```sh
-npx expo install react-native-graph @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
+npx expo install react-native-graph@1.6 @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
 ```
 
 ## Wrap your app in `GestureHandlerRootView`
@@ -73,4 +73,4 @@ The dependencies contain native code, so rebuild the app after you install them.
 - The guides show one task each, such as [the pan gesture](/docs/guides/pan-gesture) or [the gradient fill](/docs/guides/gradient-fill).
 - The [API reference](/api/props/LineGraphProps) lists every prop with its type and default value.
 
-2.0 is in alpha. It adds more ways to draw the graph, a second renderer and a package for NitroUI. See the [2.0 docs](/docs/2.0-alpha).
+2.0 adds more ways to draw the graph, a second renderer and a package for NitroUI. See [Upgrade from 1.x to 2.0](/docs/2.0-alpha/guides/upgrade-to-v2).
