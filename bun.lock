@@ -97,9 +97,9 @@
     },
     "packages/react-native-graph": {
       "name": "react-native-graph",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "dependencies": {
-        "react-native-graph-skia": "2.0.0",
+        "react-native-graph-skia": "2.0.1",
       },
     },
     "packages/react-native-graph-core": {
@@ -107,7 +107,7 @@
     },
     "packages/react-native-graph-skia": {
       "name": "react-native-graph-skia",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "peerDependencies": {
         "@shopify/react-native-skia": ">=0.1.233",
         "react": "*",
@@ -118,7 +118,7 @@
     },
     "packages/react-native-graph-tgfx": {
       "name": "react-native-graph-tgfx",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "peerDependencies": {
         "react": "*",
         "react-native": "*",
