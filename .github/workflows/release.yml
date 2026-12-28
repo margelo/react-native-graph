@@ -194,7 +194,7 @@ jobs:
     needs: [preflight, tag]
     if: ${{ always() && needs.preflight.result == 'success' && (needs.tag.result == 'success' || inputs.release_tag != '') }}
     runs-on: ubuntu-24.04
-    # Checks and builds take a few minutes, and npm can hide new versions for up to 20 after a maintainer approves them.
+    # Builds take a few minutes, and npm can hide new versions for up to 20 after a maintainer approves them.
     timeout-minutes: 45
     permissions:
       contents: write
@@ -229,16 +229,13 @@ jobs:
           bun run typecheck:release
       - name: Assemble announcement, changelog and contributors
         run: node scripts/generate-release-notes.ts "${RELEASE_TAG#v}" "$RUNNER_TEMP/release-notes.md"
-      - name: Install the NitroUI example
-        # The NitroUI packages aren't root workspaces, so their typecheck runs in the example, with the example's own Bun version.
-        working-directory: examples/nitro-ui
-        run: npx --yes "$(node -p "require('./package.json').packageManager")" install --frozen-lockfile
       - name: Install npm with staged publishing and trusted dist-tag support
         # Node 22.20.0 bundles npm 10.9.3. Staging and moving dist-tags with trusted publishing need npm 11.21.0 or newer.
         run: npm install -g npm@11.21.3
       - name: Publish packages with trusted publishing
         # Each package in releasePackages (scripts/release-registry.ts) must have a trusted publisher for release.yml.
         # Packages without a stable release publish prereleases to latest first, so their publisher also needs "Allow npm dist-tag".
+        # Retries of prereleases and maintenance versions need it too when a published package is missing from the channel.
         run: node scripts/publish-release.ts "${RELEASE_TAG#v}"
         env:
           NPM_CONFIG_CACHE: ${{ runner.temp }}/npm-cache

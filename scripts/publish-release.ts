@@ -8,6 +8,7 @@ import {
   validateReleaseVersions,
 } from './release-plan.ts';
 import {
+  channelVersion,
   checkTrustedPublishers,
   distributionTag,
   hasStableRelease,
@@ -18,6 +19,7 @@ import {
 
 /** Build and validate all packages before publishing any package from the selected tag.
  * Checks internal versions, repository metadata, lockfiles, source cleanliness, existing publications and trusted publishers.
+ * Never moves a channel back to an older version.
  * Retries skip packages whose registry metadata records the same release commit.
  * A version npm still processes from an earlier attempt counts as published once verification confirms its commit.
  * @param version Exact version already committed and tagged by Release Please.
@@ -32,21 +34,26 @@ export async function publishRelease(version: string): Promise<void> {
   if (git('rev-list', '-n', '1', `v${version}`) !== commit)
     throw new Error('Release tag does not match HEAD.');
   execFileSync('bun', ['run', 'check:lockfile'], { stdio: 'inherit' });
+  // The release checks already linted, typechecked and tested this commit, so only the builds remain.
   for (const name of releasePackages) {
     const cwd = packageDirectory(name);
-    execFileSync('bun', ['run', 'typecheck'], { cwd, stdio: 'inherit' });
-    // Every package typechecks; lint and the prepublish build run where the package defines them.
-    for (const script of ['lint', 'prepublishOnly'])
-      if (hasScript(cwd, script))
-        execFileSync('bun', ['run', script], { cwd, stdio: 'inherit' });
+    if (hasScript(cwd, 'prepublishOnly'))
+      execFileSync('bun', ['run', 'prepublishOnly'], { cwd, stdio: 'inherit' });
   }
   if (git('status', '--porcelain', '--untracked-files=no'))
     throw new Error(
-      'Package checks changed tracked files. Fix and commit them before publishing.'
+      'Package builds changed tracked files. Fix and commit them before publishing.'
     );
   const pending = await pendingPackages(version, commit);
   await checkTrustedPublishers(pending);
   const tag = await distributionTag(version);
+  for (const name of pending) {
+    const current = await channelVersion(name, tag);
+    if (current && compareVersions(current, version) > 0)
+      throw new Error(
+        `${name}: ${tag} already serves ${current}. Publishing ${version} would move it back.`
+      );
+  }
   // npm shows a package page README only from a version published to latest, so packages without a stable release publish prereleases there.
   const prereleaseOnly = new Set<string>();
   if (tag !== 'latest')
@@ -59,6 +66,7 @@ export async function publishRelease(version: string): Promise<void> {
     throw new Error(
       `npm ${npmVersion} cannot stage packages and move dist-tags with trusted publishing. Use npm 11.21.0 or newer.`
     );
+  const stagedToChannel = new Set<string>();
   for (const name of pending) {
     // npm's CLI exchanges GitHub OIDC credentials and records provenance without a publishing token.
     // A staged version stays private until a maintainer approves it with 2FA on npmjs.com.
@@ -90,6 +98,9 @@ export async function publishRelease(version: string): Promise<void> {
       throw new Error(`${name}: npm stage publish failed.`, {
         cause: result.error,
       });
+    // An earlier attempt may have staged the version for another channel.
+    if (!stagedByEarlierAttempt && !prereleaseOnly.has(name))
+      stagedToChannel.add(name);
   }
   if (pending.length)
     console.log(
@@ -97,8 +108,13 @@ export async function publishRelease(version: string): Promise<void> {
     );
   // Verify after staging every package, so one approval covers them all.
   for (const name of pending) await verifyPublication(name, version, commit);
-  // Retries tag already published versions too. Each package's trusted publisher needs "Allow npm dist-tag".
-  for (const name of prereleaseOnly) {
+  // Staging sets latest itself, so stable releases stop here.
+  if (tag === 'latest') return;
+  // Retries repair the channel of already published versions too. Moving it needs "Allow npm dist-tag" on the trusted publisher.
+  for (const name of releasePackages) {
+    if (stagedToChannel.has(name)) continue;
+    const current = await channelVersion(name, tag);
+    if (current && compareVersions(current, version) >= 0) continue;
     const result = spawnSync(
       'npm',
       ['dist-tag', 'add', `${name}@${version}`, tag, '--workspaces=false'],
