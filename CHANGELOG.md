@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/margelo/graph/compare/v1.6.1...v1.6.2) (2026-12-28)
+
+
+### 🏗️ Project configuration and build flow
+
+* point every link and the package at the margelo/graph repository ([74a1e27](https://github.com/margelo/graph/commit/74a1e276f8b62f26bb0ef731e0cbd8a5ebc65195))
+
 ## [1.6.1](https://github.com/margelo/react-native-graph/compare/v1.6.0...v1.6.1) (2026-12-21)
 
 

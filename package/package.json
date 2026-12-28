@@ -1,6 +1,6 @@
 {
   "name": "react-native-graph",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "📈 Beautiful, high-performance Graphs and Charts for React Native",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
