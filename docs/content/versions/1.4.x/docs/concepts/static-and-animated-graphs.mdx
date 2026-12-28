@@ -1,0 +1,61 @@
+---
+title: Static and animated graphs
+description: What the animated prop changes, when to use each graph, and when the line animates.
+---
+
+`animated` picks one of two graphs. The static graph is the default. The animated graph moves the line to its new shape when your data changes.
+
+## Which one to use
+
+| | Static graph | Animated graph |
+| --- | --- | --- |
+| New points | Replace the line at once | Animate the line to its new shape |
+| Cost | Lowest, so it suits many graphs on one screen | Higher |
+| Use it for | A row per asset in a list | One graph the user looks at |
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  animated
+/>
+```
+
+![An animated graph morphing to new points](/img/change.gif)
+
+## Props that need the animated graph
+
+These props work only with `animated={true}`:
+
+| Prop | What it adds |
+| --- | --- |
+| `enablePanGesture` | Lets the user press the graph and scrub through its points |
+| `panGestureDelay` | Sets how long the user holds before the gesture starts |
+| `onGestureStart`, `onPointSelected`, `onGestureEnd` | Report the pan gesture |
+| `SelectionDot` | Draws the dot that marks the selected position |
+| `gradientFillColors` | Fills the area under the line |
+| `enableIndicator`, `indicatorPulsating` | Mark the last point with a dot that can pulse |
+| `TopAxisLabel`, `BottomAxisLabel` | Add your own label above or below the line |
+| `horizontalPadding`, `verticalPadding` | Add space around the line |
+
+## When the line animates
+
+The animated graph animates when `points`, `range`, its size or its padding changes. What you see depends on how many points the old and the new line draw:
+
+- **The same number.** The line morphs from one shape to the other.
+- **A different number.** The line jumps to its new shape.
+
+To keep the morph for live data, drop the oldest point for each new one. With many points, [sampling](/docs/concepts/paths-and-sampling) can still make two equally long lists draw a different number of points. See [Animate data changes](/docs/guides/animate-data-changes).
+
+When new points arrive during an animation, the next one starts from the shape on screen. The speed is fixed.
+
+## Keep `points` and `range` stable
+
+The graph compares `points` and `range` by identity. A new array or object with the same content restarts the animation, so don't build them inline on every render. Keep them in state, in a constant or in `useMemo`:
+
+```tsx
+const range = useMemo(
+  () => ({ y: { min: 0, max: 5 } }),
+  [],
+)
+```

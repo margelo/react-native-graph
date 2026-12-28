@@ -1,0 +1,30 @@
+---
+title: Paths and sampling
+description: How the graph turns points into a line, and which points it leaves out.
+---
+
+The graph draws a smooth curve near your points, and draws a sample of them. This page explains what that means for how your data looks.
+
+## The smooth curve
+
+The line starts at the first point and ends at the last. Between them, it rounds your points off:
+
+- The line has no sharp corners.
+- Peaks and dips draw flatter than their values. A single spike between two equal neighbors reaches about two thirds of its height.
+- A label with the highest value can sit above the line's highest spot.
+
+## Which points the graph draws
+
+The graph draws at most one point for every 2 dp of its width, plus the first and the last one. Dp is the unit that layout sizes use. A graph 300 dp wide draws at most about 150 points, even if you pass 10,000. Long histories stay cheap to draw.
+
+A short spike can disappear when its neighbors sit within 2 dp of it. To keep it, reduce the data yourself before you pass it, for example to the lowest and highest price of each hour. Give the reduced points evenly spaced dates at least 2 dp apart, or the graph leaves some of them out.
+
+See [Draw large datasets and many graphs](/docs/guides/large-datasets) for long lists and lists of graphs.
+
+## Uneven dates
+
+The graph expects evenly spaced dates. It looks for each point where it would sit if all dates were evenly spaced, and leaves the point out when its date puts it elsewhere. Ten daily prices with one weekend gap draw as seven points. With larger gaps, only the first and last point can remain.
+
+Space your dates evenly before you pass them, for example by repeating Friday's closing price for Saturday and Sunday. To draw every point instead, use `checkExactPoints={false}` in [1.5](/docs/1.5.x/concepts/paths-and-sampling) or later.
+
+The points that are drawn sit at their own dates, so a gap in your data stays visible.

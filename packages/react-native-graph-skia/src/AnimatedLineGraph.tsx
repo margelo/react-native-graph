@@ -22,6 +22,7 @@ import Reanimated, {
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import {
+  Blend,
   LinearGradient,
   Path,
   vec,
@@ -32,8 +33,11 @@ import {
 } from '@shopify/react-native-skia';
 import type { SkPath } from '@shopify/react-native-skia';
 
-import type { AnimatedLineGraphProps } from './LineGraphProps';
+import type { AnimatedLineGraphProps, GraphPoint } from './LineGraphProps';
+import { getPersistedPointX } from './core/utils/getPersistedPointX';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
+import { GridLines } from './GridLines';
+import { TickMarks } from './TickMarks';
 import {
   createGraphPath,
   createGraphPathWithGradient,
@@ -49,34 +53,19 @@ import type { PathCommand } from './core/PathCommand';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getGradientColors } from './utils/getGradientColors';
+import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { isGestureTransition } from './utils/isGestureTransition';
 import { toSkPath } from './utils/toSkPath';
+import { getPathTransition } from './utils/getPathTransition';
+import type { PathTransition } from './utils/getPathTransition';
 import {
   INDICATOR_BORDER_MULTIPLIER,
   INDICATOR_PULSE_BLUR_RADIUS_BIG,
   INDICATOR_PULSE_BLUR_RADIUS_SMALL,
   INDICATOR_RADIUS,
 } from './core/Indicator';
-
-interface PathTransition {
-  from?: SkPath;
-  to?: SkPath;
-}
-
-function getPathTransition(
-  previous: PathTransition,
-  next: SkPath,
-  progress: number,
-  baseline: SkPath
-): PathTransition {
-  let from = previous.to ?? baseline;
-  if (previous.from != null && progress < 1) {
-    from = from.interpolate(previous.from, progress) ?? from;
-  }
-  return { from: next.isInterpolatable(from) ? from : next, to: next };
-}
 
 function interpolatePath(
   transition: PathTransition,
@@ -87,6 +76,7 @@ function interpolatePath(
 
   const from = transition.from ?? baseline;
   const to = transition.to ?? baseline;
+  if (transition.isCrossfade) return to;
   return to.interpolate(from, progress) ?? to;
 }
 
@@ -107,10 +97,18 @@ function createBaselinePath(width: number, height: number): SkPath {
   return toSkPath(commands);
 }
 
+const INDICATOR_SPRING = {
+  mass: 1,
+  stiffness: 1000,
+  damping: 50,
+  velocity: 0,
+};
+
 export function AnimatedLineGraph({
   points: allPoints,
   color,
   gradientFillColors: fillColors,
+  lineColors,
   lineThickness = 3,
   range,
   enableFadeInMask,
@@ -131,6 +129,9 @@ export function AnimatedLineGraph({
   TopAxisLabel,
   BottomAxisLabel,
   checkExactPoints = true,
+  gridLines,
+  tickMarks,
+  persistSelectedDot = false,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
   const gradientFillColors = useMemo(
@@ -168,12 +169,18 @@ export function AnimatedLineGraph({
   const circleX = useSharedValue(0);
   const circleY = useSharedValue(0);
   const pathEnd = useSharedValue(1);
+  const isSelectionDotVisible = useSharedValue(false);
+  // The canvas x of a dot kept after the gesture ended, or null without one.
+  const persistedX = useSharedValue<number | null>(null);
   const indicatorRadius = useSharedValue(INDICATOR_RADIUS);
   const indicatorBorderRadius = useDerivedValue(
     () => indicatorRadius.value * INDICATOR_BORDER_MULTIPLIER
   );
 
-  const pulseTrigger = useDerivedValue(() => (isActive.value ? 1 : 0));
+  // A persisted dot hides the indicator, so it hides the pulse ring too.
+  const pulseTrigger = useDerivedValue(() =>
+    isSelectionDotVisible.value ? 1 : 0
+  );
   const indicatorPulseAnimation = useSharedValue(0);
   const indicatorPulseRadius = useDerivedValue(() => {
     if (pulseTrigger.value === 0) {
@@ -217,6 +224,9 @@ export function AnimatedLineGraph({
   const commands = useSharedValue<PathCommand[]>([]);
   const [commandsChanged, setCommandsChanged] = useState(0);
   const pointSelectedIndex = useRef<number | undefined>(undefined);
+  // The point last reported to onPointSelected, and the one a persisted dot shows.
+  const selectedPoint = useRef<GraphPoint | undefined>(undefined);
+  const persistedPoint = useRef<GraphPoint | undefined>(undefined);
 
   const drawingWidth = useMemo(
     () => width - 2 * horizontalPadding,
@@ -255,6 +265,7 @@ export function AnimatedLineGraph({
       gradientPaths.value = {};
       commands.value = [];
       pointSelectedIndex.current = undefined;
+      selectedPoint.current = undefined;
       setCommandsChanged(0);
       return;
     }
@@ -334,6 +345,10 @@ export function AnimatedLineGraph({
     if (!shouldFillGradient) gradientPaths.value = {};
   }, [gradientPaths, shouldFillGradient]);
 
+  const strokeColors = useMemo(
+    () => getGradientColors(lineColors),
+    [lineColors]
+  );
   const gradientColors = useMemo(() => {
     if (enableFadeInMask) {
       return [
@@ -357,6 +372,13 @@ export function AnimatedLineGraph({
     () => interpolatePath(paths.value, interpolateProgress.value, straightLine),
     [interpolateProgress]
   );
+  const pathOpacity = useDerivedValue(() =>
+    paths.value.isCrossfade ? interpolateProgress.value : 1
+  );
+  const previousPath = useDerivedValue(() => paths.value.from ?? straightLine);
+  const previousPathOpacity = useDerivedValue(() =>
+    paths.value.isCrossfade ? 1 - interpolateProgress.value : 0
+  );
 
   const gradientPath = useDerivedValue(
     () =>
@@ -366,6 +388,15 @@ export function AnimatedLineGraph({
         straightLine
       ),
     [interpolateProgress]
+  );
+  const gradientPathOpacity = useDerivedValue(() =>
+    gradientPaths.value.isCrossfade ? interpolateProgress.value : 1
+  );
+  const previousGradientPath = useDerivedValue(
+    () => gradientPaths.value.from ?? straightLine
+  );
+  const previousGradientPathOpacity = useDerivedValue(() =>
+    gradientPaths.value.isCrossfade ? 1 - interpolateProgress.value : 0
   );
 
   const stopPulsating = useCallback(() => {
@@ -407,6 +438,7 @@ export function AnimatedLineGraph({
         pointSelectedIndex.current = pointIndex;
 
         if (dataPoint != null && isActive.value) {
+          selectedPoint.current = dataPoint;
           onPointSelected?.(dataPoint);
         }
       }
@@ -424,10 +456,11 @@ export function AnimatedLineGraph({
 
   useAnimatedReaction(
     () => {
-      if (!canDrawGraph || !isActive.value) return null;
+      const selectionX = isActive.value ? x.value : persistedX.value;
+      if (!canDrawGraph || selectionX == null) return null;
 
       return {
-        fingerX: x.value,
+        fingerX: selectionX,
         morphingPath: interpolateProgress.value === 1 ? null : path.value,
       };
     },
@@ -461,45 +494,97 @@ export function AnimatedLineGraph({
       isActive,
       path,
       pathEnd,
+      persistedX,
       width,
       x,
     ]
   );
 
+  const resetSelection = useCallback(() => {
+    persistedPoint.current = undefined;
+    persistedX.value = null;
+    // A new gesture may already have shown the dot again on the UI thread.
+    if (!isActive.value) isSelectionDotVisible.value = false;
+    indicatorRadius.value = withSpring(INDICATOR_RADIUS, INDICATOR_SPRING);
+    pathEnd.value = 1;
+    if (shouldPulsate) startPulsating();
+  }, [
+    indicatorRadius,
+    isActive,
+    isSelectionDotVisible,
+    pathEnd,
+    persistedX,
+    shouldPulsate,
+    startPulsating,
+  ]);
+
+  const updatePersistedSelection = useCallback(() => {
+    const point = persistedPoint.current;
+    if (point == null) return;
+
+    const pointX = persistSelectedDot
+      ? getPersistedPointX({
+          point,
+          pointsInRange,
+          drawingWidth,
+          horizontalPadding,
+          xRange: pathRange.x,
+        })
+      : undefined;
+    if (pointX == null) {
+      resetSelection();
+      return;
+    }
+
+    persistedX.value = pointX;
+  }, [
+    drawingWidth,
+    horizontalPadding,
+    pathRange.x,
+    persistSelectedDot,
+    persistedX,
+    pointsInRange,
+    resetSelection,
+  ]);
+
   const setIsActive = useCallback(
     (active: boolean) => {
-      indicatorRadius.value = withSpring(!active ? INDICATOR_RADIUS : 0, {
-        mass: 1,
-        stiffness: 1000,
-        damping: 50,
-        velocity: 0,
-      });
-
       if (active) {
+        persistedPoint.current = undefined;
+        persistedX.value = null;
+        indicatorRadius.value = withSpring(0, INDICATOR_SPRING);
         onGestureStart?.();
         stopPulsating();
-      } else {
-        onGestureEnd?.();
-        pointSelectedIndex.current = undefined;
-        pathEnd.value = 1;
-        if (shouldPulsate) startPulsating();
+        return;
       }
+
+      onGestureEnd?.();
+      pointSelectedIndex.current = undefined;
+      // The data can shift during a pan. Keep the point reported to the caller.
+      persistedPoint.current = persistSelectedDot
+        ? selectedPoint.current
+        : undefined;
+      selectedPoint.current = undefined;
+      if (persistedPoint.current == null) resetSelection();
+      else updatePersistedSelection();
     },
     [
       indicatorRadius,
       onGestureEnd,
       onGestureStart,
-      pathEnd,
-      shouldPulsate,
-      startPulsating,
+      persistSelectedDot,
+      persistedX,
+      resetSelection,
       stopPulsating,
+      updatePersistedSelection,
     ]
   );
 
   useAnimatedReaction(
-    () => x.value,
+    // Reading isActive selects the point again when a new gesture starts at the same x.
+    () => (isActive.value ? x.value : null),
     (fingerX) => {
-      if (canDrawGraph && (isActive.value || fingerX)) {
+      if (canDrawGraph && fingerX != null) {
         runOnJS(setFingerPoint)(fingerX);
       }
     },
@@ -510,9 +595,10 @@ export function AnimatedLineGraph({
     () => isActive.value,
     (active, previous) => {
       if (!isGestureTransition(active, previous)) return;
+      if (active || !persistSelectedDot) isSelectionDotVisible.value = active;
       runOnJS(setIsActive)(active);
     },
-    [isActive, setIsActive]
+    [isActive, isSelectionDotVisible, persistSelectedDot, setIsActive]
   );
 
   useEffect(() => {
@@ -520,8 +606,13 @@ export function AnimatedLineGraph({
   }, [pathEnd, pointsInRange.length]);
 
   useEffect(() => {
-    // A gesture in progress restarts the pulse from setIsActive when it ends.
-    if (shouldPulsate && !isActive.value) startPulsating();
+    updatePersistedSelection();
+  }, [commandsChanged, updatePersistedSelection]);
+
+  useEffect(() => {
+    // setIsActive and resetSelection restart the pulse once a gesture or a persisted dot ends.
+    if (shouldPulsate && !isActive.value && persistedPoint.current == null)
+      startPulsating();
     return stopPulsating;
   }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
@@ -544,47 +635,107 @@ export function AnimatedLineGraph({
           {/* Actual Skia Graph */}
           <View style={styles.container} onLayout={onLayout}>
             <GraphCanvas width={width} height={height}>
+              {gridLines != null && (
+                <GridLines
+                  {...gridLines}
+                  canvasWidth={width}
+                  canvasHeight={height}
+                  horizontalPadding={horizontalPadding}
+                  verticalPadding={verticalPadding}
+                />
+              )}
               <Group>
                 {canDrawGraph && (
                   <>
-                    <Path
-                      path={path}
-                      strokeWidth={lineThickness}
-                      style="stroke"
-                      strokeJoin="round"
-                      strokeCap="round"
-                    >
-                      <LinearGradient
-                        start={vec(0, 0)}
-                        end={vec(width, 0)}
-                        colors={gradientColors}
-                        positions={positions}
-                      />
-                    </Path>
-
-                    {shouldFillGradient && (
-                      <Path path={gradientPath}>
-                        <LinearGradient
-                          start={vec(0, 0)}
-                          end={vec(0, height)}
-                          colors={gradientFillColors}
-                        />
+                    {[
+                      {
+                        key: 'previous',
+                        path: previousPath,
+                        opacity: previousPathOpacity,
+                      },
+                      { key: 'current', path, opacity: pathOpacity },
+                    ].map(({ key, path: strokePath, opacity }) => (
+                      <Path
+                        key={key}
+                        path={strokePath}
+                        opacity={opacity}
+                        strokeWidth={lineThickness}
+                        style="stroke"
+                        strokeJoin="round"
+                        strokeCap="round"
+                      >
+                        {strokeColors != null ? (
+                          // dstIn keeps the line colors and takes alpha from the fade/selection mask.
+                          <Blend mode="dstIn">
+                            <LinearGradient
+                              start={vec(0, 0)}
+                              end={vec(width, 0)}
+                              colors={strokeColors}
+                            />
+                            <LinearGradient
+                              start={vec(0, 0)}
+                              end={vec(width, 0)}
+                              colors={
+                                enableFadeInMask ? FADE_IN_LINE_MASK : LINE_MASK
+                              }
+                              positions={positions}
+                            />
+                          </Blend>
+                        ) : (
+                          <LinearGradient
+                            start={vec(0, 0)}
+                            end={vec(width, 0)}
+                            colors={gradientColors}
+                            positions={positions}
+                          />
+                        )}
                       </Path>
-                    )}
+                    ))}
+
+                    {shouldFillGradient &&
+                      [
+                        {
+                          key: 'previous',
+                          path: previousGradientPath,
+                          opacity: previousGradientPathOpacity,
+                        },
+                        {
+                          key: 'current',
+                          path: gradientPath,
+                          opacity: gradientPathOpacity,
+                        },
+                      ].map(({ key, path: fillPath, opacity }) => (
+                        <Path key={key} path={fillPath} opacity={opacity}>
+                          <LinearGradient
+                            start={vec(0, 0)}
+                            end={vec(0, height)}
+                            colors={gradientFillColors}
+                          />
+                        </Path>
+                      ))}
                   </>
                 )}
               </Group>
 
+              {tickMarks != null && (
+                <TickMarks
+                  dates={tickMarks}
+                  xRange={pathRange.x}
+                  canvasWidth={width}
+                  canvasHeight={height}
+                  horizontalPadding={horizontalPadding}
+                  color={color}
+                />
+              )}
+
               {canDrawGraph && SelectionDot != null && (
                 <SelectionDot
-                  isActive={isActive}
+                  isActive={isSelectionDotVisible}
                   color={color}
                   lineThickness={lineThickness}
                   circleX={circleX}
                   circleY={circleY}
-                  {...(SelectionDot === DefaultSelectionDot && {
-                    shadowColor: selectionDotShadowColor,
-                  })}
+                  shadowColor={selectionDotShadowColor}
                 />
               )}
 

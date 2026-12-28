@@ -12,14 +12,13 @@ import { CIRCLE_RADIUS, CIRCLE_RADIUS_MULTIPLIER } from './core/SelectionDot';
 
 export { CIRCLE_RADIUS, CIRCLE_RADIUS_MULTIPLIER };
 
-export function SelectionDot(props: SelectionDotProps): React.ReactElement {
-  const {
-    isActive,
-    color,
-    circleX,
-    circleY,
-    shadowColor = '#333333',
-  }: SelectionDotProps & { shadowColor?: string } = props;
+export function SelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+  shadowColor = '#333333',
+}: SelectionDotProps): React.ReactElement {
   const circleRadius = useSharedValue(0);
   const circleStrokeRadius = useDerivedValue(
     () => circleRadius.value * CIRCLE_RADIUS_MULTIPLIER,

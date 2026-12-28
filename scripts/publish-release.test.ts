@@ -58,12 +58,12 @@ test('every package is staged before the first verification', () => {
   );
 });
 
-test('a package without a lint script still typechecks and builds', () => {
+test('a package without lint or prepublish scripts still typechecks', () => {
   const result = runPublication({}, '1.0.0', undefined, lastPackage);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(!result.calls.includes(`bun:${lastPackage}:run lint`));
+  assert.ok(!result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
   assert.ok(result.calls.includes(`bun:${lastPackage}:run typecheck`));
-  assert.ok(result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
 });
 
 test('a prerelease publishes every package to its channel tag', () => {
@@ -214,7 +214,7 @@ test('every published package names this repository and its directory', () => {
   const original = process.cwd();
   try {
     process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-    validateRepositoryMetadata('margelo/react-native-graph');
+    validateRepositoryMetadata('margelo/graph');
   } finally {
     process.chdir(original);
   }
@@ -226,7 +226,7 @@ test('a package without repository metadata prevents publishing any package', ()
   assert.match(
     result.stderr,
     new RegExp(
-      `Error: ${lastPackage}: repository must have url git\\+https://github\\.com/margelo/react-native-graph\\.git`
+      `Error: ${lastPackage}: repository must have url git\\+https://github\\.com/margelo/graph\\.git`
     )
   );
   assert.deepEqual(result.calls, []);
@@ -250,7 +250,7 @@ function runPublication(
   extraEnv: Record<string, string> = {},
   version = '1.0.0',
   packageWithoutRepository?: string,
-  packageWithoutLint?: string
+  packageWithoutScripts?: string
 ) {
   const directory = mkdtempSync(join(tmpdir(), 'graph-publish-test-'));
   const project = join(directory, 'project');
@@ -270,7 +270,10 @@ function runPublication(
         JSON.stringify({
           name,
           version,
-          scripts: name === packageWithoutLint ? {} : { lint: 'eslint' },
+          scripts:
+            name === packageWithoutScripts
+              ? {}
+              : { lint: 'eslint', prepublishOnly: 'build' },
           dependencies: Object.fromEntries(
             releasePackages.map((dependency) => [dependency, version])
           ),
@@ -279,7 +282,7 @@ function runPublication(
               ? undefined
               : {
                   type: 'git',
-                  url: 'git+https://github.com/margelo/react-native-graph.git',
+                  url: 'git+https://github.com/margelo/graph.git',
                   directory: path,
                 },
         })
@@ -349,7 +352,7 @@ function runPublication(
           ...process.env,
           ...extraEnv,
           PATH: bin + ':' + process.env.PATH,
-          GITHUB_REPOSITORY: 'margelo/react-native-graph',
+          GITHUB_REPOSITORY: 'margelo/graph',
           PUBLISH_TEST_LOG: log,
           PUBLISH_TEST_VERSION: version,
           PUBLISH_TEST_COMMIT: git('rev-parse', 'HEAD'),

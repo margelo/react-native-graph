@@ -1,18 +1,18 @@
 {
   "name": "nitro-ui-graph-tgfx",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "📈 Line graphs for NitroUI, drawn with TGFX",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "url": "git+https://github.com/margelo/graph.git",
     "directory": "packages/nitro-ui-graph-tgfx"
   },
   "author": "Christoph Pader",
   "bugs": {
-    "url": "https://github.com/margelo/react-native-graph/issues"
+    "url": "https://github.com/margelo/graph/issues"
   },
-  "homepage": "https://github.com/margelo/react-native-graph/tree/main/packages/nitro-ui-graph-tgfx#readme",
+  "homepage": "https://graph.margelo.com",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
@@ -37,8 +37,9 @@
     "test": "node --test src/__tests__/*.test.ts"
   },
   "peerDependencies": {
-    "nitro-ui-core": ">=0.6.1",
-    "nitro-ui-tgfx": ">=0.5.0",
+    "nitro-ui-core": ">=0.8.0",
+    "nitro-ui-renderer": ">=0.8.0",
+    "nitro-ui-tgfx": ">=0.6.0",
     "react": ">=19.2.0"
   }
 }

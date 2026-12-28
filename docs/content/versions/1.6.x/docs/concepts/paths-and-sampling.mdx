@@ -1,0 +1,36 @@
+---
+title: Paths and sampling
+description: How the graph turns points into a line, and what checkExactPoints changes.
+---
+
+By default, the graph draws a smooth curve near your points, and skips points that sit too close together to tell apart. This page explains what that means for how your data looks, and how to change it.
+
+## The smooth curve
+
+The line starts at the first point and ends at the last. Between them, it rounds your points off:
+
+- The line has no sharp corners.
+- Peaks and dips draw flatter than their values. A single spike between two equal neighbors reaches about two thirds of its height.
+- A label with the highest value can sit above the line's highest spot.
+
+## What `checkExactPoints` does
+
+`checkExactPoints` decides whether the graph skips points. The name reads the other way around: `true` skips points, and `false` draws all of them.
+
+| `checkExactPoints` | Points in the line |
+| --- | --- |
+| `true`, the default | At most one point for every 2 dp of the graph's width, plus the first and the last one |
+| `false` | Every point inside the range |
+
+Dp is the unit that layout sizes use. With the default, a graph 300 dp wide draws at most about 150 points, even if you pass 10,000. Long histories stay cheap to draw, and you usually can't see the difference.
+
+A short spike can disappear, though, when its neighbors sit within 2 dp of it. Two ways to keep it:
+
+- Set `checkExactPoints={false}`. The graph then draws every point, which costs more with a long list.
+- Reduce the data yourself before you pass it, for example to the lowest and highest price of each hour. The graph samples the reduced list too, so keep its points at least 2 dp apart.
+
+See [Draw large datasets and many graphs](/docs/guides/large-datasets) for long lists and lists of graphs.
+
+## Irregular timestamps
+
+Each point sits at its own date, so uneven spacing stays visible. Daily closing prices without weekends draw a wider gap from Friday to Monday.

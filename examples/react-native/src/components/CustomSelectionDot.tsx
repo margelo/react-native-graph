@@ -12,17 +12,18 @@
  * />
  * ```
  *
- * This example has removed the outer ring and light
- * shadow from the default one to make it more flat.
+ * This example draws a flat dot, with a halo in the graph's
+ * `selectionDotShadowColor` when one is set.
  */
 import React, { useCallback } from 'react';
 import {
   runOnJS,
   useAnimatedReaction,
   withSpring,
+  useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated';
-import { Circle } from '@shopify/react-native-skia';
+import { Circle, Group } from '@shopify/react-native-skia';
 import type { SelectionDotProps } from 'react-native-graph';
 
 export function SelectionDot({
@@ -30,8 +31,10 @@ export function SelectionDot({
   color,
   circleX,
   circleY,
+  shadowColor,
 }: SelectionDotProps): React.ReactElement {
   const circleRadius = useSharedValue(0);
+  const haloRadius = useDerivedValue(() => circleRadius.value * 3);
 
   const setIsActive = useCallback(
     (active: boolean) => {
@@ -53,5 +56,18 @@ export function SelectionDot({
     [isActive, setIsActive]
   );
 
-  return <Circle cx={circleX} cy={circleY} r={circleRadius} color={color} />;
+  return (
+    <Group>
+      {shadowColor != null && (
+        <Circle
+          cx={circleX}
+          cy={circleY}
+          r={haloRadius}
+          color={shadowColor}
+          opacity={0.2}
+        />
+      )}
+      <Circle cx={circleX} cy={circleY} r={circleRadius} color={color} />
+    </Group>
+  );
 }

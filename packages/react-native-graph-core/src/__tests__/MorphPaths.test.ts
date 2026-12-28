@@ -1,4 +1,5 @@
 import { createPathMorph, getMorphSpringProgress } from '../MorphPaths';
+import type { MorphFrame } from '../MorphPaths';
 import { PathVerb } from '../PathCommand';
 import type { PathCommand } from '../PathCommand';
 
@@ -9,6 +10,10 @@ function line(y: number): PathCommand[] {
     [PathVerb.Move, 0, y],
     [PathVerb.Line, 10, y],
   ];
+}
+
+function longer(y: number): PathCommand[] {
+  return [...line(y), [PathVerb.Line, 20, y]];
 }
 
 function createScheduler() {
@@ -40,10 +45,11 @@ function createScheduler() {
 
 function setup() {
   const scheduler = createScheduler();
-  const draw = jest.fn<void, [PathCommand[][]]>();
+  const draw = jest.fn<void, [MorphFrame[]]>();
   const morph = createPathMorph(scheduler, draw);
   const lastDrawn = () => draw.mock.calls[draw.mock.calls.length - 1]?.[0];
-  return { scheduler, draw, morph, lastDrawn };
+  const lastPaths = () => lastDrawn()?.map((frame) => frame.path);
+  return { scheduler, draw, morph, lastDrawn, lastPaths };
 }
 
 describe('getMorphSpringProgress', () => {
@@ -69,43 +75,43 @@ describe('createPathMorph', () => {
   });
 
   it('morphs to the new paths and stops the loop once the spring settles', () => {
-    const { scheduler, morph, lastDrawn } = setup();
+    const { scheduler, morph, lastDrawn, lastPaths } = setup();
     morph.start([line(0)]);
     morph.start([line(100)]);
-    expect(lastDrawn()).toEqual([line(0)]);
+    expect(lastDrawn()).toEqual([{ path: line(0), opacity: 1 }]);
 
     scheduler.advance(10);
-    const middle = lastDrawn()?.[0]?.[0]?.[2] ?? 0;
+    const middle = lastPaths()?.[0]?.[0]?.[2] ?? 0;
     expect(middle).toBeGreaterThan(0);
     expect(middle).toBeLessThan(100);
 
     scheduler.advance(60);
-    expect(lastDrawn()).toEqual([line(100)]);
+    expect(lastDrawn()).toEqual([{ path: line(100), opacity: 1 }]);
     expect(scheduler.pendingCount).toBe(0);
   });
 
   it('starts an interrupting morph from the shape on screen', () => {
-    const { scheduler, morph, lastDrawn } = setup();
+    const { scheduler, morph, lastPaths } = setup();
     morph.start([line(0)]);
     morph.start([line(100)]);
     scheduler.advance(10);
-    const shown = lastDrawn();
+    const shown = lastPaths();
 
     morph.start([line(-100)]);
-    expect(lastDrawn()).toEqual(shown);
+    expect(lastPaths()).toEqual(shown);
     expect(scheduler.cancelAnimationFrame).toHaveBeenCalledTimes(1);
     expect(scheduler.pendingCount).toBe(1);
 
     scheduler.advance(70);
-    expect(lastDrawn()).toEqual([line(-100)]);
+    expect(lastPaths()).toEqual([line(-100)]);
   });
 
   it('stays where it was stopped and resumes from there', () => {
-    const { scheduler, draw, morph, lastDrawn } = setup();
+    const { scheduler, draw, morph, lastPaths } = setup();
     morph.start([line(0)]);
     morph.start([line(100)]);
     scheduler.advance(10);
-    const stopped = lastDrawn();
+    const stopped = lastPaths();
 
     morph.stop();
     expect(scheduler.pendingCount).toBe(0);
@@ -114,7 +120,7 @@ describe('createPathMorph', () => {
     expect(draw).toHaveBeenCalledTimes(drawCount);
 
     morph.start([line(0)]);
-    expect(lastDrawn()).toEqual(stopped);
+    expect(lastPaths()).toEqual(stopped);
   });
 
   it('cleans up safely when stopped twice or while idle', () => {
@@ -128,17 +134,61 @@ describe('createPathMorph', () => {
     expect(scheduler.pendingCount).toBe(0);
   });
 
-  it('jumps paths that cannot morph and morphs the rest', () => {
-    const { scheduler, draw, morph, lastDrawn } = setup();
-    const longer = [...line(100), [PathVerb.Line, 20, 100]];
+  it('crossfades paths that cannot morph and morphs the rest', () => {
+    const { scheduler, morph, lastDrawn } = setup();
     morph.start([line(0), line(0)]);
-    morph.start([line(100), longer]);
-    expect(lastDrawn()).toEqual([line(0), longer]);
+    morph.start([line(100), longer(100)]);
+    expect(lastDrawn()).toEqual([
+      { path: line(0), opacity: 1 },
+      { path: longer(100), fadingPath: line(0), opacity: 0 },
+    ]);
 
-    const drawCount = draw.mock.calls.length;
-    morph.start([[], line(0)]);
-    morph.start([line(0), []]);
-    expect(draw).toHaveBeenCalledTimes(drawCount);
+    scheduler.advance(10);
+    const opacity = lastDrawn()?.[1]?.opacity ?? 0;
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThan(1);
+
+    scheduler.advance(60);
+    expect(lastDrawn()).toEqual([
+      { path: line(100), opacity: 1 },
+      { path: longer(100), opacity: 1 },
+    ]);
+    expect(scheduler.pendingCount).toBe(0);
+  });
+
+  it.each([
+    [2, line(0)],
+    [20, longer(100)],
+  ])(
+    'continues a crossfade interrupted after %s frames from the more opaque path',
+    (frames, shown) => {
+      const { scheduler, morph, lastDrawn } = setup();
+      morph.start([line(0)]);
+      morph.start([longer(100)]);
+      scheduler.advance(frames);
+
+      morph.start([longer(100).concat([[PathVerb.Line, 30, 100]])]);
+      expect(lastDrawn()?.[0]?.fadingPath).toEqual(shown);
+    }
+  );
+
+  it('jumps paths with nothing shown before or after them', () => {
+    const { scheduler, draw, morph } = setup();
+    morph.start([line(0)]);
+    morph.start([[]]);
+    morph.start([line(0)]);
+    expect(draw).not.toHaveBeenCalled();
+    expect(scheduler.pendingCount).toBe(0);
+  });
+
+  it('settles a running crossfade when the next paths jump', () => {
+    const { scheduler, morph, lastDrawn } = setup();
+    morph.start([line(0)]);
+    morph.start([longer(100)]);
+    scheduler.advance(5);
+
+    morph.start([[]]);
+    expect(lastDrawn()).toEqual([{ path: [], opacity: 1 }]);
     expect(scheduler.pendingCount).toBe(0);
   });
 
@@ -150,7 +200,7 @@ describe('createPathMorph', () => {
     const requestFrame = scheduler.requestAnimationFrame.mock.calls;
     const tick = requestFrame[requestFrame.length - 1]?.[0];
     tick?.(10_000);
-    expect(lastDrawn()?.[0]?.[0]?.[2]).toBeCloseTo(
+    expect(lastDrawn()?.[0]?.path[0]?.[2]).toBeCloseTo(
       100 * getMorphSpringProgress(64)
     );
   });

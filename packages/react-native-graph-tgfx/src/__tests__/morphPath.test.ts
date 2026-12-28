@@ -45,6 +45,12 @@ describe('getShownPath', () => {
     expect(getShownPath({ from: curve, to: lineB }, 0.5, [])).toBe(lineB);
   });
 
+  it('shows the target while the paths crossfade', () => {
+    expect(
+      getShownPath({ from: curve, to: lineB, isCrossfade: true }, 0.5, [])
+    ).toBe(lineB);
+  });
+
   it('shows the fallback before any path is set', () => {
     expect(getShownPath({}, 0, lineA)).toEqual(lineA);
   });
@@ -55,6 +61,7 @@ describe('getNextMorph', () => {
     expect(getNextMorph({ from: lineA, to: lineA }, lineB, 1, [])).toEqual({
       from: lineA,
       to: lineB,
+      isCrossfade: false,
     });
   });
 
@@ -65,20 +72,40 @@ describe('getNextMorph', () => {
         [PathVerb.Line, 10, 15],
       ],
       to: lineA,
+      isCrossfade: false,
     });
   });
 
-  it('jumps when the new path cannot blend with the shown one', () => {
+  it('crossfades when the new path cannot blend with the shown one', () => {
     expect(getNextMorph({ from: lineA, to: lineA }, curve, 1, [])).toEqual({
-      from: curve,
+      from: lineA,
       to: curve,
+      isCrossfade: true,
     });
   });
+
+  it.each([
+    [0.25, lineA],
+    [0.75, curve],
+  ])(
+    'continues an interrupted crossfade at %s from the more opaque path',
+    (progress, shown) => {
+      expect(
+        getNextMorph(
+          { from: lineA, to: curve, isCrossfade: true },
+          lineB,
+          progress,
+          []
+        )
+      ).toEqual({ from: shown, to: lineB, isCrossfade: shown === curve });
+    }
+  );
 
   it('starts from the fallback before the first path', () => {
     expect(getNextMorph({}, lineB, 0, lineA)).toEqual({
       from: lineA,
       to: lineB,
+      isCrossfade: false,
     });
   });
 });

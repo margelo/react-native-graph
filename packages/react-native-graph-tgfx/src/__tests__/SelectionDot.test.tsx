@@ -120,14 +120,13 @@ describe('selectionDotShadowColor', () => {
     expect(dot?.props.shadowColor).toBe('#ff0000');
   });
 
-  it('is not passed to a custom SelectionDot', () => {
+  it('reaches a custom SelectionDot as shadowColor', () => {
     function CustomSelectionDot(_props: SelectionDotProps): null {
       return null;
     }
     const { dot } = renderDot(CustomSelectionDot, '#ff0000');
 
-    expect(dot).toBeDefined();
-    expect(dot?.props).not.toHaveProperty('shadowColor');
+    expect(dot?.props.shadowColor).toBe('#ff0000');
   });
 
   it('colors the built-in halo', () => {

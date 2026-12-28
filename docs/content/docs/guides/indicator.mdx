@@ -1,0 +1,51 @@
+---
+title: Show an indicator at the last point
+description: Mark the latest value with an indicator, let it pulse, and give it the padding it needs.
+---
+
+`enableIndicator` draws a dot at the last point of the line, so the latest price stands out. With `indicatorPulsating`, a ring pulses out from it while the user isn't scrubbing.
+
+## Before you start
+
+- The indicator needs `animated={true}`.
+- The indicator sits at the last point inside the range, not at the right edge of the graph. With a custom `range` that ends after your data, it marks the latest point in the middle of the graph.
+
+## Add a pulsing indicator
+
+```tsx
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+export function LivePriceGraph({ points }: { points: GraphPoint[] }) {
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      animated={true}
+      color="#4484B2"
+      enableIndicator={true}
+      indicatorPulsating={true}
+      horizontalPadding={15}
+      verticalPadding={10}
+    />
+  )
+}
+```
+
+The indicator is a dot in the line color with a white ring. `indicatorPulsating` has no effect without `enableIndicator`.
+
+While the user scrubs with the [pan gesture](/docs/guides/pan-gesture), the indicator shrinks away and the pulse stops. Both return when the finger lifts. With `persistSelectedDot`, they stay hidden until the selection clears.
+
+## Give the indicator room
+
+The indicator's white ring has a radius of about 9 dp, and it sits on the last point. The graph leaves room for it only on the sides:
+
+- `horizontalPadding` defaults to `10` when `enableIndicator` is on, so the ring fits at the right edge. If you set `horizontalPadding` yourself, keep it at `10` or more.
+- The pulse grows to a radius of about 29 dp, so it is cut off at the right edge. More `horizontalPadding` shows more of it. The example app uses `15`.
+- `verticalPadding` defaults to the line width, `3` dp. When the last point is the highest or lowest value, the ring is cut off at the top or bottom. Set `verticalPadding` to `10` or more to avoid this.
+
+Padding shrinks the area the line draws in. It doesn't add space around the graph.
+
+## Troubleshooting
+
+- **No indicator shows.** Set `animated={true}` and `enableIndicator={true}`. The indicator appears once the graph has drawn its first line.
+- **The indicator is cut off.** Raise `horizontalPadding` for the sides, or `verticalPadding` for the top and bottom.

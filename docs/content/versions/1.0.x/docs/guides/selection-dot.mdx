@@ -1,0 +1,104 @@
+---
+title: Customize the selection dot
+description: Hide the dot that follows the finger while scrubbing, or draw your own with React Native Skia elements.
+---
+
+The selection dot marks the finger's position on the line while the user scrubs. You can keep the default dot, hide it, or pass your own component.
+
+![A custom selection dot on a price graph](/img/selection-dot.jpeg)
+
+## Before you start
+
+- The dot shows only on an animated graph with the pan gesture: set `animated={true}` and `enablePanGesture={true}`. See [Scrub through points with the pan gesture](/docs/guides/pan-gesture).
+- The dot renders inside the graph's canvas, so a custom dot can't be a React Native `View`. Draw it with `@shopify/react-native-skia` elements.
+
+## The default dot
+
+The default dot is a circle in the line color inside a faint gray halo. `selectionDotShadowColor` has no effect in this version, so draw your own dot to change the halo.
+
+To hide the dot, pass `null`. The pan gesture and its callbacks keep working:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  enablePanGesture={true}
+  SelectionDot={null}
+/>
+```
+
+## Props your dot receives
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `isActive` | `SharedValue<boolean>` | Whether to show the dot. |
+| `color` | `string` | The graph's `color` |
+| `lineThickness` | `number \| undefined` | The graph's line width |
+| `circleX` | `SharedValue<number>` | The dot's x-coordinate in the canvas, in dp |
+| `circleY` | `SharedValue<number>` | The dot's y-coordinate on the line, in dp |
+
+The type is `SelectionDotProps`, exported by `react-native-graph`. The shared values come from `react-native-reanimated`, and you can pass them to element props directly. Animate your own values with `useValue` and `runSpring` from Skia, as below. In 1.0.0 and 1.0.1, `circleX` and `circleY` are Skia values.
+
+## Draw a custom dot
+
+This dot from the example app drops the ring and the shadow for a flat look. It springs its radius between `0` and `5` when `isActive` changes:
+
+```tsx
+import { useCallback } from 'react'
+import { runOnJS, useAnimatedReaction } from 'react-native-reanimated'
+import { Circle, runSpring, useValue } from '@shopify/react-native-skia'
+import type { SelectionDotProps } from 'react-native-graph'
+
+export function FlatSelectionDot({
+  isActive,
+  color,
+  circleX,
+  circleY,
+}: SelectionDotProps) {
+  const radius = useValue(0)
+
+  const setIsActive = useCallback(
+    (active: boolean) => {
+      runSpring(radius, active ? 5 : 0, {
+        mass: 1,
+        stiffness: 1000,
+        damping: 50,
+        velocity: 0,
+      })
+    },
+    [radius]
+  )
+
+  useAnimatedReaction(
+    () => isActive.value,
+    (active) => {
+      runOnJS(setIsActive)(active)
+    },
+    [isActive, setIsActive]
+  )
+
+  return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
+}
+```
+
+Pass the component, not an element:
+
+```tsx
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  enablePanGesture={true}
+  SelectionDot={FlatSelectionDot}
+/>
+```
+
+## Troubleshooting
+
+- **No dot appears.** Check `animated={true}` and `enablePanGesture={true}`, and that the user holds long enough to start scrubbing.
+- **The dot is cut off at the first or last point.** Set `horizontalPadding` to at least the dot's radius.
+
+See the [API reference](/api) for the exported types.
