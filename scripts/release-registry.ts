@@ -32,15 +32,23 @@ export async function distributionTag(version: string): Promise<string> {
     return name;
   }
   for (const name of releasePackages) {
-    const latest = await registry(`${name}/latest`, true);
-    if (
-      typeof latest?.version === 'string' &&
-      compareVersions(latest.version, version) > 0
-    ) {
+    const latest = await channelVersion(name, 'latest');
+    if (latest && compareVersions(latest, version) > 0)
       return `maintenance-${major}.${minor}`;
-    }
   }
   return 'latest';
+}
+
+/** Read the version an npm channel serves.
+ * @returns Undefined when the package has no such channel.
+ * @throws On unavailable or malformed npm registry metadata.
+ */
+export async function channelVersion(
+  name: string,
+  tag: string
+): Promise<string | undefined> {
+  const metadata = await registry(`${name}/${tag}`, true);
+  return typeof metadata?.version === 'string' ? metadata.version : undefined;
 }
 
 /** Check whether a package's latest npm tag points to a stable version.
@@ -49,11 +57,9 @@ export async function distributionTag(version: string): Promise<string> {
  * @throws On unavailable or malformed npm registry metadata.
  */
 export async function hasStableRelease(name: string): Promise<boolean> {
-  const latest = await registry(`${name}/latest`, true);
+  const latest = await channelVersion(name, 'latest');
   return (
-    typeof latest?.version === 'string' &&
-    latest.version !== '0.0.0' &&
-    !prereleaseIdentifiers(latest.version).length
+    !!latest && latest !== '0.0.0' && !prereleaseIdentifiers(latest).length
   );
 }
 

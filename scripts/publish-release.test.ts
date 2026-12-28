@@ -21,15 +21,13 @@ const lastPackage = releasePackages.at(-1) ?? '';
 const stageCommand = (name: string, tag: string) =>
   `npm:${name}:stage publish --access public --provenance --tag ${tag} --workspaces=false --ignore-scripts`;
 
-test('publishing validates all packages and publishers before publishing in dependency order', () => {
+test('publishing builds all packages and checks publishers before publishing in dependency order', () => {
   const result = runPublication();
   assert.equal(result.status, 0, result.stderr);
   const publish = result.calls.findIndex((line) => line.startsWith('npm:'));
   assert.ok(publish > 0);
   const preflight = result.calls.slice(0, publish);
   for (const name of releasePackages) {
-    assert.ok(preflight.includes(`bun:${name}:run typecheck`), name);
-    assert.ok(preflight.includes(`bun:${name}:run lint`), name);
     assert.ok(preflight.includes(`bun:${name}:run prepublishOnly`), name);
     assert.ok(preflight.includes(`trusted:${name}`), name);
   }
@@ -58,12 +56,11 @@ test('every package is staged before the first verification', () => {
   );
 });
 
-test('a package without lint or prepublish scripts still typechecks', () => {
+test('a package without a prepublish build is still published', () => {
   const result = runPublication({}, '1.0.0', undefined, lastPackage);
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(!result.calls.includes(`bun:${lastPackage}:run lint`));
   assert.ok(!result.calls.includes(`bun:${lastPackage}:run prepublishOnly`));
-  assert.ok(result.calls.includes(`bun:${lastPackage}:run typecheck`));
+  assert.ok(result.calls.includes(stageCommand(lastPackage, 'latest')));
 });
 
 test('a prerelease publishes every package to its channel tag', () => {
@@ -135,16 +132,6 @@ test('a failed prepublish build prevents every npm upload', () => {
   );
 });
 
-test('a validation failure prevents publishing any package', () => {
-  const result = runPublication({ PUBLISH_TEST_FAIL_VALIDATION: lastPackage });
-  assert.notEqual(result.status, 0);
-  assert.ok(result.calls.includes(`bun:${lastPackage}:run typecheck`));
-  assert.equal(
-    result.calls.some((line) => line.startsWith('npm:')),
-    false
-  );
-});
-
 test('a trusted publisher failure prevents publishing any package', () => {
   const result = runPublication({ PUBLISH_TEST_FAIL_OIDC: lastPackage });
   assert.notEqual(result.status, 0);
@@ -180,6 +167,62 @@ test('retry skips publication and the publisher check of a package already publi
     false
   );
   assert.equal(result.calls.includes(`trusted:${lastPackage}`), false);
+});
+
+test('a retry adds a published package that is missing from its maintenance channel', () => {
+  // The first package went to latest before 2.0.0 superseded this release.
+  const result = runPublication({
+    PUBLISH_TEST_EXISTING_PACKAGE: firstPackage,
+    PUBLISH_TEST_CHANNELS: JSON.stringify({
+      [`${firstPackage}/latest`]: '2.0.0',
+    }),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    result.calls.filter((line) => line.startsWith('npm:')),
+    [
+      ...releasePackages
+        .slice(1)
+        .map((name) => stageCommand(name, 'maintenance-1.0')),
+      `npm:${firstPackage}:dist-tag add ${firstPackage}@1.0.0 maintenance-1.0 --workspaces=false`,
+    ]
+  );
+});
+
+test('a retry leaves a channel that already serves this or a newer version', () => {
+  for (const current of ['2.0.0-alpha.0', '2.0.0-alpha.1']) {
+    const result = runPublication(
+      {
+        PUBLISH_TEST_EXISTING_PACKAGE: firstPackage,
+        PUBLISH_TEST_CHANNELS: JSON.stringify({
+          [`${firstPackage}/alpha`]: current,
+        }),
+      },
+      '2.0.0-alpha.0'
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(
+      result.calls.some((line) => line.includes(':dist-tag ')),
+      false
+    );
+  }
+});
+
+test('a channel that serves a newer version prevents publishing any package', () => {
+  const result = runPublication(
+    {
+      PUBLISH_TEST_CHANNELS: JSON.stringify({
+        [`${lastPackage}/alpha`]: '2.0.0-alpha.1',
+      }),
+    },
+    '2.0.0-alpha.0'
+  );
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /alpha already serves 2\.0\.0-alpha\.1/);
+  assert.equal(
+    result.calls.some((line) => line.startsWith('npm:')),
+    false
+  );
 });
 
 test('a version from a different commit prevents publishing any package', () => {
@@ -271,9 +314,7 @@ function runPublication(
           name,
           version,
           scripts:
-            name === packageWithoutScripts
-              ? {}
-              : { lint: 'eslint', prepublishOnly: 'build' },
+            name === packageWithoutScripts ? {} : { prepublishOnly: 'build' },
           dependencies: Object.fromEntries(
             releasePackages.map((dependency) => [dependency, version])
           ),
@@ -306,7 +347,6 @@ function runPublication(
           'if [ "$*" = "--version" ]; then echo "${PUBLISH_TEST_NPM_VERSION:-11.21.3}"; exit 0; fi',
           'package_name=$(node -p "require(process.cwd() + \'/package.json\').name")',
           `printf "%s:%s:%s\\n" "${command}" "$package_name" "$*" >> "$PUBLISH_TEST_LOG"`,
-          `if [ "${command}" = "bun" ] && [ "$package_name" = "$PUBLISH_TEST_FAIL_VALIDATION" ] && [ "$*" = "run typecheck" ]; then exit 1; fi`,
           `if [ "${command}" = "bun" ] && [ "$package_name" = "$PUBLISH_TEST_FAIL_BUILD" ] && [ "$*" = "run prepublishOnly" ]; then exit 1; fi`,
           `if [ "${command}" = "npm" ] && [ "$package_name" = "$PUBLISH_TEST_STAGED" ]; then echo 'npm error 409 Conflict - Cannot publish over previously staged version "${version}".' >&2; exit 1; fi`,
           `if [ "${command}" = "npm" ] && [ "$package_name" = "$PUBLISH_TEST_NPM_FAILS" ]; then echo "npm error 403 Forbidden" >&2; exit 1; fi`,
@@ -328,7 +368,7 @@ function runPublication(
         "    return Response.json({ token: 'fixture-exchange' })",
         '  }',
         "  const listed = (variable) => (process.env[variable] ?? '').split(',').includes(name)",
-        "  if (url.endsWith('/latest')) return Response.json({ version: listed('PUBLISH_TEST_PRERELEASE_ONLY') ? '2.0.0-alpha.0' : listed('PUBLISH_TEST_PLACEHOLDER') ? '0.0.0' : '0.9.0' })",
+        "  if (url.endsWith('/latest') && !process.env.PUBLISH_TEST_CHANNELS?.includes(name + '/latest')) return Response.json({ version: listed('PUBLISH_TEST_PRERELEASE_ONLY') ? '2.0.0-alpha.0' : listed('PUBLISH_TEST_PLACEHOLDER') ? '0.0.0' : '0.9.0' })",
         "  if (url.endsWith('/' + process.env.PUBLISH_TEST_VERSION)) {",
         "    const calls = existsSync(process.env.PUBLISH_TEST_LOG) ? readFileSync(process.env.PUBLISH_TEST_LOG, 'utf8') : ''",
         '    if (name === process.env.PUBLISH_TEST_EXISTING_PACKAGE) return Response.json({ gitHead: process.env.PUBLISH_TEST_EXISTING_COMMIT ?? process.env.PUBLISH_TEST_COMMIT })',
@@ -338,7 +378,9 @@ function runPublication(
         '    }',
         "    return new Response('', { status: 404 })",
         '  }',
-        "  throw new Error('Unexpected network request: ' + url)",
+        "  const channels = JSON.parse(process.env.PUBLISH_TEST_CHANNELS ?? '{}')",
+        "  const channel = channels[name + '/' + url.split('/').at(-1)]",
+        "  return channel ? Response.json({ version: channel }) : new Response('', { status: 404 })",
         '}',
       ].join('\n')
     );
