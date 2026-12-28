@@ -1,18 +1,18 @@
 {
   "name": "nitro-ui-graph",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "📈 Beautiful, high-performance line graphs for NitroUI",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "url": "git+https://github.com/margelo/graph.git",
     "directory": "packages/nitro-ui-graph"
   },
   "author": "Christoph Pader",
   "bugs": {
-    "url": "https://github.com/margelo/react-native-graph/issues"
+    "url": "https://github.com/margelo/graph/issues"
   },
-  "homepage": "https://github.com/margelo/react-native-graph/tree/main/packages/nitro-ui-graph#readme",
+  "homepage": "https://graph.margelo.com",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
@@ -32,11 +32,11 @@
     "typecheck": "bun --cwd ../../examples/nitro-ui run typecheck"
   },
   "dependencies": {
-    "nitro-ui-graph-tgfx": "1.6.0"
+    "nitro-ui-graph-tgfx": "2.0.0"
   },
   "peerDependencies": {
-    "nitro-ui-core": ">=0.6.1",
-    "nitro-ui-tgfx": ">=0.5.0",
+    "nitro-ui-core": ">=0.8.0",
+    "nitro-ui-tgfx": ">=0.6.0",
     "react": ">=19.2.0"
   }
 }

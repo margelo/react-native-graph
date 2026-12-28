@@ -1,6 +1,6 @@
 {
   "name": "react-native-graph",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "📈 Beautiful, high-performance Graphs and Charts for React Native",
   "main": "./lib/module/index.js",
   "types": "./src/index.ts",
@@ -47,20 +47,20 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "url": "git+https://github.com/margelo/graph.git",
     "directory": "packages/react-native-graph"
   },
   "author": "Marc Rousavy <me@mrousavy.com> (https://github.com/mrousavy)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/margelo/react-native-graph/issues"
+    "url": "https://github.com/margelo/graph/issues"
   },
-  "homepage": "https://github.com/margelo/react-native-graph#readme",
+  "homepage": "https://graph.margelo.com",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "react-native-graph-skia": "1.6.0"
+    "react-native-graph-skia": "2.0.0"
   },
   "react-native-builder-bob": {
     "source": "src",

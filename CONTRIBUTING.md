@@ -94,7 +94,15 @@ Remember to add tests for your change if possible. Run the unit tests by:
 bun run test
 ```
 
+### Documentation
 
+The documentation site lives in [`docs/`](docs/), a Next.js and Fumadocs app in the root workspace. Its pages are MDX files in `docs/content/docs/`. Start the site locally with:
+
+```sh
+bun docs dev
+```
+
+CI typechecks and builds the site. Run the same checks locally with `bun docs typecheck` and `bun docs build`. See the [documentation README](docs/README.md) for editions and deployment.
 
 ### Publishing to npm
 
@@ -107,7 +115,7 @@ The workspace and every published package share one version. After the release c
 
 All packages publish to one npm channel. A prerelease publishes to a channel named after its prerelease identifiers without the trailing number, so `2.0.0-beta.1` publishes to `beta`. A version older than any package's `latest` publishes to `maintenance-MAJOR.MINOR`. A package without a stable release, or with only the 0.0.0 placeholder that reserved its name, publishes a prerelease to `latest` first, because npm shows a package page README only from that channel, and then gets the channel tag too.
 
-Each published package needs a trusted publisher on npmjs.com for `margelo/react-native-graph`, workflow `release.yml`, with no environment. A package that publishes prereleases to `latest` first also needs "Allow npm dist-tag" on its trusted publisher. No npm token is needed.
+Each published package needs a trusted publisher on npmjs.com for `margelo/graph`, workflow `release.yml`, with no environment. A package that publishes prereleases to `latest` first also needs "Allow npm dist-tag" on its trusted publisher. No npm token is needed.
 
 If a run stops after the tag exists, for example because nobody approved a staged version in time, run the Release workflow again with `release_tag` set to that tag. The rerun skips packages already published from that commit, and refuses a version published from another commit.
 
@@ -146,4 +154,4 @@ behavior is intentional, explain why in the review thread.
 
 Comment `@coderabbitai review` to request an incremental review after a push or
 to start a review on an existing PR. The repository's
-[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to react-native-graph.
+[CodeRabbit configuration](./.coderabbit.yaml) lists the checks specific to graph.

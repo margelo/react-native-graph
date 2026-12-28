@@ -134,3 +134,23 @@ jobs:
       - name: Typecheck the example and the NitroUI packages
         working-directory: examples/nitro-ui
         run: bun run typecheck
+
+  docs:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Typecheck and build the documentation site
+        if: ${{ !inputs.resume || hashFiles('docs/package.json') != '' }}
+        run: |
+          bun docs typecheck
+          bun docs build

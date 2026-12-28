@@ -1,26 +1,20 @@
 <a href="https://margelo.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./img/bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./img/bg-light.png" />
-    <img alt="Nitro Modules" src="./img/bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="graph" src="./.github/assets/banner-light.png" />
   </picture>
 </a>
 
-<div align="center">
+<br />
 
-  <h1>
-    📈 <br/>
-    react-native-graph <br/> <br/>
-    <img src="./img/demo.gif" align="center" height="130">
-  </h1>
+Beautiful, high-performance Graphs/Charts for React Native.
 
-<b>Beautiful, high-performance Graphs/Charts for React Native.</b>
-
-</div>
+<img src="./img/demo.gif" height="130" />
 
 ## About
 
-**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia". It's used in the [Bamboo app](https://bambooassets.com) to power thousands of token graphs every day.
+**graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
 
 - 🏎️ Faster and smoother than react-native-svg graphs
 - ⚡️ Native path interpolation in Skia
@@ -30,16 +24,25 @@
 - 💰 Made for crypto apps and Wallets
 - ❌ Does not block navigation, press or scroll animations
 
+## Documentation
+
+Read the documentation at [graph.margelo.com](https://graph.margelo.com). It covers installation, a first graph, guides for each feature, and an API reference.
+
+| Version | Documentation |
+| --- | --- |
+| 2.0, the latest stable release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
+| 1.6 | [graph.margelo.com/docs/1.6.x](https://graph.margelo.com/docs/1.6.x) |
+
 ## Installation
 
 <pre>
 yarn add <b>react-native-graph</b>
-yarn add <a href="https://github.com/Shopify/react-native-skia">@shopify/react-native-skia</a>
+yarn add <a href="https://github.com/wcandillon/react-native-skia">@shopify/react-native-skia</a>
 yarn add <a href="https://github.com/software-mansion/react-native-gesture-handler">react-native-gesture-handler</a>
 yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a>
 </pre>
 
-react-native-graph needs these peer dependencies:
+`react-native-graph` needs these peer dependencies:
 
 | Package                        | Supported versions   |
 | ------------------------------ | -------------------- |
@@ -47,14 +50,14 @@ react-native-graph needs these peer dependencies:
 | `react-native-gesture-handler` | 2.5.0 or later       |
 | `react-native-reanimated`      | 3 or 4               |
 
-react-native-graph imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
+`react-native-graph` imports `@shopify/react-native-skia`. Skia 2.15 and later is published under the new name `react-native-skia`, which this version does not import, so install `@shopify/react-native-skia`. Its last release is 2.14.
 
 ### Reanimated 3 or 4
 
 - **Reanimated 4** requires the New Architecture and [react-native-worklets](https://github.com/software-mansion/react-native-reanimated/tree/main/packages/react-native-worklets). Install the Worklets version that your Reanimated version lists, and add `react-native-worklets/plugin` to your Babel config.
 - **Reanimated 3** does not use react-native-worklets. Add `react-native-reanimated/plugin` to your Babel config.
 
-react-native-graph does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
+`react-native-graph` does not import react-native-worklets itself. Pick a Reanimated version that your Skia version supports, and follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) for the rest of the setup.
 
 ### Gesture Handler root view
 
@@ -86,7 +89,7 @@ The [Expo example](./examples/react-native/) also draws with the tgfx renderer, 
 
 ### Choosing a renderer
 
-`react-native-graph` draws with [Skia](https://github.com/Shopify/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
+`react-native-graph` draws with [Skia](https://github.com/wcandillon/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
 
 ```tsx
 import { LineGraph } from 'react-native-graph-tgfx';
@@ -197,7 +200,7 @@ interface GraphGridLines {
 
 Whether to animate between data changes. Defaults to `false` when omitted.
 
-Animations run using the [Skia animation system](https://shopify.github.io/react-native-skia/docs/animations/animations), with path interpolation handled on the UI thread.
+Animations run using the [Skia animation system](https://wcandillon.github.io/react-native-skia/docs/animations/animations/), with path interpolation handled on the UI thread.
 
 If `animated` is `false`, the graph uses a lightweight static renderer. This is useful when displaying many graphs in a list.
 
@@ -468,21 +471,13 @@ Pass the same `points` and `range` as the graph, the canvas height from `onLayou
 
 The result is where the graph places the data point. The drawn line is smoothed, so it can pass slightly above or below that coordinate, especially at sharp peaks.
 
-## Sponsor
-
-<img src="./img/pinkpanda.png" align="right" height="50">
-
-**react-native-graph** is sponsored by [Pink Panda](https://pinkpanda.io).
-
-Download the Pink Panda mobile app to see react-native-graph in action!
-
 ## Community Discord
 
-[Join the Margelo Community Discord](https://discord.gg/6CSHz2qAvA) to chat about react-native-graph or other Margelo libraries.
+[Join the Margelo Community Discord](https://discord.gg/6CSHz2qAvA) to chat about graph or other Margelo libraries.
 
 ## Adopting at scale
 
-react-native-graph was built at Margelo, an elite app development agency. For enterprise support or other business inquiries, contact us at <a href="mailto:hello@margelo.com?subject=Adopting react-native-graph at scale">hello@margelo.com</a>!
+graph was built at Margelo, an elite app development agency. For enterprise support or other business inquiries, contact us at <a href="mailto:hello@margelo.com?subject=Adopting graph at scale">hello@margelo.com</a>!
 
 ## Thanks
 

@@ -9,6 +9,8 @@ export interface GraphProps {
   /**
    * Range of the graph's x and y-axis. The range must be greater
    * than the range given by the points.
+   *
+   * @default Inferred from `points`
    */
   range?: GraphRange;
   /**
@@ -41,6 +43,7 @@ export interface GraphProps {
   tickMarks?: Date[];
 }
 
+/** Grid lines behind the graph line. */
 export interface GraphGridLines {
   /**
    * Number of horizontal lines, evenly spaced inside the plot area.
@@ -57,15 +60,20 @@ export interface GraphGridLines {
    */
   vertical?: number;
   /**
+   * Color of every grid line
+   *
    * @default 'rgba(128, 128, 128, 0.3)'
    */
   color?: string;
   /**
+   * Width of every grid line
+   *
    * @default 1
    */
   thickness?: number;
 }
 
+/** How a static graph connects its points. */
 export type GraphCurve = 'bezier' | 'linear';
 
 /** Props only the static graph takes, whatever renderer draws it. */
@@ -90,11 +98,15 @@ export interface LineGraphSeries {
    */
   color: string;
   /**
-   * The width of this line. Defaults to the graph's `lineThickness`.
+   * The width of this line
+   *
+   * @default The graph's `lineThickness`
    */
   lineThickness?: number;
   /**
    * Enable the Fade-In Gradient Effect at the beginning of this line
+   *
+   * @default false
    */
   enableFadeInMask?: boolean;
 }
@@ -109,6 +121,8 @@ export interface MultiGraphProps {
   /**
    * Range of the graph's x and y-axis, shared by every series. Overrides the
    * bounds computed from the series.
+   *
+   * @default Inferred from `series`
    */
   range?: GraphRange;
   /**
@@ -130,6 +144,8 @@ export interface MultiGraphProps {
 export interface AnimatedGraphProps {
   /**
    * Whether to enable Graph scrubbing/pan gesture.
+   *
+   * @default false
    */
   enablePanGesture?: boolean;
   /**
@@ -141,22 +157,32 @@ export interface AnimatedGraphProps {
   selectionDotShadowColor?: string;
   /**
    * Horizontal padding applied to graph, so the pan gesture dot doesn't get cut off horizontally
+   *
+   * @default `10` with `enableIndicator`, otherwise `0`
    */
   horizontalPadding?: number;
   /**
    * Vertical padding applied to graph, so the pan gesture dot doesn't get cut off vertically
+   *
+   * @default The value of `lineThickness`
    */
   verticalPadding?: number;
   /**
    * Enables an indicator which is displayed at the end of the graph
+   *
+   * @default false
    */
   enableIndicator?: boolean;
   /**
-   * Let's the indicator pulsate
+   * Lets the indicator pulsate
+   *
+   * @default false
    */
   indicatorPulsating?: boolean;
   /**
-   * Delay after which the pan gesture starts
+   * Delay in milliseconds after which the pan gesture starts
+   *
+   * @default 300
    */
   panGestureDelay?: number;
   /**

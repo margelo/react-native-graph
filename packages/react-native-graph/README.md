@@ -1,26 +1,20 @@
 <a href="https://margelo.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-light.png" />
-    <img alt="Nitro Modules" src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.png" />
+    <img alt="react-native-graph" src="./.github/assets/banner-light.png" />
   </picture>
 </a>
 
-<div align="center">
+# react-native-graph
 
-  <h1>
-    📈 <br/>
-    react-native-graph <br/> <br/>
-    <img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/demo.gif" align="center" height="130">
-  </h1>
+Beautiful, high-performance Graphs/Charts for React Native.
 
-<b>Beautiful, high-performance Graphs/Charts for React Native.</b>
-
-</div>
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/demo.gif" height="130" />
 
 ## About
 
-**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia". It's used in the [Bamboo app](https://bambooassets.com) to power thousands of token graphs every day.
+**react-native-graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
 
 - 🏎️ Faster and smoother than react-native-svg graphs
 - ⚡️ Native path interpolation in Skia
@@ -30,11 +24,20 @@
 - 💰 Made for crypto apps and Wallets
 - ❌ Does not block navigation, press or scroll animations
 
+## Documentation
+
+Read the documentation at [graph.margelo.com](https://graph.margelo.com). It covers installation, a first graph, guides for each feature, and an API reference.
+
+| Version | Documentation |
+| --- | --- |
+| 2.0, the latest stable release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
+| 1.6 | [graph.margelo.com/docs/1.6.x](https://graph.margelo.com/docs/1.6.x) |
+
 ## Installation
 
 <pre>
 yarn add <b>react-native-graph</b>
-yarn add <a href="https://github.com/Shopify/react-native-skia">@shopify/react-native-skia</a>
+yarn add <a href="https://github.com/wcandillon/react-native-skia">@shopify/react-native-skia</a>
 yarn add <a href="https://github.com/software-mansion/react-native-gesture-handler">react-native-gesture-handler</a>
 yarn add <a href="https://github.com/software-mansion/react-native-reanimated">react-native-reanimated</a>
 </pre>
@@ -82,11 +85,11 @@ npx expo install react-native-graph @shopify/react-native-skia react-native-gest
 
 Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. `react-native-graph` works in Expo Go with Expo SDK 57.
 
-The [Expo example](https://github.com/margelo/react-native-graph/tree/main/examples/react-native) also draws with the tgfx renderer, a native module that Expo Go doesn't include, so it runs as a development build: start it with `expo run:ios` or `expo run:android` from `examples/react-native`.
+The [Expo example](https://github.com/margelo/graph/tree/main/examples/react-native) also draws with the tgfx renderer, a native module that Expo Go doesn't include, so it runs as a development build: start it with `expo run:ios` or `expo run:android` from `examples/react-native`.
 
 ### Choosing a renderer
 
-`react-native-graph` draws with [Skia](https://github.com/Shopify/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
+`react-native-graph` draws with [Skia](https://github.com/wcandillon/react-native-skia) through the [`react-native-graph-skia`](https://www.npmjs.com/package/react-native-graph-skia) adapter, which it re-exports. [`react-native-graph-tgfx`](https://www.npmjs.com/package/react-native-graph-tgfx) draws the same graph with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead, with the same props:
 
 ```tsx
 import { LineGraph } from 'react-native-graph-tgfx';
@@ -193,11 +196,11 @@ interface GraphGridLines {
 
 ### `animated`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/change.gif" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/change.gif" align="right" height="250" />
 
 Whether to animate between data changes. Defaults to `false` when omitted.
 
-Animations run using the [Skia animation system](https://shopify.github.io/react-native-skia/docs/animations/animations), with path interpolation handled on the UI thread.
+Animations run using the [Skia animation system](https://wcandillon.github.io/react-native-skia/docs/animations/animations/), with path interpolation handled on the UI thread.
 
 If `animated` is `false`, the graph uses a lightweight static renderer. This is useful when displaying many graphs in a list.
 
@@ -221,7 +224,7 @@ How the static graph connects adjacent points. Defaults to `'bezier'`. Set it to
 
 ### `enablePanGesture`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/pan.gif" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/pan.gif" align="right" height="250" />
 
 Whether to enable the pan gesture. Defaults to `false`.
 
@@ -312,7 +315,7 @@ Draws the line as a horizontal gradient. `color` stays required for the selectio
 
 ### `TopAxisLabel` / `BottomAxisLabel`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/label.png" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/label.png" align="right" height="250" />
 
 Renders labels above or below the graph. Both props default to `undefined`, so no labels are rendered.
 
@@ -344,7 +347,7 @@ function PriceGraph() {
 
 ### `range`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/range.png" align="right" height="150" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/range.png" align="right" height="150" />
 
 Defines the visible range of the graph canvas. It defaults to `undefined`, which infers both axes from `points`.
 
@@ -397,7 +400,7 @@ Draws short tick marks along the bottom edge of the graph at the dates you pass.
 
 ### `SelectionDot`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/selection-dot.jpeg" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/selection-dot.jpeg" align="right" height="250" />
 
 Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `null` to hide it.
 
@@ -426,7 +429,7 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](https://github.com/margelo/react-native-graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](https://github.com/margelo/graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Multiple lines
 
@@ -467,14 +470,6 @@ const maxY = getYForValue({
 Pass the same `points` and `range` as the graph, the canvas height from `onLayout`, and the graph's `verticalPadding`, which defaults to `lineThickness`. The height is rounded to whole points, as the graph rounds the height it measures. For the point at an index, pass `points[index].value`. The canvas does not include the rows for `TopAxisLabel` and `BottomAxisLabel`.
 
 The result is where the graph places the data point. The drawn line is smoothed, so it can pass slightly above or below that coordinate, especially at sharp peaks.
-
-## Sponsor
-
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/pinkpanda.png" align="right" height="50">
-
-**react-native-graph** is sponsored by [Pink Panda](https://pinkpanda.io).
-
-Download the Pink Panda mobile app to see react-native-graph in action!
 
 ## Community Discord
 

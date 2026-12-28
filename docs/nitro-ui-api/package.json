@@ -1,0 +1,15 @@
+{
+  "name": "nitro-ui-graph",
+  "private": true,
+  "typedocOptions": {
+    "entryPoints": [
+      "../../packages/nitro-ui-graph-tgfx/src/index.ts"
+    ],
+    "tsconfig": "./tsconfig.json",
+    "skipErrorChecking": true,
+    "intentionallyNotExported": [
+      "\"nitro-ui-tgfx\".LayoutStyleProps",
+      "\"nitro-ui-tgfx\".SharedStyleProps"
+    ]
+  }
+}

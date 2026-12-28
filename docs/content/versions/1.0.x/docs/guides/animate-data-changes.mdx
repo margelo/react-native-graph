@@ -1,0 +1,69 @@
+---
+title: Animate data changes
+description: Animate the line to new points with animated, and keep the animation smooth with live data.
+---
+
+With `animated`, the line moves from its current shape to the shape of the new `points`. If you set `gradientFillColors`, the fill moves with it.
+
+![A graph morphing between two sets of points](/img/change.gif)
+
+## Switch between point sets
+
+Pass the new array to `points`. This graph shows this week's or last week's prices:
+
+```tsx
+import { LineGraph, type GraphPoint } from 'react-native-graph'
+
+type WeeklyPriceGraphProps = {
+  thisWeek: GraphPoint[]
+  lastWeek: GraphPoint[]
+  showLastWeek: boolean
+}
+
+export function WeeklyPriceGraph({
+  thisWeek,
+  lastWeek,
+  showLastWeek,
+}: WeeklyPriceGraphProps) {
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={showLastWeek ? lastWeek : thisWeek}
+      color="#4484B2"
+      animated
+    />
+  )
+}
+```
+
+## Morph or jump
+
+The line morphs from one shape to the other when both draw the same number of points. Otherwise, the line jumps to its new shape.
+
+To get a morph:
+
+- **For live data,** drop the oldest point for each new one, so the number of points stays the same.
+- **When you switch time frames,** pass the same number of points for each one, for example 50 points for a day and 50 for a month.
+- **With many points or uneven dates,** the graph leaves some points out, so two equally long lists can draw a different number of points. Pass fewer points than half the graph's width in dp (the unit layout sizes use), and space their dates evenly.
+
+## Keep the points array stable
+
+A new `points` array restarts the animation, even when it has the same content. Build it once per data change, not on every render:
+
+```tsx
+const points = useMemo(
+  () =>
+    samples.map((sample) => ({
+      date: new Date(sample.timestamp),
+      value: sample.price,
+    })),
+  [samples],
+)
+```
+
+The same applies to `range`.
+
+## Troubleshooting
+
+- **The line jumps instead of morphing.** The old and the new line draw a different number of points. See [Morph or jump](#morph-or-jump).
+- **The animation never settles.** `points` or `range` is a new object on every render. Keep them in state or in `useMemo`.

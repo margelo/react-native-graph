@@ -1,0 +1,86 @@
+---
+title: Set a custom range
+description: Fix the time frame or the value scale of the graph with range, for either axis alone or both.
+---
+
+By default, your points fill the graph from edge to edge. With `range`, you fix the dates or the values the graph shows instead. A trading day then keeps its full width while prices come in, and a percentage always spans 0 to 100.
+
+![A graph that covers only part of its fixed time frame](/img/range.png)
+
+## The shape of a range
+
+```ts
+interface GraphRange {
+  x?: { min: Date; max: Date }
+  y?: { min: number; max: number }
+}
+```
+
+Set `x`, `y`, or both. The graph infers an axis you leave out from `points`. `react-native-graph` 1.4 doesn't export this type, so derive it from the props:
+
+```ts
+import type { LineGraphProps } from 'react-native-graph'
+
+type GraphRange = NonNullable<LineGraphProps['range']>
+```
+
+## Fix a time frame
+
+This graph always spans one trading session, from 13:30 to 20:00 UTC. Until the session ends, the line stops at the latest price and the rest of the graph stays empty:
+
+```tsx
+import {
+  LineGraph,
+  type GraphPoint,
+  type LineGraphProps,
+} from 'react-native-graph'
+
+const TRADING_SESSION: LineGraphProps['range'] = {
+  x: {
+    min: new Date('2026-08-28T13:30:00Z'),
+    max: new Date('2026-08-28T20:00:00Z'),
+  },
+}
+
+export function IntradayGraph({ points }: { points: GraphPoint[] }) {
+  return (
+    <LineGraph
+      style={{ height: 200 }}
+      points={points}
+      color="#4484B2"
+      range={TRADING_SESSION}
+    />
+  )
+}
+```
+
+## Fix a value scale
+
+A portfolio's share of stocks is always between 0 and 100 percent. A fixed `y` range keeps a small move small instead of stretching it to the full height:
+
+```tsx
+const PERCENT: LineGraphProps['range'] = { y: { min: 0, max: 100 } }
+```
+
+```tsx
+<LineGraph
+  points={stockShareHistory}
+  color="#4484B2"
+  range={PERCENT}
+/>
+```
+
+Define the range as a constant, or build it with `useMemo` when it depends on your data. On an animated graph, a new object restarts the animation.
+
+## Points outside the range
+
+- **Outside `x`.** The graph doesn't draw the point, and the user can't select it.
+- **Outside `y`.** The graph draws the point, but its edge cuts the line off there. Choose a `y` range that covers your values.
+- **No point inside `x`.** The static graph draws nothing. The animated graph keeps the line it showed before.
+
+## Troubleshooting
+
+- **Part of the line is cut off at the top or bottom.** Some values lie outside `y`. Widen the `y` range.
+- **A flat line doesn't show.** All points have the same value. Set a `y` range around it.
+- **Old points disappear.** Their dates are before `x.min`.
+- **The graph is empty.** No point's date lies between `x.min` and `x.max`. A common cause is a Unix timestamp in seconds passed to `new Date()`, which expects milliseconds.

@@ -1,0 +1,93 @@
+---
+title: Style the line
+description: Change the line's width, color it with a gradient, draw straight segments, and fade in its start.
+---
+
+## Color and width
+
+`color` is required and sets the line's color. `lineThickness` sets its width, `3` by default.
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  lineThickness={2}
+/>
+```
+
+## Color the line with a gradient
+
+`lineColors` draws the line as a horizontal gradient, from the first color on the left to the last on the right:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#6a7ee7"
+  lineColors={['#e7716a', '#6a7ee7', '#6ae7a8']}
+/>
+```
+
+`color` stays required. Other parts of the graph, such as [tick marks](/docs/guides/grid-lines), use it.
+
+## Draw straight segments
+
+By default, the graph draws a smooth curve that rounds off peaks. Set `curve="linear"` to connect the points with straight segments, so every value stays on the line:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  curve="linear"
+/>
+```
+
+With `curve="linear"`, the graph draws every point, so `checkExactPoints` has no effect.
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    `curve` works on the static graph. TypeScript rejects it together with `animated`.
+  </Tab>
+  <Tab value="NitroUI">
+    `curve` works on static and animated graphs.
+  </Tab>
+</Tabs>
+
+## Fade in the start of the line
+
+`enableFadeInMask` fades the line in from the left, across the first 15% of the graph's width.
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    Set it on `LineGraph`, or on a line of a [`MultiLineGraph`](/docs/guides/multiple-lines):
+
+    ```tsx
+    <LineGraph
+      style={{ height: 200 }}
+      points={priceHistory}
+      color="#4484B2"
+      enableFadeInMask
+    />
+    ```
+  </Tab>
+  <Tab value="NitroUI">
+    Set it on a line of a [`MultiLineGraph`](/docs/guides/multiple-lines). `LineGraph` doesn't take it.
+
+    ```tsx
+    <MultiLineGraph
+      width={360}
+      height={200}
+      series={[
+        { points: priceHistory, color: '#4484B2', enableFadeInMask: true },
+      ]}
+    />
+    ```
+  </Tab>
+</Tabs>
