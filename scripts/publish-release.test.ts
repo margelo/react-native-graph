@@ -92,7 +92,7 @@ test('the library names this repository and its directory', () => {
   const original = process.cwd();
   try {
     process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-    validateRepositoryMetadata('margelo/react-native-graph');
+    validateRepositoryMetadata('margelo/graph');
   } finally {
     process.chdir(original);
   }
@@ -103,7 +103,7 @@ test('a library without repository metadata prevents the upload', () => {
   assert.notEqual(result.status, 0);
   assert.match(
     result.stderr,
-    /Error: react-native-graph: repository must have url git\+https:\/\/github\.com\/margelo\/react-native-graph\.git/
+    /Error: react-native-graph: repository must have url git\+https:\/\/github\.com\/margelo\/graph\.git/
   );
   assert.deepEqual(result.calls, []);
 });
@@ -133,7 +133,7 @@ function runPublication(
         repository: hasRepository
           ? {
               type: 'git',
-              url: 'git+https://github.com/margelo/react-native-graph.git',
+              url: 'git+https://github.com/margelo/graph.git',
               directory: 'package',
             }
           : undefined,
@@ -196,7 +196,7 @@ function runPublication(
           ...process.env,
           ...extraEnv,
           PATH: bin + ':' + process.env.PATH,
-          GITHUB_REPOSITORY: 'margelo/react-native-graph',
+          GITHUB_REPOSITORY: 'margelo/graph',
           PUBLISH_TEST_LOG: log,
           PUBLISH_TEST_VERSION: version,
           PUBLISH_TEST_COMMIT: git('rev-parse', 'HEAD'),
