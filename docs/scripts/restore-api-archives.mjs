@@ -87,8 +87,11 @@ function checkPage(release, files, path, content) {
   for (const [, href] of content.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (href.startsWith('https://github.com/')) {
       assert.ok(
-        href.startsWith(
-          `https://github.com/margelo/react-native-graph/blob/${release.commit}/${sources}`,
+        // Archives from before the repository rename link to react-native-graph.
+        ['graph', 'react-native-graph'].some((repository) =>
+          href.startsWith(
+            `https://github.com/margelo/${repository}/blob/${release.commit}/${sources}`,
+          ),
         ),
         `Source link not pinned to ${release.commit} in ${path}: ${href}`,
       )

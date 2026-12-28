@@ -8,12 +8,12 @@
 
 # nitro-ui-graph
 
-Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its path math with [`react-native-graph`](https://github.com/margelo/react-native-graph#readme).
+Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its path math with [`react-native-graph`](https://github.com/margelo/graph#readme).
 
 `nitro-ui-graph` draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter, which it re-exports. TGFX is the only renderer for NitroUI so far.
 
 > [!NOTE]
-> This package is in development. `TopAxisLabel` and `BottomAxisLabel` aren't supported: lay out NitroUI views above and below the graph instead. See [#154](https://github.com/margelo/react-native-graph/issues/154).
+> This package is in development. `TopAxisLabel` and `BottomAxisLabel` aren't supported: lay out NitroUI views above and below the graph instead. See [#154](https://github.com/margelo/graph/issues/154).
 
 ## Installation
 
@@ -79,4 +79,4 @@ import { MultiLineGraph } from 'nitro-ui-graph'
 
 The graph fills the space its layout gives it and redraws the line when that changes, for example after a rotation. Give it a `height`, or a `layout` such as `{ flex: 1 }`, because a graph without a height draws nothing. The width follows the parent, unless you set `width`. `layout` applies over both props.
 
-See [`examples/nitro-ui`](https://github.com/margelo/react-native-graph/tree/main/examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/nitro-ui) for installation, a first graph and sizing.
+See [`examples/nitro-ui`](https://github.com/margelo/graph/tree/main/examples/nitro-ui) for a runnable app, and the [documentation](https://graph.margelo.com/docs/nitro-ui) for installation, a first graph and sizing.

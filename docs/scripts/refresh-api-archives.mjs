@@ -121,7 +121,7 @@ for (const release of manifest.releases) {
         env: {
           ...process.env,
           VERCEL_GIT_REPO_OWNER: 'margelo',
-          VERCEL_GIT_REPO_SLUG: 'react-native-graph',
+          VERCEL_GIT_REPO_SLUG: 'graph',
           VERCEL_GIT_COMMIT_SHA: release.commit,
           API_RELEASE: releaseVersion,
         },
@@ -174,7 +174,7 @@ function verifySourceLinks({ files, release, temporaryDirectory }) {
       `Checkout path in ${path}`,
     )
     for (const [, revision, sourcePath] of contents.matchAll(
-      /https:\/\/github\.com\/margelo\/react-native-graph\/blob\/([^/]+)\/([^\s)#]+)/g,
+      /https:\/\/github\.com\/margelo\/graph\/blob\/([^/]+)\/([^\s)#]+)/g,
     )) {
       assert.equal(revision, release.commit, `Unpinned source URL in ${path}`)
       assert.ok(

@@ -5,12 +5,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "url": "git+https://github.com/margelo/graph.git",
     "directory": "packages/nitro-ui-graph-tgfx"
   },
   "author": "Christoph Pader",
   "bugs": {
-    "url": "https://github.com/margelo/react-native-graph/issues"
+    "url": "https://github.com/margelo/graph/issues"
   },
   "homepage": "https://graph.margelo.com",
   "publishConfig": {

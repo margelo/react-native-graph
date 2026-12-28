@@ -10,7 +10,7 @@
 
 Beautiful, high-performance Graphs/Charts for React Native.
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/demo.gif" height="130" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/demo.gif" height="130" />
 
 ## About
 
@@ -85,7 +85,7 @@ npx expo install react-native-graph @shopify/react-native-skia react-native-gest
 
 Leave out `react-native-worklets` on an SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. `react-native-graph` works in Expo Go with Expo SDK 57.
 
-The [Expo example](https://github.com/margelo/react-native-graph/tree/main/examples/react-native) also draws with the tgfx renderer, a native module that Expo Go doesn't include, so it runs as a development build: start it with `expo run:ios` or `expo run:android` from `examples/react-native`.
+The [Expo example](https://github.com/margelo/graph/tree/main/examples/react-native) also draws with the tgfx renderer, a native module that Expo Go doesn't include, so it runs as a development build: start it with `expo run:ios` or `expo run:android` from `examples/react-native`.
 
 ### Choosing a renderer
 
@@ -196,7 +196,7 @@ interface GraphGridLines {
 
 ### `animated`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/change.gif" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/change.gif" align="right" height="250" />
 
 Whether to animate between data changes. Defaults to `false` when omitted.
 
@@ -224,7 +224,7 @@ How the static graph connects adjacent points. Defaults to `'bezier'`. Set it to
 
 ### `enablePanGesture`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/pan.gif" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/pan.gif" align="right" height="250" />
 
 Whether to enable the pan gesture. Defaults to `false`.
 
@@ -274,7 +274,7 @@ Draws the line as a horizontal gradient. `color` stays required for the selectio
 
 ### `TopAxisLabel` / `BottomAxisLabel`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/label.png" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/label.png" align="right" height="250" />
 
 Renders labels above or below the graph. Both props default to `undefined`, so no labels are rendered.
 
@@ -306,7 +306,7 @@ function PriceGraph() {
 
 ### `range`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/range.png" align="right" height="150" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/range.png" align="right" height="150" />
 
 Defines the visible range of the graph canvas. It defaults to `undefined`, which infers both axes from `points`.
 
@@ -359,7 +359,7 @@ Draws short tick marks along the bottom edge of the graph at the dates you pass.
 
 ### `SelectionDot`
 
-<img src="https://raw.githubusercontent.com/margelo/react-native-graph/main/img/selection-dot.jpeg" align="right" height="250" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/selection-dot.jpeg" align="right" height="250" />
 
 Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `null` to hide it.
 
@@ -388,7 +388,7 @@ Example:
 />
 ```
 
-See this [example `<SelectionDot />` component](https://github.com/margelo/react-native-graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
+See this [example `<SelectionDot />` component](https://github.com/margelo/graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Multiple lines
 

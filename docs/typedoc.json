@@ -18,7 +18,7 @@
     "excludePrivate": true,
     "excludeProtected": true,
     "disableSources": false,
-    "sourceLinkTemplate": "https://github.com/margelo/react-native-graph/blob/{gitRevision}/{path}#L{line}",
+    "sourceLinkTemplate": "https://github.com/margelo/graph/blob/{gitRevision}/{path}#L{line}",
     "sanitizeComments": true
   },
   "outputs": [

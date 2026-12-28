@@ -53,13 +53,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/margelo/react-native-graph.git",
+    "url": "git+https://github.com/margelo/graph.git",
     "directory": "packages/react-native-graph-tgfx"
   },
   "author": "Marc Rousavy <me@mrousavy.com> (https://github.com/mrousavy)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/margelo/react-native-graph/issues"
+    "url": "https://github.com/margelo/graph/issues"
   },
   "homepage": "https://graph.margelo.com",
   "publishConfig": {
