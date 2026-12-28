@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.1](https://github.com/margelo/graph/compare/v2.0.0...v2.0.1) (2026-12-28)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** include the server files from the repository root ([#246](https://github.com/margelo/graph/issues/246)) ([ecec6bb](https://github.com/margelo/graph/commit/ecec6bbc4b12a7b0abd9f54797020262f688840c))
+
+
+### 🏗️ Project configuration and build flow
+
+* point every link and package at the margelo/graph repository ([#221](https://github.com/margelo/graph/issues/221)) ([ccaf3f6](https://github.com/margelo/graph/commit/ccaf3f6e8b84fee9c2cac4aff8bbcef8b3351191))
+
+
+### 📚 Documentation
+
+* position month and value labels from raw price data ([#196](https://github.com/margelo/graph/issues/196)) ([d55199f](https://github.com/margelo/graph/commit/d55199f95c99aed933d47aa882f312f22ad2013f))
+* serve the 2.0 docs as the stable edition ([#242](https://github.com/margelo/graph/issues/242)) ([f8decdb](https://github.com/margelo/graph/commit/f8decdb4dbbd0c4083f90d1c3e9108c4002db2c8))
+* show how to scroll a wide graph and scrub on a long press ([#195](https://github.com/margelo/graph/issues/195)) ([44534ac](https://github.com/margelo/graph/commit/44534acd9f841bb893d71802c6da93330f36c6ae))
+
 ## [2.0.0](https://github.com/margelo/react-native-graph/compare/v1.6.1...v2.0.0) (2026-12-27)
 
 
