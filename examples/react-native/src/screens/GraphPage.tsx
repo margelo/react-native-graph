@@ -1,5 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
-import { View, StyleSheet, Text, Button, ScrollView } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  Text,
+  Button,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import type { LayoutChangeEvent } from 'react-native';
 import { getYForValue } from 'react-native-graph';
 // import StaticSafeAreaInsets from 'react-native-static-safe-area-insets'
@@ -46,6 +54,7 @@ const HAS_TGFX = 'tgfx' in RENDERERS;
 
 export function GraphPage() {
   const colors = useColors();
+  const { width: windowWidth } = useWindowDimensions();
 
   const [isAnimated, setIsAnimated] = useState(true);
   const [drawEveryPoint, setDrawEveryPoint] = useState(false);
@@ -53,6 +62,7 @@ export function GraphPage() {
   const [enablePanGesture, setEnablePanGesture] = useState(true);
   const [enableHorizontalPan, setEnableHorizontalPan] = useState(false);
   const [persistSelectedDot, setPersistSelectedDot] = useState(false);
+  const [isScrollable, setIsScrollable] = useState(false);
   const [enableFadeInEffect, setEnableFadeInEffect] = useState(false);
   const [enableCustomSelectionDot, setEnableCustomSelectionDot] =
     useState(false);
@@ -172,6 +182,76 @@ export function GraphPage() {
     [colors.foreground, points]
   );
 
+  const graph = (
+    <View
+      style={
+        isScrollable
+          ? { width: windowWidth * 3, height: windowWidth / 1.4 }
+          : styles.graph
+      }
+      onLayout={onGraphLayout}
+    >
+      {showMultipleLines ? (
+        <MultiLineGraph
+          style={styles.fill}
+          series={series}
+          checkExactPoints={!drawEveryPoint}
+          range={range}
+        />
+      ) : (
+        <LineGraph
+          style={styles.fill}
+          animated={isAnimated}
+          color={COLOR}
+          points={points}
+          checkExactPoints={!drawEveryPoint}
+          // curve only applies to the static renderer.
+          curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
+          lineColors={enableLineColors ? LINE_COLORS : undefined}
+          gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
+          enablePanGesture={enablePanGesture}
+          // Horizontal slop claims sideways drags, which a horizontal parent ScrollView needs to scroll.
+          panGestureHorizontalSlop={
+            enableHorizontalPan && !isScrollable ? 8 : undefined
+          }
+          persistSelectedDot={persistSelectedDot}
+          enableFadeInMask={enableFadeInEffect}
+          onGestureStart={hapticFeedback}
+          SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
+          selectionDotShadowColor={COLOR}
+          range={range}
+          enableIndicator={enableIndicator}
+          horizontalPadding={enableIndicator ? 15 : 0}
+          indicatorPulsating={indicatorPulsating}
+          TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
+          BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
+          gridLines={enableGridLines ? GRID_LINES : undefined}
+          tickMarks={tickMarks}
+        />
+      )}
+      {showMinMaxLines &&
+        minMaxPoints.map((point, index) => (
+          <View
+            key={index}
+            pointerEvents="none"
+            style={[
+              styles.guideLine,
+              {
+                borderColor: colors.foreground,
+                top: getYForValue({
+                  value: point.value,
+                  points,
+                  range,
+                  canvasHeight: graphHeight,
+                  verticalPadding: GRAPH_VERTICAL_PADDING,
+                }),
+              },
+            ]}
+          />
+        ))}
+    </View>
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.row}>
@@ -188,65 +268,17 @@ export function GraphPage() {
 
       <View style={styles.spacer} />
 
-      <View style={styles.graph} onLayout={onGraphLayout}>
-        {showMultipleLines ? (
-          <MultiLineGraph
-            style={styles.fill}
-            series={series}
-            checkExactPoints={!drawEveryPoint}
-            range={range}
-          />
-        ) : (
-          <LineGraph
-            style={styles.fill}
-            animated={isAnimated}
-            color={COLOR}
-            points={points}
-            checkExactPoints={!drawEveryPoint}
-            // curve only applies to the static renderer.
-            curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
-            lineColors={enableLineColors ? LINE_COLORS : undefined}
-            gradientFillColors={
-              enableGradient ? GRADIENT_FILL_COLORS : undefined
-            }
-            enablePanGesture={enablePanGesture}
-            panGestureHorizontalSlop={enableHorizontalPan ? 8 : undefined}
-            persistSelectedDot={persistSelectedDot}
-            enableFadeInMask={enableFadeInEffect}
-            onGestureStart={hapticFeedback}
-            SelectionDot={enableCustomSelectionDot ? SelectionDot : undefined}
-            selectionDotShadowColor={COLOR}
-            range={range}
-            enableIndicator={enableIndicator}
-            horizontalPadding={enableIndicator ? 15 : 0}
-            indicatorPulsating={indicatorPulsating}
-            TopAxisLabel={enableAxisLabels ? TopAxisLabel : undefined}
-            BottomAxisLabel={enableAxisLabels ? BottomAxisLabel : undefined}
-            gridLines={enableGridLines ? GRID_LINES : undefined}
-            tickMarks={tickMarks}
-          />
-        )}
-        {showMinMaxLines &&
-          minMaxPoints.map((point, index) => (
-            <View
-              key={index}
-              pointerEvents="none"
-              style={[
-                styles.guideLine,
-                {
-                  borderColor: colors.foreground,
-                  top: getYForValue({
-                    value: point.value,
-                    points,
-                    range,
-                    canvasHeight: graphHeight,
-                    verticalPadding: GRAPH_VERTICAL_PADDING,
-                  }),
-                },
-              ]}
-            />
-          ))}
-      </View>
+      {isScrollable ? (
+        <GestureScrollView
+          horizontal={true}
+          style={styles.graphScrollView}
+          showsHorizontalScrollIndicator={false}
+        >
+          {graph}
+        </GestureScrollView>
+      ) : (
+        graph
+      )}
 
       <Button title="Refresh" onPress={refreshData} />
 
@@ -290,6 +322,11 @@ export function GraphPage() {
           title="Horizontal Pan:"
           isEnabled={enableHorizontalPan}
           setIsEnabled={setEnableHorizontalPan}
+        />
+        <Toggle
+          title="Horizontal Scroll:"
+          isEnabled={isScrollable}
+          setIsEnabled={setIsScrollable}
         />
         <Toggle
           title="Persist Selected Dot:"
@@ -380,6 +417,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     aspectRatio: 1.4,
+    marginVertical: 20,
+  },
+  graphScrollView: {
+    // ScrollView shrinks by default, which would clip the graph when the controls are long.
+    flexGrow: 0,
+    flexShrink: 0,
     marginVertical: 20,
   },
   fill: {
