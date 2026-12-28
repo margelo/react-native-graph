@@ -87,8 +87,9 @@ bun run test
 
 The [Release workflow](.github/workflows/release.yml) publishes new versions with [Release Please](https://github.com/googleapis/release-please). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), which decide the next version and the changelog.
 
-- Every push to `main` opens or refreshes a release pull request that bumps the versions and updates `CHANGELOG.md`. Merging it starts the release.
-- To release on demand, run the Release workflow manually with `patch`, `minor`, `major`, `prerelease`, or an exact version such as `2.0.0-beta.0`. It creates the release pull request and merges it once its checks pass. The optional announcement appears above the generated changelog.
+This branch holds the 1.x maintenance releases. Pushes to it don't open a release pull request, and versions older than npm's `latest` publish to `maintenance-MAJOR.MINOR`.
+
+- To release, run the Release workflow manually on the `1.x` branch with `patch`, `minor`, `major`, `prerelease`, or an exact version such as `2.0.0-beta.0`. It creates the release pull request and merges it once its checks pass. The optional announcement appears above the generated changelog.
 
 After the release checks pass on the merge commit, the workflow tags it, creates a draft GitHub release and stages the package on npm with trusted publishing. A maintainer approves the staged version with two-factor authentication in the Staged Packages tab on npmjs.com. The workflow then publishes the GitHub release with the changelog and new contributors.
 
