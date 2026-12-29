@@ -130,33 +130,24 @@ export const cubicBezierYForX = (
   return 0;
 };
 
-interface Cubic {
+interface Segment {
   from: Point;
-  c1: Point;
-  c2: Point;
   to: Point;
+  /** Control points of a cubic. A straight segment has none. */
+  controls?: [Point, Point];
 }
 
-const mixPoints = (from: Point, to: Point, amount: number): Point => {
-  'worklet';
-
-  return {
-    x: from.x + (to.x - from.x) * amount,
-    y: from.y + (to.y - from.y) * amount,
-  };
-};
-
-export const selectCurve = (
+export const selectSegment = (
   cmds: PathCommand[],
   x: number
-): Cubic | undefined => {
+): Segment | undefined => {
   'worklet';
 
-  // The last curve of the first matching run wins, so a vertical run of
-  // same-x points resolves to its latest point. Adjacent curves share their
+  // The last segment of the first matching run wins, so a vertical run of
+  // same-x points resolves to its latest point. Adjacent segments share their
   // endpoint, so elsewhere it makes no difference, and the scan stops there.
   let from: Point = { x: 0, y: 0 };
-  let curve: Cubic | undefined;
+  let segment: Segment | undefined;
   for (let i = 0; i < cmds.length; i++) {
     const cmd = cmds[i];
     if (cmd == null) return undefined;
@@ -168,27 +159,23 @@ export const selectCurve = (
         ? { x: cmd[1] ?? 0, y: cmd[2] ?? 0 }
         : { x: cmd[5] ?? 0, y: cmd[6] ?? 0 };
       if (x >= from.x && x <= to.x) {
-        // A line is the cubic whose control points split it in thirds.
-        curve = isLine
-          ? {
-              from,
-              c1: mixPoints(from, to, 1 / 3),
-              c2: mixPoints(from, to, 2 / 3),
-              to,
-            }
+        segment = isLine
+          ? { from, to }
           : {
               from,
-              c1: { x: cmd[1] ?? 0, y: cmd[2] ?? 0 },
-              c2: { x: cmd[3] ?? 0, y: cmd[4] ?? 0 },
               to,
+              controls: [
+                { x: cmd[1] ?? 0, y: cmd[2] ?? 0 },
+                { x: cmd[3] ?? 0, y: cmd[4] ?? 0 },
+              ],
             };
-      } else if (curve != null) {
+      } else if (segment != null) {
         break;
       }
       from = to;
     }
   }
-  return curve;
+  return segment;
 };
 
 export const getYForX = (
@@ -198,15 +185,14 @@ export const getYForX = (
 ): number | undefined => {
   'worklet';
 
-  const curve = selectCurve(cmds, x);
-  if (curve == null) return undefined;
+  const segment = selectSegment(cmds, x);
+  if (segment == null) return undefined;
 
-  return cubicBezierYForX(
-    x,
-    curve.from,
-    curve.c1,
-    curve.c2,
-    curve.to,
-    precision
-  );
+  const { from, to, controls } = segment;
+  if (controls == null) {
+    if (from.x === to.x) return to.y;
+    return from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x);
+  }
+
+  return cubicBezierYForX(x, from, controls[0], controls[1], to, precision);
 };
