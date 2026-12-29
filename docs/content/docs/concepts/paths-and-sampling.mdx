@@ -13,7 +13,7 @@ The line starts at the first point and ends at the last. Between them, it rounds
 - Peaks and dips draw flatter than their values. A single spike between two equal neighbors reaches about two thirds of its height.
 - A label with the highest value can sit above the line's highest spot.
 
-If the line has to pass through every value, set `curve="linear"`. The graph then connects the points with straight segments. On React Native, only the static graph takes `curve`:
+If the line has to pass through every value, set `curve="linear"`. The graph then connects the points with straight segments. This works on static and animated graphs:
 
 ```tsx
 <LineGraph
@@ -22,8 +22,6 @@ If the line has to pass through every value, set `curve="linear"`. The graph the
   curve="linear"
 />
 ```
-
-See [Style the line](/docs/guides/line-style) for where `curve` works.
 
 ## What `checkExactPoints` does
 

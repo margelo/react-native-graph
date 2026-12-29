@@ -44,8 +44,6 @@ This example leaves out the size. React Native takes it from `style`, and NitroU
     | `enableIndicator`, `indicatorPulsating` | Mark the last point with a dot that can pulse |
     | `TopAxisLabel`, `BottomAxisLabel` | Add your own label above or below the line |
     | `horizontalPadding`, `verticalPadding` | Add space around the line |
-
-    `curve` works only on the static graph.
   </Tab>
   <Tab value="NitroUI">
     Every prop works on both graphs. `animated` only adds the animation.
@@ -54,10 +52,12 @@ This example leaves out the size. React Native takes it from `style`, and NitroU
 
 ## When the line animates
 
-The animated graph animates when `points`, `range`, its size or its padding changes. What you see depends on how many points the old and the new line draw:
+The animated graph animates when `points`, `range`, `curve`, its size or its padding changes. What you see depends on how many points the old and the new line draw:
 
 - **The same number.** The line morphs from one shape to the other.
 - **A different number.** The old line fades out while the new one fades in.
+
+With two or more points, a change of `curve` fades, because a smooth line can't morph into straight segments.
 
 To keep the morph for live data, drop the oldest point for each new one. With many points, [sampling](/docs/concepts/paths-and-sampling) can still make two equally long lists draw a different number of points. See [Animate data changes](/docs/guides/animate-data-changes).
 

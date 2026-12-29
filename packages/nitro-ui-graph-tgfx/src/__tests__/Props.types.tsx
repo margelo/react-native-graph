@@ -33,7 +33,6 @@ const props: LineGraphProps = {
 export const graph = <LineGraph {...props} />;
 export const animatedGraph = <LineGraph {...props} animated />;
 export const linearGraph = <LineGraph {...props} curve="linear" />;
-// Unlike react-native-graph, the curve also works on animated graphs, which can scrub it too.
 export const animatedLinearGraph = (
   <LineGraph {...props} animated curve="linear" />
 );

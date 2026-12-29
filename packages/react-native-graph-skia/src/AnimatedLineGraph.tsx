@@ -56,6 +56,7 @@ import { getGradientColors } from './utils/getGradientColors';
 import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
+import { getSelectionPosition } from './core/utils/getSelectionPosition';
 import { isGestureTransition } from './utils/isGestureTransition';
 import { toSkPath } from './utils/toSkPath';
 import { getPathTransition } from './utils/getPathTransition';
@@ -129,6 +130,7 @@ export function AnimatedLineGraph({
   TopAxisLabel,
   BottomAxisLabel,
   checkExactPoints = true,
+  curve = 'bezier',
   gridLines,
   tickMarks,
   persistSelectedDot = false,
@@ -281,6 +283,7 @@ export function AnimatedLineGraph({
       canvasHeight: height,
       canvasWidth: width,
       checkExactPoints,
+      curve,
     };
 
     if (shouldFillGradient) {
@@ -327,6 +330,7 @@ export function AnimatedLineGraph({
   }, [
     canDrawGraph,
     checkExactPoints,
+    curve,
     height,
     horizontalPadding,
     interpolateProgress,
@@ -469,21 +473,12 @@ export function AnimatedLineGraph({
 
       const { fingerX, morphingPath } = selection;
       const pathCommands = morphingPath?.toCmds() ?? commands.value;
-      const first = pathCommands[0];
-      const last = pathCommands[pathCommands.length - 1];
-      const startX = first?.[0] === PathVerb.Move ? first[1] : undefined;
-      const endX = last?.[0] === PathVerb.Cubic ? last[5] : undefined;
-      if (startX == null || endX == null) return;
+      const position = getSelectionPosition(pathCommands, fingerX);
+      if (position == null) return;
 
-      const selectionX = Math.max(startX, Math.min(fingerX, endX));
-      const y = getYForX(pathCommands, selectionX);
-
-      if (y != null) {
-        circleX.value = selectionX;
-        circleY.value = y;
-      }
-
-      pathEnd.value = selectionX / width;
+      circleX.value = position.x;
+      circleY.value = position.y;
+      pathEnd.value = position.x / width;
     },
     [
       canDrawGraph,

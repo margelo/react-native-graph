@@ -161,7 +161,7 @@ The sections below describe the React Native packages. For the props, scrubbing 
 | `points`                  | `GraphPoint[]`                             | None. Required.                                    | Always            | The points to draw. Each point contains a numeric `value` and a `Date`. The graph scales to fit them unless `range` overrides an axis. |
 | `color`                   | `string`                                   | None. Required.                                    | Always            | The graph line color.                                                                                                                  |
 | `checkExactPoints`        | `boolean`                                  | `true`                                             | Always            | Samples points to limit path density. Set to `false` to use every point at its date-derived horizontal position. Large datasets create larger paths. |
-| `curve`                   | `'bezier' \| 'linear'`                     | `'bezier'`                                         | `animated={false}` | Connects points with smooth Bézier curves or straight segments. `'linear'` draws every point in order and ignores `checkExactPoints`. |
+| `curve`                   | `'bezier' \| 'linear'`                     | `'bezier'`                                         | Always            | Connects points with smooth Bézier curves or straight segments. `'linear'` draws every point in order and ignores `checkExactPoints`. |
 | `tickMarks`               | `Date[]`                                   | `undefined`. No tick marks are drawn.              | Always            | Draws a short tick at the bottom edge of the graph for each date, on the same padded time axis as the line. Dates outside the x range are skipped. |
 | `range`                   | `GraphRange`                               | `undefined`. Both axes are inferred from `points`. | Always            | Overrides all or part of the visible x-axis and y-axis ranges.                                                                         |
 | `lineColors`              | `Color[]`                                  | `undefined`. The line uses `color`.                | Always            | Colors for a horizontal gradient along the graph line. The selection dot and indicator keep `color`.                                   |
@@ -241,10 +241,10 @@ Example:
 
 ### `curve`
 
-How the static graph connects adjacent points. Defaults to `'bezier'`. Set it to `'linear'` to draw a straight segment between each point in order, without smoothing or sampling, so every measured value stays on the line. Only available with `animated={false}`.
+How the graph connects adjacent points. Defaults to `'bezier'`. Set it to `'linear'` to draw a straight segment between each point in order, without smoothing or sampling, so every measured value stays on the line.
 
 ```jsx
-<LineGraph points={priceHistory} animated={false} curve="linear" color="#4484B2" />
+<LineGraph points={priceHistory} animated={true} curve="linear" color="#4484B2" />
 ```
 
 ---

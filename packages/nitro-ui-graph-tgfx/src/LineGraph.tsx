@@ -21,11 +21,7 @@ import {
 } from './core/CreateGraphPath';
 import type { GraphPoint } from './core/CreateGraphPath';
 import { getYForX } from './core/GetYForX';
-import type {
-  AnimatedGraphProps,
-  GraphProps,
-  StaticGraphProps,
-} from './core/GraphProps';
+import type { AnimatedGraphProps, GraphProps } from './core/GraphProps';
 import {
   createGridLinesPath,
   DEFAULT_GRID_LINE_COLOR,
@@ -61,7 +57,6 @@ import { usePanGesture } from './usePanGesture';
 /** Props of `LineGraph`. */
 export interface LineGraphProps
   extends GraphProps,
-    StaticGraphProps,
     AnimatedGraphProps,
     Pick<CanvasProps, 'style' | 'composite'> {
   /** Layout of the graph, applied over `width` and `height`. The line follows the size it results in. */

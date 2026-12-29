@@ -33,7 +33,7 @@ import { LineGraph } from 'nitro-ui-graph'
 />
 ```
 
-`curve="linear"` connects every point with straight segments, as in `react-native-graph`. Unlike there, it also works with `animated` and the pan gesture.
+`curve="linear"` connects every point with straight segments, with or without `animated`, and the pan gesture follows them.
 
 ### Scrubbing
 

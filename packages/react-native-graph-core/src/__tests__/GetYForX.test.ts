@@ -114,3 +114,21 @@ it('resolves a linear path between its points', () => {
   expect(getYForX(commands, 75)).toBeCloseTo(30);
   expect(getYForX(commands, 100)).toBeCloseTo(60);
 });
+
+it.each([100, 101])('stays on a long straight segment at x %d', (x) => {
+  const commands: PathCommand[] = [
+    [0, 0, 400],
+    [1, 300, 0],
+  ];
+
+  expect(getYForX(commands, x)).toBeCloseTo(400 - (400 * x) / 300);
+});
+
+it('resolves a vertical straight segment to its last point', () => {
+  const commands: PathCommand[] = [
+    [0, 50, 10],
+    [1, 50, 90],
+  ];
+
+  expect(getYForX(commands, 50)).toBe(90);
+});
