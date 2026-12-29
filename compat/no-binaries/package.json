@@ -2,5 +2,5 @@
   "name": "no-binaries",
   "version": "0.0.0",
   "private": true,
-  "description": "Stands in for Skia's native prebuilts, which a typecheck does not need."
+  "description": "Stands in for the Skia and NitroUI packages with native binaries, which the root install and the compat typecheck do not need."
 }

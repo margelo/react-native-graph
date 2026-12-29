@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "react-native-graph-compat",
+      "name": "@margelo/graph-compat",
       "devDependencies": {
         "@shopify/react-native-skia": "2.14.0",
         "react-native-gesture-handler": "3.3.0",

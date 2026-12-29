@@ -1,5 +1,5 @@
 {
-  "name": "react-native-graph-compat",
+  "name": "@margelo/graph-compat",
   "private": true,
   "devDependencies": {
     "@shopify/react-native-skia": "2.14.0",

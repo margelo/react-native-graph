@@ -1,5 +1,5 @@
 {
-  "name": "react-native-graph-example",
+  "name": "@margelo/graph-example-react-native",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
