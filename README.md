@@ -8,13 +8,19 @@
 
 <br />
 
-Beautiful, high-performance Graphs/Charts for React Native.
+Beautiful, high-performance Graphs/Charts for React Native and NitroUI.
 
 <img src="./img/demo.gif" height="130" />
 
 ## About
 
-**graph** is a Line Graph implementation based on the high performance 2D graphics rendering engine "Skia".
+**graph** is a Line Graph implementation for [React Native](https://reactnative.dev) and [NitroUI](https://github.com/margelo/nitro-ui), drawn with the high performance 2D graphics rendering engines Skia and TGFX.
+
+| Package | Platform | Renderer |
+| --- | --- | --- |
+| [`react-native-graph`](./packages/react-native-graph/) | React Native | Skia |
+| [`react-native-graph-tgfx`](./packages/react-native-graph-tgfx/) | React Native | TGFX |
+| [`nitro-ui-graph`](./packages/nitro-ui-graph/) | NitroUI | TGFX |
 
 - 🏎️ Faster and smoother than react-native-svg graphs
 - ⚡️ Native path interpolation in Skia
@@ -31,9 +37,12 @@ Read the documentation at [graph.margelo.com](https://graph.margelo.com). It cov
 | Version | Documentation |
 | --- | --- |
 | 2.0, the latest stable release | [graph.margelo.com/docs](https://graph.margelo.com/docs) |
-| 1.6 | [graph.margelo.com/docs/1.6.x](https://graph.margelo.com/docs/1.6.x) |
 
 ## Installation
+
+The React Native steps come first. For a NitroUI app, go to [NitroUI](#nitroui).
+
+### React Native
 
 <pre>
 yarn add <b>react-native-graph</b>
@@ -97,7 +106,15 @@ import { LineGraph } from 'react-native-graph-tgfx';
 
 Pick tgfx if your app already ships react-native-tgfx, or Skia for Expo Go and web support. A custom `SelectionDot` draws with the renderer's own elements, Skia's or tgfx's.
 
-For [NitroUI](https://github.com/margelo/nitro-ui) apps, use [`nitro-ui-graph`](https://www.npmjs.com/package/nitro-ui-graph). It draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter.
+### NitroUI
+
+In an app on NitroUI 0.8.0 or later, add the graph and `nitro-ui-tgfx` 0.6.0 or later:
+
+```sh
+yarn add nitro-ui-graph nitro-ui-tgfx
+```
+
+`nitro-ui-tgfx` contains native code, so rebuild the app after you add it. [`nitro-ui-graph`](https://www.npmjs.com/package/nitro-ui-graph) draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter, which it re-exports.
 
 ## Usage
 
@@ -122,7 +139,17 @@ function App() {
 }
 ```
 
-`react-native-graph` does not fetch data or provide a `usePriceHistory` hook. Create the `GraphPoint[]` from your own API, state, or local data. Each point uses a `Date` for its horizontal position and a `number` for its vertical value; keep the points ordered from oldest to newest. Categorical string values are not supported on the x-axis.
+On NitroUI, import the graph from `nitro-ui-graph` and give it a `height`:
+
+```tsx
+import { LineGraph } from 'nitro-ui-graph';
+
+<LineGraph points={priceHistory} height={200} color="#4484B2" />;
+```
+
+The graph does not fetch data or provide a `usePriceHistory` hook. Create the `GraphPoint[]` from your own API, state, or local data. Each point uses a `Date` for its horizontal position and a `number` for its vertical value; keep the points ordered from oldest to newest. Categorical string values are not supported on the x-axis.
+
+The sections below describe the React Native packages. For the props, scrubbing and sizing on NitroUI, read the [`nitro-ui-graph` README](./packages/nitro-ui-graph/README.md) and the [NitroUI documentation](https://graph.margelo.com/docs/nitro-ui).
 
 ## Configuration
 
