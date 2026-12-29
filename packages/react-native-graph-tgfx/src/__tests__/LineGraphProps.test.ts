@@ -44,22 +44,21 @@ describe('LineGraphProps', () => {
     ).toBe(true);
   });
 
-  it('accepts curve only on the static renderer', () => {
-    const props = acceptLineGraphProps({
+  it('accepts curve on both renderers', () => {
+    const staticProps = acceptLineGraphProps({
       points,
       color: '#4484B2',
       curve: 'linear',
     });
-
-    acceptLineGraphProps({
+    const animatedProps = acceptLineGraphProps({
       points,
       color: '#4484B2',
       animated: true,
-      // @ts-expect-error curve is not supported by the animated renderer
       curve: 'linear',
     });
 
-    expect(props.animated).toBeUndefined();
+    expect(staticProps.curve).toBe('linear');
+    expect(animatedProps.curve).toBe('linear');
   });
 
   it('accepts lineColors alongside color on both renderers', () => {

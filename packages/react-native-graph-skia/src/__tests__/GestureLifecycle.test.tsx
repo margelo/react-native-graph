@@ -361,6 +361,43 @@ describe('AnimatedLineGraph', () => {
     }
   );
 
+  it('scrubs along straight segments and redraws when curve changes', () => {
+    const points = [
+      { date: new Date(0), value: 0 },
+      { date: new Date(1), value: 100 },
+      { date: new Date(2), value: 0 },
+    ];
+    const render = (curve?: AnimatedLineGraphProps['curve']) =>
+      renderAnimatedGraph({
+        points,
+        horizontalPadding: 0,
+        verticalPadding: 0,
+        curve,
+      });
+    let renderer!: ReactTestRenderer;
+    act(() => {
+      renderer = create(render());
+    });
+    layout(renderer, 200, 100);
+    mockPan.isActive.value = true;
+
+    const getDotY = (
+      fingerX: number,
+      curve?: AnimatedLineGraphProps['curve']
+    ) => {
+      mockPan.x.value = fingerX;
+      act(() => renderer.update(render(curve)));
+      return renderer.root.findByType(SelectionDot).props.circleY.value;
+    };
+
+    // The smooth curve rounds the peak off, and straight segments reach it.
+    expect(getDotY(100)).toBeGreaterThan(20);
+    expect(getDotY(100, 'linear')).toBeCloseTo(0);
+    expect(getDotY(50, 'linear')).toBeCloseTo(50);
+    expect(getDotY(100, 'bezier')).toBeGreaterThan(20);
+    act(() => renderer.unmount());
+  });
+
   it('shows the indicator when enabled after layout without a gesture', () => {
     const onGestureEnd = jest.fn();
     const render = (enableIndicator: boolean) =>

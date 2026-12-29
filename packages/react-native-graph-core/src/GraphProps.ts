@@ -31,6 +31,13 @@ export interface GraphProps {
    */
   checkExactPoints?: boolean;
   /**
+   * How adjacent points are connected. `'linear'` draws straight segments
+   * through every point in order and ignores `checkExactPoints`.
+   *
+   * @default 'bezier'
+   */
+  curve?: GraphCurve;
+  /**
    * Draws grid lines behind the graph line, aligned to the plot area after
    * padding. Nothing is drawn when omitted.
    */
@@ -73,19 +80,8 @@ export interface GraphGridLines {
   thickness?: number;
 }
 
-/** How a static graph connects its points. */
+/** How a graph connects its points. */
 export type GraphCurve = 'bezier' | 'linear';
-
-/** Props only the static graph takes, whatever renderer draws it. */
-export interface StaticGraphProps {
-  /**
-   * How adjacent points are connected. `'linear'` draws straight segments
-   * through every point in order and ignores `checkExactPoints`.
-   *
-   * @default 'bezier'
-   */
-  curve?: GraphCurve;
-}
 
 /** One line of a `MultiLineGraph`. */
 export interface LineGraphSeries {

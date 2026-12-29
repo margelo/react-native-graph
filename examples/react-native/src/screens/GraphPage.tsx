@@ -205,8 +205,7 @@ export function GraphPage() {
           color={COLOR}
           points={points}
           checkExactPoints={!drawEveryPoint}
-          // curve only applies to the static renderer.
-          curve={!isAnimated && isLinearCurve ? 'linear' : undefined}
+          curve={isLinearCurve ? 'linear' : 'bezier'}
           lineColors={enableLineColors ? LINE_COLORS : undefined}
           gradientFillColors={enableGradient ? GRADIENT_FILL_COLORS : undefined}
           enablePanGesture={enablePanGesture}
@@ -309,7 +308,7 @@ export function GraphPage() {
           setIsEnabled={setDrawEveryPoint}
         />
         <Toggle
-          title="Linear curve (static):"
+          title="Linear curve:"
           isEnabled={isLinearCurve}
           setIsEnabled={setIsLinearCurve}
         />

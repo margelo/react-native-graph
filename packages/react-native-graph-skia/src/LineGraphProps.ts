@@ -10,7 +10,6 @@ import type {
   GraphProps,
   LineGraphSeries,
   MultiGraphProps,
-  StaticGraphProps,
 } from './core/GraphProps';
 
 export type {
@@ -69,9 +68,7 @@ interface BaseLineGraphProps extends ViewProps, GraphProps {
 }
 
 /** Props of `LineGraph` without `animated`. It also takes the props of a React Native `View`. */
-export interface StaticLineGraphProps
-  extends BaseLineGraphProps,
-    StaticGraphProps {}
+export interface StaticLineGraphProps extends BaseLineGraphProps {}
 
 /** Props of `LineGraph` with `animated={true}`. It also takes the props of a React Native `View`. */
 export interface AnimatedLineGraphProps
