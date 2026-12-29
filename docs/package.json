@@ -1,5 +1,5 @@
 {
-  "name": "@react-native-graph/docs",
+  "name": "@margelo/graph-docs",
   "version": "0.0.0",
   "private": true,
   "packageManager": "bun@1.3.1",

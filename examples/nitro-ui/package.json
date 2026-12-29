@@ -1,5 +1,5 @@
 {
-  "name": "nitro-ui-graph-example",
+  "name": "@margelo/graph-example-nitro-ui",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",

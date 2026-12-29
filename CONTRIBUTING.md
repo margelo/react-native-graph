@@ -17,6 +17,10 @@ This project is a monorepo managed using [Bun workspaces](https://bun.sh/docs/in
 - `examples/react-native`: the React Native example app.
 - `examples/nitro-ui`: the NitroUI example app. It has its own lockfile and isn't part of the root workspaces, so the root install doesn't download the NitroUI and TGFX native binaries.
 
+The root install links every package in `packages/`. The `overrides` in the root `package.json` replace the NitroUI packages' peer dependencies with an empty package, so typecheck NitroUI code from `examples/nitro-ui`.
+
+The npm packages keep their published names. Private packages are named `@margelo/graph` (the root) or `@margelo/graph-<name>`.
+
 The core isn't published on its own. Each library copies `packages/react-native-graph-core/src` into its own `src/core`, which Git ignores. Edit the files in the core package, never the copy. To keep a library's copy in sync while the example app runs, start its watcher:
 
 ```sh

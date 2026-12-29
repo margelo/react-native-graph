@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Graph Example",
-    "slug": "react-native-graph-example",
+    "slug": "graph-example-react-native",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

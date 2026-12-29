@@ -1,5 +1,5 @@
 {
-  "name": "react-native-graph-core",
+  "name": "@margelo/graph-core",
   "private": true,
   "description": "Platform-independent path and point math shared by the graph packages",
   "scripts": {
