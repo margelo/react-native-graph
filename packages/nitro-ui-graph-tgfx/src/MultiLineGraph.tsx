@@ -9,6 +9,7 @@ import {
 } from 'nitro-ui-tgfx';
 import type { CanvasProps } from 'nitro-ui-tgfx';
 import type { MultiGraphProps } from './core/GraphProps';
+import { DEFAULT_FADE_IN_LENGTH } from './core/LineMask';
 import { createMultiGraphPaths } from './core/MultiGraphPaths';
 import { toSvgPath } from './core/ToSvgPath';
 import { FILL_VIEW } from './fillView';
@@ -39,6 +40,7 @@ export function MultiLineGraph({
   range,
   lineThickness = 3,
   checkExactPoints = true,
+  fadeInLength = DEFAULT_FADE_IN_LENGTH,
   // The graph has a transparent background, which Android's default 'layer' composite doesn't show.
   composite = 'texture',
   layout,
@@ -66,8 +68,8 @@ export function MultiLineGraph({
     ]
   );
   const gradientTo = useMemo(
-    () => ({ x: canvas.width * 0.15, y: 0 }),
-    [canvas.width]
+    () => ({ x: canvas.width * fadeInLength, y: 0 }),
+    [canvas.width, fadeInLength]
   );
 
   return (

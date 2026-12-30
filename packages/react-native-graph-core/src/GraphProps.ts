@@ -38,6 +38,13 @@ export interface GraphProps {
    */
   curve?: GraphCurve;
   /**
+   * Length of the fade-in that `enableFadeInMask` draws, as a fraction of the
+   * graph's width from 0 to 1
+   *
+   * @default 0.15
+   */
+  fadeInLength?: number;
+  /**
    * Draws grid lines behind the graph line, aligned to the plot area after
    * padding. Nothing is drawn when omitted.
    */
@@ -134,6 +141,13 @@ export interface MultiGraphProps {
    * @default true
    */
   checkExactPoints?: boolean;
+  /**
+   * Length of the fade-in of every line with `enableFadeInMask`, as a fraction of the
+   * graph's width from 0 to 1
+   *
+   * @default 0.15
+   */
+  fadeInLength?: number;
 }
 
 /** Props every animated graph takes, whatever renderer draws it. */

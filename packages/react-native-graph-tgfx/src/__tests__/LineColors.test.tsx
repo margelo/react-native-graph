@@ -177,3 +177,43 @@ describe('StaticLineGraph', () => {
     ]);
   });
 });
+
+describe('fadeInLength', () => {
+  it('sets where the animated fade-in ends', () => {
+    const renderer = render(
+      <AnimatedLineGraph
+        points={POINTS}
+        color="#4484B2"
+        enableFadeInMask
+        fadeInLength={0.4}
+      />
+    );
+    const { positions } = renderer.root.findAllByType(
+      'LinearGradient' as never
+    )[0]!.props;
+
+    // Skia animates the stop positions as one value, tgfx each stop on its own.
+    const fadeInEnd = Array.isArray(positions)
+      ? positions[1].value
+      : positions.value[1];
+    expect(fadeInEnd).toBe(0.4);
+  });
+
+  it.each([
+    [undefined, 30],
+    [0.4, 80],
+  ])('sets where the static fade-in ends (%s)', (fadeInLength, x) => {
+    const renderer = render(
+      <StaticLineGraph
+        points={POINTS}
+        color="#4484B2"
+        enableFadeInMask
+        fadeInLength={fadeInLength}
+      />
+    );
+
+    expect(
+      renderer.root.findByType('LinearGradient' as never).props.end
+    ).toEqual({ x, y: 0 });
+  });
+});

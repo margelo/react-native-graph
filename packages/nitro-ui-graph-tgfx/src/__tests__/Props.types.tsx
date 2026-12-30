@@ -42,6 +42,9 @@ export const gridGraph = (
 export const tickGraph = (
   <LineGraph {...props} tickMarks={[new Date('2026-01-02T00:00:00.000Z')]} />
 );
+export const fadedGraph = (
+  <LineGraph {...props} enableFadeInMask fadeInLength={0.4} />
+);
 export const multicolorGraph = (
   <LineGraph {...props} lineColors={['#e7716a', '#6a7ee7']} />
 );
@@ -58,6 +61,9 @@ const series: LineGraphSeries[] = [
 ];
 export const multiGraph = (
   <MultiLineGraph series={series} width={360} height={300} />
+);
+export const fadedMultiGraph = (
+  <MultiLineGraph series={series} height={300} fadeInLength={0.4} />
 );
 export const measuredMultiGraph = (
   <MultiLineGraph series={series} layout={{ flex: 1 }} />

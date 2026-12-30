@@ -169,6 +169,7 @@ The sections below describe the React Native packages. For the props, scrubbing 
 | `gradientFillColors`      | `Color[]`                                  | `undefined`. No area fill is drawn.                | Always            | Colors for the vertical gradient below the graph line.                                                                                 |
 | `lineThickness`           | `number`                                   | `3`                                                | Always            | The graph line width in points.                                                                                                        |
 | `enableFadeInMask`        | `boolean`                                  | `false`                                            | Always            | Fades in the start of the graph line.                                                                                                  |
+| `fadeInLength`            | `number`                                   | `0.15`                                             | Always            | How much of the graph's width the fade-in covers, from `0` to `1`. Requires `enableFadeInMask`.                                        |
 | `enablePanGesture`        | `boolean`                                  | `false`                                            | `animated={true}` | Lets the user press and scrub through graph points.                                                                                    |
 | `panGestureDelay`         | `number`                                   | `300`                                              | `animated={true}` | Time in milliseconds that a press must be held before scrubbing starts. Set it to `0` to start immediately.                            |
 | `panGestureHorizontalSlop` | `number`                                 | `undefined`. Scrubbing starts after `panGestureDelay`. | `animated={true}` | Starts scrubbing once the finger moves this many points sideways, and gives the touch to a parent vertical scroll view when it moves this far vertically first. Replaces `panGestureDelay` when set. |
@@ -570,7 +571,7 @@ See this [example `<SelectionDot />` component](./examples/react-native/src/comp
 
 `MultiLineGraph` draws several static lines on one canvas. Every series shares one scale that covers the dates and values of all series, so lines with different time or value ranges line up. Empty series draw nothing. `range` overrides the shared scale, like on `LineGraph`.
 
-Each series takes its own `color`, and optionally its own `lineThickness` and `enableFadeInMask`. The graph's `lineThickness` is the default for series without their own, and its `checkExactPoints` applies to every series.
+Each series takes its own `color`, and optionally its own `lineThickness` and `enableFadeInMask`. The graph's `lineThickness` is the default for series without their own. Its `checkExactPoints` and `fadeInLength` apply to every series.
 
 `MultiLineGraph` is not animated and has no pan gesture or selection dot. `react-native-graph-tgfx` exports it with the same props.
 

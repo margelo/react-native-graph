@@ -15,7 +15,7 @@ import { getGradientColors } from './utils/getGradientColors';
 import type { StaticLineGraphProps } from './LineGraphProps';
 import { GridLines } from './GridLines';
 import { TickMarks } from './TickMarks';
-import { FADE_IN_MASK } from './core/LineMask';
+import { DEFAULT_FADE_IN_LENGTH, FADE_IN_MASK } from './core/LineMask';
 
 const GRADIENT_FROM = { x: 0, y: 0 };
 
@@ -26,6 +26,7 @@ export function StaticLineGraph({
   lineColors,
   lineThickness = 3,
   enableFadeInMask,
+  fadeInLength = DEFAULT_FADE_IN_LENGTH,
   gradientFillColors,
   onLayout: onGraphLayout,
   style,
@@ -100,7 +101,10 @@ export function StaticLineGraph({
     () => [getColorWithAlpha(color, 0), getColorWithAlpha(color, 1)],
     [color]
   );
-  const gradientTo = useMemo(() => ({ x: width * 0.15, y: 0 }), [width]);
+  const gradientTo = useMemo(
+    () => ({ x: width * fadeInLength, y: 0 }),
+    [fadeInLength, width]
+  );
   const lineColorsTo = useMemo(() => ({ x: width, y: 0 }), [width]);
   const strokeColors = useMemo(
     () => getGradientColors(lineColors),
