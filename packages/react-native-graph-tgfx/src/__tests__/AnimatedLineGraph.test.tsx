@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
+import { StyleSheet } from 'react-native';
 import type { GraphPoint } from '../LineGraphProps';
 import { PathVerb } from '../core/PathCommand';
 import type { PathCommand } from '../core/PathCommand';
@@ -181,5 +182,31 @@ it.each([
       opacity: expected.currentOpacity,
     },
   ]);
+  act(() => renderer.unmount());
+});
+
+it('styles both axis label rows with axisLabelStyle over the defaults', () => {
+  const TopAxisLabel = () => null;
+  const BottomAxisLabel = () => null;
+  let renderer!: ReactTestRenderer;
+  act(() => {
+    renderer = create(
+      <AnimatedLineGraph
+        points={makePoints(1, 2)}
+        color="#ff0000"
+        TopAxisLabel={TopAxisLabel}
+        BottomAxisLabel={BottomAxisLabel}
+        axisLabelStyle={{ height: 30 }}
+      />
+    );
+  });
+  const getRowStyle = (Label: () => null) =>
+    StyleSheet.flatten(renderer.root.findByType(Label).parent?.props.style);
+
+  expect(getRowStyle(TopAxisLabel)).toEqual({ height: 30, marginTop: 20 });
+  expect(getRowStyle(BottomAxisLabel)).toEqual({
+    height: 30,
+    marginBottom: 20,
+  });
   act(() => renderer.unmount());
 });

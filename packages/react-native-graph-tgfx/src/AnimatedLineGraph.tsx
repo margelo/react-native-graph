@@ -101,6 +101,7 @@ export function AnimatedLineGraph({
   verticalPadding = lineThickness,
   TopAxisLabel,
   BottomAxisLabel,
+  axisLabelStyle,
   checkExactPoints = true,
   curve = 'bezier',
   gridLines,
@@ -601,21 +602,16 @@ export function AnimatedLineGraph({
     return stopPulsating;
   }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
-  const axisLabelContainerStyle = {
-    paddingTop: TopAxisLabel != null ? 20 : 0,
-    paddingBottom: BottomAxisLabel != null ? 20 : 0,
-  };
-
   const lineGradientEnd = useMemo(() => ({ x: width, y: 0 }), [width]);
   const fillGradientEnd = useMemo(() => ({ x: 0, y: height }), [height]);
 
   return (
     <View {...props}>
       <GestureDetector gesture={gesture}>
-        <Reanimated.View style={[styles.container, axisLabelContainerStyle]}>
+        <Reanimated.View style={styles.container}>
           {/* Top Label (max price) */}
           {TopAxisLabel != null && (
-            <View style={styles.axisRow}>
+            <View style={[styles.topAxisRow, axisLabelStyle]}>
               <TopAxisLabel />
             </View>
           )}
@@ -766,7 +762,7 @@ export function AnimatedLineGraph({
 
           {/* Bottom Label (min price) */}
           {BottomAxisLabel != null && (
-            <View style={styles.axisRow}>
+            <View style={[styles.bottomAxisRow, axisLabelStyle]}>
               <BottomAxisLabel />
             </View>
           )}
@@ -785,7 +781,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  axisRow: {
+  topAxisRow: {
     height: 17,
+    marginTop: 20,
+  },
+  bottomAxisRow: {
+    height: 17,
+    marginBottom: 20,
   },
 });
