@@ -80,6 +80,40 @@ export interface GraphGridLines {
   thickness?: number;
 }
 
+/** Props that restyle the built-in `Indicator`. Set them in a component you pass to `LineGraph`. */
+export interface IndicatorStyleProps {
+  /**
+   * Radius of the dot, without its border
+   *
+   * @default 7
+   */
+  radius?: number;
+  /**
+   * Color of the border around the dot
+   *
+   * @default '#ffffff'
+   */
+  borderColor?: string;
+  /**
+   * Width of the border around the dot
+   *
+   * @default 2.1
+   */
+  borderWidth?: number;
+  /**
+   * Color of the drop shadow
+   *
+   * @default 'rgba(0,0,0,0.2)'
+   */
+  shadowColor?: string;
+  /**
+   * Color of the ring that pulses out from the dot
+   *
+   * @default `color` at 40% opacity
+   */
+  pulseColor?: string;
+}
+
 /** How a graph connects its points. */
 export type GraphCurve = 'bezier' | 'linear';
 
@@ -164,7 +198,8 @@ export interface AnimatedGraphProps {
    */
   verticalPadding?: number;
   /**
-   * Enables an indicator which is displayed at the end of the graph
+   * Enables an indicator which is displayed at the end of the graph.
+   * Pass `Indicator` to draw your own.
    *
    * @default false
    */

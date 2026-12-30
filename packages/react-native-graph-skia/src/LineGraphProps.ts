@@ -8,6 +8,7 @@ import type {
   GraphCurve,
   GraphGridLines,
   GraphProps,
+  IndicatorStyleProps,
   LineGraphSeries,
   MultiGraphProps,
 } from './core/GraphProps';
@@ -17,6 +18,7 @@ export type {
   GraphGridLines,
   GraphPoint,
   GraphRange,
+  IndicatorStyleProps,
   LineGraphSeries,
 };
 
@@ -47,6 +49,35 @@ export interface SelectionDotProps {
    * `undefined` when the graph has no `selectionDotShadowColor`.
    */
   shadowColor?: string;
+}
+
+/** Props that `LineGraph` passes to its `Indicator`. */
+export interface IndicatorProps {
+  /**
+   * Whether the indicator shows. `false` while the selection dot shows: while the
+   * user scrubs, and after it with `persistSelectedDot`.
+   */
+  isActive: SharedValue<boolean>;
+  /**
+   * The graph's `indicatorPulsating`
+   */
+  isPulsating: boolean;
+  /**
+   * The graph's `color`
+   */
+  color: string;
+  /**
+   * The graph's `lineThickness`
+   */
+  lineThickness: number;
+  /**
+   * Horizontal position of the last point on the canvas
+   */
+  circleX: SharedValue<number>;
+  /**
+   * Vertical position of the last point on the canvas
+   */
+  circleY: SharedValue<number>;
 }
 
 interface BaseLineGraphProps extends ViewProps, GraphProps {
@@ -80,6 +111,14 @@ export interface AnimatedLineGraphProps
    * @default The built-in `SelectionDot`
    */
   SelectionDot?: React.ComponentType<SelectionDotProps> | null;
+
+  /**
+   * The element that renders the indicator at the last point. It renders
+   * inside the graph's canvas and needs `enableIndicator`.
+   *
+   * @default The built-in `Indicator`
+   */
+  Indicator?: React.ComponentType<IndicatorProps>;
 
   /**
    * The element that gets rendered above the Graph (usually the "max" point/value of the Graph)

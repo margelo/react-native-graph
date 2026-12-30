@@ -102,4 +102,32 @@ function FlatSelectionDot({ isActive, color }: SelectionDotProps) {
 
 The graph leaves room for the ring on the sides. When the last point is the highest or lowest value, set `verticalPadding` to `10` or more, or the ring is cut off. The pulse grows to a radius of about 29 points, so more `horizontalPadding` shows more of it.
 
+To change the indicator's look, wrap the built-in `Indicator` in your own component:
+
+```tsx
+import { Indicator, LineGraph, type IndicatorProps } from 'nitro-ui-graph'
+
+function DarkIndicator(props: IndicatorProps) {
+  return <Indicator {...props} radius={5} borderColor="#111827" />
+}
+
+<LineGraph
+  points={points}
+  height={200}
+  color="#4484B2"
+  enableIndicator
+  Indicator={DarkIndicator}
+/>
+```
+
+| Prop | What it changes | Default |
+| --- | --- | --- |
+| `radius` | The radius of the dot, without its border | `7` |
+| `borderColor` | The color of the border | `'#ffffff'` |
+| `borderWidth` | The width of the border | `2.1` |
+| `shadowColor` | The color of the shadow. `'transparent'` removes it. | `'rgba(0,0,0,0.2)'` |
+| `pulseColor` | The color of the pulse ring | The graph's `color` at 40% opacity |
+
+To draw a different indicator, pass a component that draws `nitro-ui-tgfx` elements around the point (0, 0), as for the selection dot. It receives `isActive`, `isPulsating`, `color` and `lineThickness`. `isActive` is `false` while the selection dot shows. The graph doesn't measure your indicator, so set `horizontalPadding` and `verticalPadding` to at least its radius.
+
 See [Gestures and selection](/docs/concepts/gestures-and-selection) for which point the graph selects.

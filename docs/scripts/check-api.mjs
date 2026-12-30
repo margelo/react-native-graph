@@ -18,6 +18,7 @@ const api = JSON.parse(
 
 const reactNativeExports = [
   'SelectionDot',
+  'Indicator',
   'GraphPoint',
   'GraphRange',
   'LineGraphProps',
@@ -25,6 +26,7 @@ const reactNativeExports = [
   'AnimatedLineGraphProps',
   'MultiLineGraphProps',
   'SelectionDotProps',
+  'IndicatorProps',
 ]
 
 const requiredExports = {
@@ -33,9 +35,11 @@ const requiredExports = {
   'react-native-graph-tgfx': reactNativeExports,
   'nitro-ui-graph': [
     'SelectionDot',
+    'Indicator',
     'LineGraphProps',
     'MultiLineGraphProps',
     'SelectionDotProps',
+    'IndicatorProps',
     'GraphPoint',
     'GraphRange',
   ],

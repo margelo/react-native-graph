@@ -84,7 +84,9 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: (sharedValue: { value: unknown }) => {
       if (sharedValue.value === pulse) mockPulse.isRunning = false;
     },
-    withSpring: (value: unknown) => (value === 1 ? morph : value),
+    // Only the morph springs with this damping.
+    withSpring: (value: unknown, { damping }: { damping: number }) =>
+      damping === 400 ? morph : value,
     withTiming: passValue,
     withRepeat: () => {
       mockPulse.starts++;

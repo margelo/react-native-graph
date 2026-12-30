@@ -23,7 +23,7 @@ Review graph code from an agent for these mistakes:
 
 For React Native:
 
-- **Props that need `animated`.** The pan gesture and its callbacks, `SelectionDot`, `enableIndicator`, `indicatorPulsating`, `TopAxisLabel` and `BottomAxisLabel` do nothing without `animated={true}`.
+- **Props that need `animated`.** The pan gesture and its callbacks, `SelectionDot`, `enableIndicator`, `indicatorPulsating`, `Indicator`, `TopAxisLabel` and `BottomAxisLabel` do nothing without `animated={true}`.
 - **A height.** Without a `height` in its style, or a flex parent that gives it one, the graph draws nothing.
 - **A custom selection dot.** It draws with elements of `@shopify/react-native-skia` for `react-native-graph`, and of `react-native-tgfx` for `react-native-graph-tgfx`. A React Native `View` doesn't work in either. See [Customize the selection dot](/docs/guides/selection-dot).
 

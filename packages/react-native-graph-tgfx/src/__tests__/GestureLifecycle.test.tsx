@@ -1,7 +1,11 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import type { ReactTestRenderer } from 'react-test-renderer';
-import type { AnimatedLineGraphProps, GraphPoint } from '../LineGraphProps';
+import type {
+  AnimatedLineGraphProps,
+  GraphPoint,
+  IndicatorProps,
+} from '../LineGraphProps';
 
 const mockPan = {
   x: { value: 0 },
@@ -77,7 +81,9 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: (sharedValue: { value: unknown }) => {
       if (sharedValue.value === pulse) mockPulse.isRunning = false;
     },
-    withSpring: (value: unknown) => (value === 1 ? morph : value),
+    // Only the morph springs with this damping.
+    withSpring: (value: unknown, { damping }: { damping: number }) =>
+      damping === 400 ? morph : value,
     withTiming: passValue,
     withRepeat: () => {
       mockPulse.starts++;
@@ -100,6 +106,7 @@ jest.mock('react-native-tgfx', () => ({
 
 import { LinearGradient } from 'react-native-tgfx';
 import { AnimatedLineGraph } from '../AnimatedLineGraph';
+import { Indicator } from '../Indicator';
 
 const POINTS: GraphPoint[] = [
   { date: new Date(2024, 0, 1), value: 10 },
@@ -380,6 +387,68 @@ describe('AnimatedLineGraph', () => {
     expect(onGestureEnd).not.toHaveBeenCalled();
   });
 
+  it('hides a custom Indicator at the last point while the user scrubs', () => {
+    const CustomIndicator = (_props: IndicatorProps): null => null;
+    const render = () =>
+      renderAnimatedGraph({
+        Indicator: CustomIndicator,
+        indicatorPulsating: true,
+      });
+    let renderer!: ReactTestRenderer;
+    act(() => {
+      renderer = create(render());
+    });
+    layout(renderer, 200, 100);
+    const getProps = () => renderer.root.findByType(CustomIndicator).props;
+    expect(renderer.root.findAllByType('Circle' as never)).toHaveLength(0);
+    expect(getProps()).toMatchObject({
+      isPulsating: true,
+      color: '#ff0000',
+      lineThickness: 3,
+    });
+    // The graph pads 10 points per side for the indicator.
+    expect(getProps().circleX.value).toBe(190);
+    expect(getProps().circleY.value).toBeCloseTo(50);
+    expect(getProps().isActive.value).toBe(true);
+
+    mockPan.isActive.value = true;
+    act(() => renderer.update(render()));
+    expect(getProps().isActive.value).toBe(false);
+
+    mockPan.isActive.value = false;
+    act(() => renderer.update(render()));
+    expect(getProps().isActive.value).toBe(true);
+  });
+
+  it('draws the built-in indicator in the style a wrapper sets', () => {
+    const StyledIndicator = (props: IndicatorProps) => (
+      <Indicator
+        {...props}
+        radius={4}
+        borderColor="#000000"
+        borderWidth={1}
+        pulseColor="#00ff00"
+      />
+    );
+    let renderer!: ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        renderAnimatedGraph({
+          Indicator: StyledIndicator,
+          indicatorPulsating: true,
+        })
+      );
+    });
+    layout(renderer, 200, 100);
+    const [pulse, border, dot] = renderer.root
+      .findAllByType('Circle' as never)
+      .map(({ props }) => ({ color: props.color, r: props.r.value }));
+
+    expect(pulse?.color).toBe('#00ff00');
+    expect(border).toEqual({ color: '#000000', r: 5 });
+    expect(dot).toEqual({ color: '#ff0000', r: 4 });
+  });
+
   it('draws the whole line in full color from the first layout until a scrub', () => {
     const render = () => renderAnimatedGraph({});
     let renderer!: ReactTestRenderer;
@@ -439,16 +508,14 @@ describe('AnimatedLineGraph', () => {
       });
 
       mockPan.isActive.value = true;
-      act(() => {
-        renderer.update(render());
-      });
+      // Two renders: the gesture, then the indicator reading what it set.
+      for (let i = 0; i < 2; i++) act(() => renderer.update(render()));
       expect(onGestureStart).toHaveBeenCalledTimes(1);
       expect(mockPulse.isRunning).toBe(false);
 
       mockPan.isActive.value = false;
-      act(() => {
-        renderer.update(render());
-      });
+      // Two renders: the gesture, then the indicator reading what it set.
+      for (let i = 0; i < 2; i++) act(() => renderer.update(render()));
       expect(onGestureStart).toHaveBeenCalledTimes(1);
       expect(onGestureEnd).toHaveBeenCalledTimes(1);
       expect(mockPulse).toEqual({

@@ -8,29 +8,16 @@ import React, {
 import { View, StyleSheet } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import Reanimated, {
-  interpolate,
   runOnJS,
   useAnimatedReaction,
   useSharedValue,
   useDerivedValue,
   cancelAnimation,
-  withRepeat,
-  withSequence,
-  withTiming,
-  withDelay,
   withSpring,
 } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
 
-import {
-  Blend,
-  Canvas,
-  Circle,
-  DropShadow,
-  Group,
-  LinearGradient,
-  Path,
-} from 'react-native-tgfx';
+import { Blend, Canvas, Group, LinearGradient, Path } from 'react-native-tgfx';
 
 import type { AnimatedLineGraphProps, GraphPoint } from './LineGraphProps';
 import { getPersistedPointX } from './core/utils/getPersistedPointX';
@@ -47,6 +34,7 @@ import {
 } from './core/CreateGraphPath';
 import type { GraphPathRange } from './core/CreateGraphPath';
 import type { PathCommand } from './core/PathCommand';
+import { Indicator as DefaultIndicator } from './Indicator';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getGradientColors } from './utils/getGradientColors';
@@ -62,20 +50,7 @@ import {
   getShownPath,
 } from './utils/morphPath';
 import type { MorphPaths } from './utils/morphPath';
-import { toPixels } from './utils/toPixels';
-import {
-  INDICATOR_BORDER_MULTIPLIER,
-  INDICATOR_PULSE_BLUR_RADIUS_BIG,
-  INDICATOR_PULSE_BLUR_RADIUS_SMALL,
-  INDICATOR_RADIUS,
-} from './core/Indicator';
-
-const INDICATOR_SPRING = {
-  mass: 1,
-  stiffness: 1000,
-  damping: 50,
-  velocity: 0,
-};
+import { INDICATOR_PADDING } from './core/Indicator';
 
 export function AnimatedLineGraph({
   points: allPoints,
@@ -95,9 +70,8 @@ export function AnimatedLineGraph({
   selectionDotShadowColor,
   enableIndicator = false,
   indicatorPulsating = false,
-  horizontalPadding = enableIndicator
-    ? Math.ceil(INDICATOR_RADIUS * INDICATOR_BORDER_MULTIPLIER)
-    : 0,
+  Indicator = DefaultIndicator,
+  horizontalPadding = enableIndicator ? INDICATOR_PADDING : 0,
   verticalPadding = lineThickness,
   TopAxisLabel,
   BottomAxisLabel,
@@ -146,32 +120,8 @@ export function AnimatedLineGraph({
   const isSelectionDotVisible = useSharedValue(false);
   // The canvas x of a dot kept after the gesture ended, or null without one.
   const persistedX = useSharedValue<number | null>(null);
-  const indicatorRadius = useSharedValue(INDICATOR_RADIUS);
-  const indicatorBorderRadius = useDerivedValue(
-    () => indicatorRadius.value * INDICATOR_BORDER_MULTIPLIER
-  );
-
-  // A persisted dot hides the indicator, so it hides the pulse ring too.
-  const pulseTrigger = useDerivedValue(() =>
-    isSelectionDotVisible.value ? 1 : 0
-  );
-  const indicatorPulseAnimation = useSharedValue(0);
-  const indicatorPulseRadius = useDerivedValue(() => {
-    if (pulseTrigger.value === 0) {
-      return interpolate(
-        indicatorPulseAnimation.value,
-        [0, 1],
-        [INDICATOR_PULSE_BLUR_RADIUS_SMALL, INDICATOR_PULSE_BLUR_RADIUS_BIG]
-      );
-    }
-    return 0;
-  });
-  const indicatorPulseOpacity = useDerivedValue(() => {
-    if (pulseTrigger.value === 0) {
-      return interpolate(indicatorPulseAnimation.value, [0, 1], [1, 0]);
-    }
-    return 0;
-  });
+  // The selection dot replaces the indicator, also while it persists.
+  const isIndicatorActive = useDerivedValue(() => !isSelectionDotVisible.value);
 
   // tgfx animates each gradient stop as its own value.
   const fadeInEnd = useDerivedValue(() => Math.min(0.15, pathEnd.value));
@@ -222,15 +172,8 @@ export function AnimatedLineGraph({
     enableIndicator ? getYForX(commands.value, indicatorX.value) || 0 : 0
   );
 
-  const indicatorPulseColor = useMemo(
-    () => getColorWithAlpha(color, 0.4),
-    [color]
-  );
-
   const shouldFillGradient = gradientFillColors != null;
   const indicatorVisible = enableIndicator && commandsChanged > 0;
-  const shouldPulsate =
-    indicatorVisible && indicatorPulsating && pointsInRange.length > 0;
 
   useEffect(() => {
     if (!canDrawGraph) {
@@ -385,27 +328,6 @@ export function AnimatedLineGraph({
     gradientPaths.value.isCrossfade ? 1 - interpolateProgress.value : 0
   );
 
-  const stopPulsating = useCallback(() => {
-    cancelAnimation(indicatorPulseAnimation);
-    indicatorPulseAnimation.value = 0;
-  }, [indicatorPulseAnimation]);
-
-  const startPulsating = useCallback(() => {
-    indicatorPulseAnimation.value = withRepeat(
-      withDelay(
-        1000,
-        withSequence(
-          withTiming(1, { duration: 1100 }),
-          withTiming(0, { duration: 0 }), // revert to 0
-          withTiming(0, { duration: 1200 }), // delay between pulses
-          withTiming(1, { duration: 1100 }),
-          withTiming(1, { duration: 2000 }) // delay after both pulses
-        )
-      ),
-      -1
-    );
-  }, [indicatorPulseAnimation]);
-
   const setFingerPoint = useCallback(
     (fingerX: number) => {
       if (drawingWidth <= 0) return;
@@ -490,18 +412,8 @@ export function AnimatedLineGraph({
     persistedX.value = null;
     // A new gesture may already have shown the dot again on the UI thread.
     if (!isActive.value) isSelectionDotVisible.value = false;
-    indicatorRadius.value = withSpring(INDICATOR_RADIUS, INDICATOR_SPRING);
     pathEnd.value = 1;
-    if (shouldPulsate) startPulsating();
-  }, [
-    indicatorRadius,
-    isActive,
-    isSelectionDotVisible,
-    pathEnd,
-    persistedX,
-    shouldPulsate,
-    startPulsating,
-  ]);
+  }, [isActive, isSelectionDotVisible, pathEnd, persistedX]);
 
   const updatePersistedSelection = useCallback(() => {
     const point = persistedPoint.current;
@@ -537,9 +449,7 @@ export function AnimatedLineGraph({
       if (active) {
         persistedPoint.current = undefined;
         persistedX.value = null;
-        indicatorRadius.value = withSpring(0, INDICATOR_SPRING);
         onGestureStart?.();
-        stopPulsating();
         return;
       }
 
@@ -554,13 +464,11 @@ export function AnimatedLineGraph({
       else updatePersistedSelection();
     },
     [
-      indicatorRadius,
       onGestureEnd,
       onGestureStart,
       persistSelectedDot,
       persistedX,
       resetSelection,
-      stopPulsating,
       updatePersistedSelection,
     ]
   );
@@ -593,13 +501,6 @@ export function AnimatedLineGraph({
   useEffect(() => {
     updatePersistedSelection();
   }, [commandsChanged, updatePersistedSelection]);
-
-  useEffect(() => {
-    // setIsActive and resetSelection restart the pulse once a gesture or a persisted dot ends.
-    if (shouldPulsate && !isActive.value && persistedPoint.current == null)
-      startPulsating();
-    return stopPulsating;
-  }, [isActive, shouldPulsate, startPulsating, stopPulsating]);
 
   const axisLabelContainerStyle = {
     paddingTop: TopAxisLabel != null ? 20 : 0,
@@ -728,38 +629,14 @@ export function AnimatedLineGraph({
               )}
 
               {canDrawGraph && indicatorVisible && (
-                <Group>
-                  {indicatorPulsating && (
-                    <Circle
-                      cx={indicatorX}
-                      cy={indicatorY}
-                      r={indicatorPulseRadius}
-                      opacity={indicatorPulseOpacity}
-                      color={indicatorPulseColor}
-                      style="fill"
-                    />
-                  )}
-
-                  <Circle
-                    cx={indicatorX}
-                    cy={indicatorY}
-                    r={indicatorBorderRadius}
-                    color="#ffffff"
-                  >
-                    <DropShadow
-                      dx={toPixels(2)}
-                      dy={toPixels(2)}
-                      color="rgba(0,0,0,0.2)"
-                      blur={toPixels(4)}
-                    />
-                  </Circle>
-                  <Circle
-                    cx={indicatorX}
-                    cy={indicatorY}
-                    r={indicatorRadius}
-                    color={color}
-                  />
-                </Group>
+                <Indicator
+                  isActive={isIndicatorActive}
+                  isPulsating={indicatorPulsating}
+                  color={color}
+                  lineThickness={lineThickness}
+                  circleX={indicatorX}
+                  circleY={indicatorY}
+                />
               )}
             </Canvas>
           </View>
