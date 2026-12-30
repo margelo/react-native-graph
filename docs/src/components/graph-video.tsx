@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 type GraphVideoProps = {
   src: string
@@ -14,18 +14,22 @@ type GraphVideoProps = {
 export function GraphVideo({ src, label, width, height }: GraphVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
 
+  const play = useCallback(() => {
+    videoRef.current?.play().catch((error: unknown) => {
+      console.error(`Could not play ${src}`, error)
+    })
+  }, [src])
+
+  // The autoPlay attribute would start the video before this can check for reduced motion.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      videoRef.current?.pause()
-  }, [])
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+  }, [play])
 
   const togglePlayback = () => {
     const video = videoRef.current
     if (!video) return
-    if (!video.paused) return video.pause()
-    video.play().catch((error: unknown) => {
-      console.error(`Could not play ${src}`, error)
-    })
+    if (video.paused) play()
+    else video.pause()
   }
 
   return (
@@ -41,7 +45,6 @@ export function GraphVideo({ src, label, width, height }: GraphVideoProps) {
         width={width}
         height={height}
         className="m-0 h-auto w-full rounded-lg"
-        autoPlay
         loop
         muted
         playsInline
