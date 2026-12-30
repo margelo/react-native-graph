@@ -21,7 +21,7 @@ import { toSkPath } from './utils/toSkPath';
 import type { StaticLineGraphProps } from './LineGraphProps';
 import { GridLines } from './GridLines';
 import { TickMarks } from './TickMarks';
-import { FADE_IN_MASK } from './core/LineMask';
+import { DEFAULT_FADE_IN_LENGTH, FADE_IN_MASK } from './core/LineMask';
 
 export function StaticLineGraph({
   points: allPoints,
@@ -30,6 +30,7 @@ export function StaticLineGraph({
   lineColors,
   lineThickness = 3,
   enableFadeInMask,
+  fadeInLength = DEFAULT_FADE_IN_LENGTH,
   gradientFillColors,
   onLayout: onGraphLayout,
   style,
@@ -105,7 +106,10 @@ export function StaticLineGraph({
     [color]
   );
   const gradientFrom = useMemo(() => vec(0, 0), []);
-  const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
+  const gradientTo = useMemo(
+    () => vec(width * fadeInLength, 0),
+    [fadeInLength, width]
+  );
   const lineColorsTo = useMemo(() => vec(width, 0), [width]);
   const strokeColors = useMemo(
     () => getGradientColors(lineColors),

@@ -33,7 +33,11 @@ import {
   INDICATOR_PULSE_BLUR_RADIUS_SMALL,
   INDICATOR_RADIUS,
 } from './core/Indicator';
-import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
+import {
+  DEFAULT_FADE_IN_LENGTH,
+  FADE_IN_LINE_MASK,
+  LINE_MASK,
+} from './core/LineMask';
 import { createPathMorph } from './core/MorphPaths';
 import type { MorphFrame, PathMorph } from './core/MorphPaths';
 import type { PathCommand, Point } from './core/PathCommand';
@@ -82,7 +86,7 @@ export interface LineGraphProps
    * an empty list draws no fill.
    */
   gradientFillColors?: string[];
-  /** Fade the line in over its first 15%. */
+  /** Fade the line in from the left. `fadeInLength` sets how far. */
   enableFadeInMask?: boolean;
   /**
    * The dot that marks the selected point while the user scrubs the graph, or `null` for none.
@@ -91,7 +95,6 @@ export interface LineGraphProps
 }
 
 const PAN_GESTURE_DELAY = 300;
-const FADE_IN_END = 0.15;
 const GRADIENT_START = { x: 0, y: 0 };
 
 export function LineGraph({
@@ -109,6 +112,7 @@ export function LineGraph({
   gridLines,
   tickMarks,
   enableFadeInMask = false,
+  fadeInLength = DEFAULT_FADE_IN_LENGTH,
   enablePanGesture = false,
   panGestureDelay = PAN_GESTURE_DELAY,
   panGestureHorizontalSlop,
@@ -275,7 +279,7 @@ export function LineGraph({
     } else if (x == null) {
       scrub.pathEnd = 1;
     }
-    const positions = getLinePositions(scrub.pathEnd);
+    const positions = getLinePositions(scrub.pathEnd, fadeInLength);
     lineMaskNode.set({ positions });
     if (animated) fadingLineMaskNode.set({ positions });
   };
@@ -479,7 +483,7 @@ export function LineGraph({
   );
 
   const lineGradientEnd = { x: canvas.width, y: 0 };
-  const linePositions = getLinePositions(scrub.pathEnd);
+  const linePositions = getLinePositions(scrub.pathEnd, fadeInLength);
   const lineMask = enableFadeInMask ? FADE_IN_LINE_MASK : LINE_MASK;
   const lineProps = {
     style: 'stroke',
@@ -610,8 +614,8 @@ function getDotTransform({ x, y }: Point) {
   return [{ translateX: x }, { translateY: y }];
 }
 
-function getLinePositions(pathEnd: number): number[] {
-  return [0, Math.min(FADE_IN_END, pathEnd), pathEnd, pathEnd, 1];
+function getLinePositions(pathEnd: number, fadeInLength: number): number[] {
+  return [0, Math.min(fadeInLength, pathEnd), pathEnd, pathEnd, 1];
 }
 
 /** The pulse ring at `progress`, or hidden while the selection dot shows. */

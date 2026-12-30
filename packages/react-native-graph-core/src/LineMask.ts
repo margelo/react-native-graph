@@ -15,5 +15,7 @@ export const FADE_IN_LINE_MASK = [
   DIMMED,
   DIMMED,
 ];
-/** The static line's fade-in, from transparent to opaque over its first 15%. */
+/** How much of the graph's width the fade-in covers. */
+export const DEFAULT_FADE_IN_LENGTH = 0.15;
+/** The static line's fade-in, from transparent to opaque. */
 export const FADE_IN_MASK = ['transparent', 'black'];

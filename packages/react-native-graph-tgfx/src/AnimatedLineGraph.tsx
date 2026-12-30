@@ -50,7 +50,11 @@ import type { PathCommand } from './core/PathCommand';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getGradientColors } from './utils/getGradientColors';
-import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
+import {
+  DEFAULT_FADE_IN_LENGTH,
+  FADE_IN_LINE_MASK,
+  LINE_MASK,
+} from './core/LineMask';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { getSelectionPosition } from './core/utils/getSelectionPosition';
@@ -85,6 +89,7 @@ export function AnimatedLineGraph({
   lineThickness = 3,
   range,
   enableFadeInMask,
+  fadeInLength = DEFAULT_FADE_IN_LENGTH,
   enablePanGesture = false,
   onPointSelected,
   onGestureStart,
@@ -174,7 +179,10 @@ export function AnimatedLineGraph({
   });
 
   // tgfx animates each gradient stop as its own value.
-  const fadeInEnd = useDerivedValue(() => Math.min(0.15, pathEnd.value));
+  const fadeInEnd = useDerivedValue(
+    () => Math.min(fadeInLength, pathEnd.value),
+    [fadeInLength, pathEnd]
+  );
   const positions = useMemo(
     () => [0, fadeInEnd, pathEnd, pathEnd, 1],
     [fadeInEnd, pathEnd]

@@ -2,6 +2,7 @@ import { LinearGradient, Path, vec } from '@shopify/react-native-skia';
 import React, { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
+import { DEFAULT_FADE_IN_LENGTH } from './core/LineMask';
 import { createMultiGraphPaths } from './core/MultiGraphPaths';
 import { GraphCanvas } from './GraphCanvas';
 import type { MultiLineGraphProps } from './LineGraphProps';
@@ -13,6 +14,7 @@ function MultiLineGraphImpl({
   range,
   lineThickness = 3,
   checkExactPoints = true,
+  fadeInLength = DEFAULT_FADE_IN_LENGTH,
   onLayout,
   ...props
 }: MultiLineGraphProps): React.ReactElement {
@@ -42,7 +44,10 @@ function MultiLineGraphImpl({
   );
 
   const gradientFrom = useMemo(() => vec(0, 0), []);
-  const gradientTo = useMemo(() => vec(width * 0.15, 0), [width]);
+  const gradientTo = useMemo(
+    () => vec(width * fadeInLength, 0),
+    [fadeInLength, width]
+  );
 
   return (
     <View {...props} onLayout={handleLayout}>

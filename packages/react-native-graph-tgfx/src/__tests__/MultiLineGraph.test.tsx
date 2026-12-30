@@ -64,6 +64,7 @@ describe('MultiLineGraph', () => {
       renderer = create(
         <MultiLineGraph
           lineThickness={2}
+          fadeInLength={0.4}
           series={[
             { points: POINTS, color: '#ff0000', enableFadeInMask: true },
             { points: POINTS, color: '#0000ff', lineThickness: 4 },
@@ -79,6 +80,10 @@ describe('MultiLineGraph', () => {
       'rgba(255, 0, 0, 0)',
       'rgba(255, 0, 0, 1)',
     ]);
+    expect(faded?.findByType('LinearGradient' as never).props.end).toEqual({
+      x: 160,
+      y: 0,
+    });
     expect(faded?.props.strokeWidth).toBe(2);
     expect(solid?.props.color).toBe('#0000ff');
     expect(solid?.props.strokeWidth).toBe(4);
