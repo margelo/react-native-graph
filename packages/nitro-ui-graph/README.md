@@ -12,6 +12,8 @@ Line graphs for [NitroUI](https://github.com/margelo/nitro-ui). It shares its pa
 
 `nitro-ui-graph` draws with TGFX through the [`nitro-ui-graph-tgfx`](https://www.npmjs.com/package/nitro-ui-graph-tgfx) adapter, which it re-exports. TGFX is the only renderer for NitroUI so far.
 
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/nitro-ui.gif" alt="Scrubbing through a price graph in a NitroUI app" width="360" />
+
 > [!NOTE]
 > This package is in development. `TopAxisLabel` and `BottomAxisLabel` aren't supported: lay out NitroUI views above and below the graph instead. See [#154](https://github.com/margelo/graph/issues/154).
 

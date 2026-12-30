@@ -1,7 +1,7 @@
 import { HomeLayout } from 'fumadocs-ui/layouts/home'
 import type { Metadata } from 'next'
 import { homeOptions } from '@/lib/layout'
-import { absoluteUrl, site } from '@/lib/site'
+import { absoluteUrl, previewImage, site } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'graph for React Native and NitroUI',
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     title: 'graph for React Native and NitroUI',
     description: site.description,
     url: absoluteUrl('/'),
+    images: previewImage,
   },
 }
 

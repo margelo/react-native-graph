@@ -105,7 +105,12 @@ export function PriceScreen() {
 }
 ```
 
-![A line graph morphing to new points](/img/change.gif)
+<GraphVideo
+  src="/img/change.mp4"
+  label="A line graph morphing to new points"
+  width={1206}
+  height={1180}
+/>
 
 Each tap on **Next day** morphs the line to the new week. This works because the example always shows seven points. When the number of points changes, the graph crossfades to the new line instead. See [Animate data changes](/docs/guides/animate-data-changes).
 
@@ -177,7 +182,12 @@ const styles = StyleSheet.create({
 })
 ```
 
-![A finger scrubbing through a line graph](/img/pan.gif)
+<GraphVideo
+  src="/img/pan.mp4"
+  label="A finger scrubbing through a line graph"
+  width={1206}
+  height={1180}
+/>
 
 The heading shows the latest price. When the user holds a finger on the graph for 300 milliseconds, the gesture starts and a selection dot appears on the line. While the finger moves, the dot follows it and the heading shows the price under it. When the finger lifts, the dot disappears and the heading returns to the latest price. To keep the last point selected, set `persistSelectedDot`.
 

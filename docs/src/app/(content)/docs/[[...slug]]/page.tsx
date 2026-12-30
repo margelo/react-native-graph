@@ -9,7 +9,7 @@ import type { Metadata } from 'next'
 import { ArticleActions } from '@/components/article-actions'
 import { VersionBanner } from '@/components/version-banner'
 import { MargeloCallout } from '@/lib/layout'
-import { absoluteUrl, site, sourceUrl } from '@/lib/site'
+import { absoluteUrl, previewImage, site, sourceUrl } from '@/lib/site'
 import { workingVersion } from '@/lib/versions'
 import { resolvePage, sectionParams } from '@/lib/source'
 import { getMDXComponents } from '@/mdx-components'
@@ -66,6 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: page.data.title,
       description: page.data.description,
       url: absoluteUrl(page.url),
+      images: previewImage,
     },
   }
 }

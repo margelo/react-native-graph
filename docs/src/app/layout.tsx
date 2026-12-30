@@ -1,6 +1,6 @@
 import { DocsProvider } from '@/components/search-provider'
 import type { Metadata } from 'next'
-import { site } from '@/lib/site'
+import { previewImage, site } from '@/lib/site'
 import './global.css'
 
 export const metadata: Metadata = {
@@ -14,8 +14,9 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.name,
     description: site.description,
+    images: previewImage,
   },
-  twitter: { card: 'summary' },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({
