@@ -58,7 +58,36 @@ Set `panGestureHorizontalSlop` to start on a sideways drag instead of a hold. A 
 
 ## Change the selection dot
 
-`selectionDotShadowColor` changes the color of the halo around the dot, and `SelectionDot={null}` hides the dot. To draw your own, pass a component that draws `nitro-ui-tgfx` elements around the point (0, 0). The graph moves it along the line:
+`selectionDotShadowColor` changes the color of the halo around the dot, and `SelectionDot={null}` hides the dot. To change its size, halo or shadow, wrap the built-in `SelectionDot` in your own component:
+
+```tsx
+import {
+  LineGraph,
+  SelectionDot,
+  type SelectionDotProps,
+} from 'nitro-ui-graph'
+
+function LargeSelectionDot(props: SelectionDotProps) {
+  return <SelectionDot {...props} radius={8} haloRadius={20} haloOpacity={0.2} />
+}
+
+<LineGraph
+  points={points}
+  height={200}
+  color="#4484B2"
+  enablePanGesture
+  SelectionDot={LargeSelectionDot}
+/>
+```
+
+| Prop | What it changes | Default |
+| --- | --- | --- |
+| `radius` | The radius of the dot | `5` |
+| `haloRadius` | The radius of the halo. `0` removes the halo. | Six times `radius` |
+| `haloOpacity` | The opacity of the halo, from `0` to `1` | `0.05` |
+| `dotShadowColor` | The color of the shadow behind the dot. `'transparent'` removes it. | `'rgba(0,0,0,0.5)'` |
+
+To draw your own, pass a component that draws `nitro-ui-tgfx` elements around the point (0, 0). The graph moves it along the line:
 
 ```tsx
 import { Circle } from 'nitro-ui-tgfx'

@@ -14,4 +14,5 @@ export type {
   GraphCurve,
   GraphGridLines,
   LineGraphSeries,
+  SelectionDotStyleProps,
 } from './core/GraphProps';

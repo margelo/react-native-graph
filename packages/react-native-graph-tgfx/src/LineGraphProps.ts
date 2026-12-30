@@ -10,6 +10,7 @@ import type {
   GraphProps,
   LineGraphSeries,
   MultiGraphProps,
+  SelectionDotStyleProps,
 } from './core/GraphProps';
 
 export type {
@@ -18,6 +19,7 @@ export type {
   GraphPoint,
   GraphRange,
   LineGraphSeries,
+  SelectionDotStyleProps,
 };
 
 /** Props that `LineGraph` passes to its `SelectionDot`. */

@@ -1,9 +1,9 @@
 ---
 title: Customize the selection dot
-description: Hide the dot that follows the finger while scrubbing, or draw your own with Skia or TGFX elements.
+description: Restyle or hide the dot that follows the finger while scrubbing, or draw your own with Skia or TGFX elements.
 ---
 
-The selection dot marks the finger's position on the line while the user scrubs. You can keep the default dot, recolor it, hide it, or pass your own component.
+The selection dot marks the finger's position on the line while the user scrubs. You can keep the default dot, restyle it, hide it, or pass your own component.
 
 ![A custom selection dot on a price graph](/img/selection-dot.jpeg)
 
@@ -26,6 +26,36 @@ The default dot is a circle in the line color inside a faint halo. `selectionDot
   selectionDotShadowColor="#4484B2"
 />
 ```
+
+To change its size, halo or shadow, wrap the built-in `SelectionDot` in your own component and pass that to the graph:
+
+```tsx
+import {
+  LineGraph,
+  SelectionDot,
+  type SelectionDotProps,
+} from 'react-native-graph'
+
+function LargeSelectionDot(props: SelectionDotProps) {
+  return <SelectionDot {...props} radius={8} haloRadius={20} haloOpacity={0.2} />
+}
+
+<LineGraph
+  style={{ height: 200 }}
+  points={priceHistory}
+  animated={true}
+  color="#4484B2"
+  enablePanGesture={true}
+  SelectionDot={LargeSelectionDot}
+/>
+```
+
+| Prop | What it changes | Default |
+| --- | --- | --- |
+| `radius` | The radius of the dot | `5` |
+| `haloRadius` | The radius of the halo. `0` removes the halo. | Six times `radius` |
+| `haloOpacity` | The opacity of the halo, from `0` to `1` | `0.05` |
+| `dotShadowColor` | The color of the shadow behind the dot. `'transparent'` removes it. | `'rgba(0,0,0,0.5)'` |
 
 To hide the dot, pass `null`. The pan gesture and its callbacks keep working:
 

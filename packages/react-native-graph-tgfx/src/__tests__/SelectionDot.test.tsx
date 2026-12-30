@@ -28,13 +28,21 @@ jest.mock('react-native-reanimated', () => ({
   cancelAnimation: jest.fn(),
   interpolate: jest.fn(),
   runOnJS: (callback: unknown) => callback,
-  useAnimatedReaction: jest.fn(),
-  useDerivedValue: () => ({ value: 0 }),
+  // Runs once, so the dot renders in the state isActive has.
+  useAnimatedReaction: (
+    prepare: () => unknown,
+    react: (value: unknown) => void
+  ) => react(prepare()),
+  useDerivedValue: (compute: () => unknown) => ({
+    get value() {
+      return compute();
+    },
+  }),
   useSharedValue: (value: unknown) => ({ value }),
   withDelay: jest.fn(),
   withRepeat: jest.fn(),
   withSequence: jest.fn(),
-  withSpring: jest.fn(),
+  withSpring: (value: unknown) => value,
   withTiming: jest.fn(),
 }));
 jest.mock('react-native-gesture-handler', () => ({
@@ -104,6 +112,15 @@ function renderDot(
   return { graph, dot };
 }
 
+function getCircleProps(
+  props: React.ComponentProps<typeof SelectionDot>
+): Record<string, unknown>[] {
+  return findElements(
+    SelectionDot(props),
+    (node) => node.type === 'Circle'
+  ).map((node) => node.props);
+}
+
 function getHaloColor(props: SelectionDotProps): unknown {
   const halo = findElements(
     SelectionDot(props),
@@ -137,5 +154,36 @@ describe('selectionDotShadowColor', () => {
 
   it('keeps the default halo color without it', () => {
     expect(getHaloColor(dotProps)).toBe('#333333');
+  });
+});
+
+describe('built-in dot style', () => {
+  const activeDot = {
+    ...dotProps,
+    isActive: { value: true },
+  } as unknown as SelectionDotProps;
+
+  it('keeps its size and halo without style props', () => {
+    const [halo, dot] = getCircleProps(activeDot);
+
+    expect(halo).toMatchObject({ opacity: 0.05, r: { value: 30 } });
+    expect(dot).toMatchObject({ r: { value: 5 } });
+  });
+
+  it('scales the halo with the radius', () => {
+    const [halo, dot] = getCircleProps({ ...activeDot, radius: 8 });
+
+    expect(halo).toMatchObject({ r: { value: 48 } });
+    expect(dot).toMatchObject({ r: { value: 8 } });
+  });
+
+  it('takes its own halo radius and opacity', () => {
+    const [halo] = getCircleProps({
+      ...activeDot,
+      haloRadius: 12,
+      haloOpacity: 0.3,
+    });
+
+    expect(halo).toMatchObject({ opacity: 0.3, r: { value: 12 } });
   });
 });

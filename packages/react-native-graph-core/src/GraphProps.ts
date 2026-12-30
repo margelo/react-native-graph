@@ -212,3 +212,31 @@ export interface AnimatedGraphProps {
    */
   onGestureEnd?: () => void;
 }
+
+/** Props that restyle the built-in `SelectionDot`. Set them in a component you pass to `LineGraph`. */
+export interface SelectionDotStyleProps {
+  /**
+   * Radius of the dot
+   *
+   * @default 5
+   */
+  radius?: number;
+  /**
+   * Radius of the halo around the dot. `0` removes the halo.
+   *
+   * @default Six times `radius`
+   */
+  haloRadius?: number;
+  /**
+   * Opacity of the halo, from 0 to 1. `shadowColor` sets its color.
+   *
+   * @default 0.05
+   */
+  haloOpacity?: number;
+  /**
+   * Color of the blurred shadow directly behind the dot
+   *
+   * @default 'rgba(0,0,0,0.5)'
+   */
+  dotShadowColor?: string;
+}
