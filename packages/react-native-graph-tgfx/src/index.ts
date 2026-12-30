@@ -9,6 +9,7 @@ export type {
   GraphGridLines,
   GraphPoint,
   GraphRange,
+  GraphTickMarkStyle,
   LineGraphProps,
   LineGraphSeries,
   MultiLineGraphProps,

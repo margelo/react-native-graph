@@ -37,6 +37,7 @@ export function StaticLineGraph({
   curve = 'bezier',
   gridLines,
   tickMarks,
+  tickMarkStyle,
   ...props
 }: StaticLineGraphProps): React.ReactElement {
   const [width, setWidth] = useState(0);
@@ -179,12 +180,13 @@ export function StaticLineGraph({
         </Path>
         {tickMarks != null && (
           <TickMarks
+            {...tickMarkStyle}
             dates={tickMarks}
             xRange={pathRange.x}
             canvasWidth={width}
             canvasHeight={height}
             horizontalPadding={lineThickness}
-            color={color}
+            color={tickMarkStyle?.color ?? color}
           />
         )}
       </Canvas>

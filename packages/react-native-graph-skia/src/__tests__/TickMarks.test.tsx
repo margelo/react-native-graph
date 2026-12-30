@@ -157,3 +157,52 @@ describe.each([
     });
   });
 });
+
+it('draws the ticks in the style of tickMarkStyle', () => {
+  let renderer!: ReactTestRenderer;
+  act(() => {
+    renderer = create(
+      <TickMarks
+        dates={TICK_MARKS}
+        xRange={{ min: TICK_MARKS[1]!, max: TICK_MARKS[2]! }}
+        canvasWidth={220}
+        canvasHeight={100}
+        horizontalPadding={0}
+        color="#00ff00"
+        length={12}
+        thickness={2}
+        opacity={1}
+      />
+    );
+  });
+
+  expect(renderer.root.findByType('Path' as never).props).toMatchObject({
+    strokeWidth: 2,
+    color: '#00ff00',
+    opacity: 1,
+  });
+});
+
+it.each([
+  ['AnimatedLineGraph', AnimatedLineGraph],
+  ['StaticLineGraph', StaticLineGraph],
+])('%s passes tickMarkStyle to its ticks', (_name, Graph) => {
+  let renderer!: ReactTestRenderer;
+  act(() => {
+    renderer = create(
+      <Graph
+        points={POINTS}
+        color="#ff0000"
+        tickMarks={TICK_MARKS}
+        tickMarkStyle={{ length: 12 }}
+      />
+    );
+  });
+  layout(renderer, 220, 100);
+
+  // Without a color of their own, the ticks keep the graph's.
+  expect(renderer.root.findByType(TickMarks).props).toMatchObject({
+    length: 12,
+    color: '#ff0000',
+  });
+});

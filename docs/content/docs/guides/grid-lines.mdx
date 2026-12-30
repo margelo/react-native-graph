@@ -42,7 +42,25 @@ The lines split the graph into equal sections. They don't snap to dates or round
 />
 ```
 
-You choose the dates, for example one per week. Dates outside the range aren't drawn. The ticks use the graph's `color` at half opacity.
+You choose the dates, for example one per week. Dates outside the range aren't drawn.
+
+`tickMarkStyle` changes how the ticks look:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  tickMarks={weekStarts}
+  tickMarkStyle={{ color: '#6b7280', length: 10, thickness: 2, opacity: 1 }}
+/>
+```
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `color` | The color of the ticks | The graph's `color` |
+| `length` | How far the ticks reach up from the bottom edge | `6` |
+| `thickness` | The width of the ticks | `1` |
+| `opacity` | The opacity of the ticks, from `0` to `1` | `0.5` |
 
 ## Place something at a value
 
