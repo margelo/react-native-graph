@@ -10,6 +10,8 @@
 
 The [`react-native-graph`](https://www.npmjs.com/package/react-native-graph) line graph, drawn with [react-native-tgfx](https://github.com/margelo/react-native-tgfx) instead of [Skia](https://www.npmjs.com/package/react-native-graph-skia). It takes the same props as `react-native-graph`.
 
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/tgfx.gif" alt="A line graph drawn with TGFX, morphing between time ranges" width="360" />
+
 The [documentation](https://graph.margelo.com/docs/renderers/tgfx) covers what the renderer needs and how it differs from Skia.
 
 ## Installation

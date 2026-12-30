@@ -10,7 +10,7 @@
 
 Beautiful, high-performance Graphs/Charts for React Native.
 
-<img src="https://raw.githubusercontent.com/margelo/graph/main/img/demo.gif" height="130" />
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/demo.gif" alt="An animated line graph" width="400" />
 
 ## About
 
@@ -214,6 +214,8 @@ Example:
 
 ### `curve`
 
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/curve.png" alt="A smooth curve next to straight segments" width="500" />
+
 How the graph connects adjacent points. Defaults to `'bezier'`. Set it to `'linear'` to draw a straight segment between each point in order, without smoothing or sampling, so every measured value stays on the line.
 
 ```jsx
@@ -302,6 +304,8 @@ The example app shows this with the **Horizontal Scroll** toggle, with both rend
 ---
 
 ### `lineColors`
+
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/gradient.png" alt="A line with a color gradient" width="300" />
 
 Draws the line as a horizontal gradient. `color` stays required for the selection dot and indicator. The fade-in mask, the pan gesture dimming and `gradientFillColors` keep working.
 
@@ -481,6 +485,8 @@ This example shows January 2000 and sets the y-axis range to 0 through 200:
 
 ### `tickMarks`
 
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/grid.png" alt="Grid lines and tick marks" width="300" />
+
 Draws short tick marks along the bottom edge of the graph at the dates you pass. They use the graph's time axis and padding, so a tick lines up with the point at the same date. You choose the dates, for example one per week or month:
 
 ```jsx
@@ -532,6 +538,8 @@ Example:
 See this [example `<SelectionDot />` component](https://github.com/margelo/graph/blob/main/examples/react-native/src/components/CustomSelectionDot.tsx).
 
 ## Multiple lines
+
+<img src="https://raw.githubusercontent.com/margelo/graph/main/img/lines.png" alt="Two lines on one scale" width="300" />
 
 `MultiLineGraph` draws several static lines on one canvas. Every series shares one scale that covers the dates and values of all series, so lines with different time or value ranges line up. Empty series draw nothing. `range` overrides the shared scale, like on `LineGraph`.
 

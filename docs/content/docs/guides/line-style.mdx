@@ -19,6 +19,8 @@ description: Change the line's width, color it with a gradient, draw straight se
 
 `lineColors` draws the line as a horizontal gradient, from the first color on the left to the last on the right:
 
+![A line that changes from red to purple, blue and green](/img/gradient.png)
+
 ```tsx
 <LineGraph
   points={priceHistory}
@@ -32,6 +34,8 @@ description: Change the line's width, color it with a gradient, draw straight se
 ## Draw straight segments
 
 By default, the graph draws a smooth curve that rounds off peaks. Set `curve="linear"` to connect the points with straight segments, so every value stays on the line:
+
+![The same points as a smooth curve on the left and as straight segments on the right](/img/curve.png)
 
 ```tsx
 <LineGraph
@@ -48,6 +52,8 @@ With `curve="linear"`, the graph draws every point, so `checkExactPoints` has no
 ## Fade in the start of the line
 
 `enableFadeInMask` fades the line in from the left, across the first 15% of the graph's width.
+
+![A line that fades in from the left](/img/fade.png)
 
 <Tabs
   items={['React Native', 'NitroUI']}
