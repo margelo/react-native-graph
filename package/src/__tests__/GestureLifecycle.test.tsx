@@ -470,6 +470,25 @@ describe('AnimatedLineGraph', () => {
     }
   );
 
+  it('selects the point again when a new gesture stays at the same position', () => {
+    const onPointSelected = jest.fn();
+    const render = () => renderAnimatedGraph({ onPointSelected });
+    let renderer!: ReactTestRenderer;
+    act(() => {
+      renderer = create(render());
+    });
+    layout(renderer, 200, 100);
+    const update = () => act(() => renderer.update(render()));
+
+    mockPan.x.value = 100;
+    for (const isActive of [true, false, true, false]) {
+      mockPan.isActive.value = isActive;
+      update();
+    }
+
+    expect(onPointSelected.mock.calls).toEqual([[POINTS[1]], [POINTS[1]]]);
+  });
+
   it('stops the pulse when the graph empties and on unmount', () => {
     const render = (points: GraphPoint[]) =>
       renderAnimatedGraph({ points, indicatorPulsating: true });
