@@ -1,7 +1,13 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { AnimationFrameScheduler } from 'nitro-ui-core';
 import { Circle, DropShadow, Group, useNode } from 'nitro-ui-tgfx';
-import { CIRCLE_RADIUS, CIRCLE_RADIUS_MULTIPLIER } from './core/SelectionDot';
+import type { SelectionDotStyleProps } from './core/GraphProps';
+import {
+  CIRCLE_RADIUS,
+  CIRCLE_RADIUS_MULTIPLIER,
+  DOT_SHADOW_COLOR,
+  HALO_OPACITY,
+} from './core/SelectionDot';
 import { springRadius } from './animation';
 
 /**
@@ -30,38 +36,42 @@ export function SelectionDot({
   isActive,
   color,
   shadowColor = '#333333',
-}: SelectionDotProps): React.ReactElement {
+  radius = CIRCLE_RADIUS,
+  haloRadius = radius * CIRCLE_RADIUS_MULTIPLIER,
+  haloOpacity = HALO_OPACITY,
+  dotShadowColor = DOT_SHADOW_COLOR,
+}: SelectionDotProps & SelectionDotStyleProps): React.ReactElement {
   const halo = useNode();
   const dot = useNode();
-  const target = isActive ? CIRCLE_RADIUS : 0;
-  // The radius drawn last, which the next spring starts from.
-  const radius = useRef(target);
+  const target = isActive ? 1 : 0;
+  // The scale drawn last, which the next spring starts from.
+  const scale = useRef(target);
 
   // A layout effect writes the spring's first frame in the same task as the commit that draws the target.
   useLayoutEffect(() => {
-    const from = radius.current;
+    const from = scale.current;
     if (from === target) return;
-    const draw = (r: number): void => {
-      radius.current = r;
-      dot.set({ r });
-      halo.set({ r: r * CIRCLE_RADIUS_MULTIPLIER });
+    const draw = (value: number): void => {
+      scale.current = value;
+      dot.set({ r: radius * value });
+      halo.set({ r: haloRadius * value });
     };
     draw(from);
     return springRadius(new AnimationFrameScheduler(), from, target, draw);
-  }, [dot, halo, target]);
+  }, [dot, halo, haloRadius, radius, target]);
 
   return (
     <Group>
       <Circle
         ref={halo}
-        opacity={0.05}
+        opacity={haloOpacity}
         cx={0}
         cy={0}
-        r={target * CIRCLE_RADIUS_MULTIPLIER}
+        r={haloRadius * target}
         color={shadowColor}
       />
-      <Circle ref={dot} cx={0} cy={0} r={radius.current} color={color}>
-        <DropShadow dx={0} dy={0} color="rgba(0,0,0,0.5)" blur={4} />
+      <Circle ref={dot} cx={0} cy={0} r={radius * scale.current} color={color}>
+        <DropShadow dx={0} dy={0} color={dotShadowColor} blur={4} />
       </Circle>
     </Group>
   );

@@ -539,6 +539,8 @@ Renders the selection dot. It defaults to the built-in `SelectionDot`. Pass `nul
 
 > Requires `animated` and `enablePanGesture` to be `true`.
 
+To restyle the built-in dot, wrap it in your own component and set `radius`, `haloRadius`, `haloOpacity` or `dotShadowColor` on it.
+
 A custom selection-dot component receives these props from `LineGraph`. All except `shadowColor` are required and have no defaults when you render `SelectionDot` directly.
 
 | Prop            | Type                   | Default         | Description                                                 |

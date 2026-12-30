@@ -1,7 +1,12 @@
 // Type-level checks: compile with the NitroUI example's TypeScript setup.
 import React from 'react';
 import { Circle } from 'nitro-ui-tgfx';
-import { getYForValue, LineGraph, MultiLineGraph } from '../index';
+import {
+  getYForValue,
+  LineGraph,
+  MultiLineGraph,
+  SelectionDot,
+} from '../index';
 import type {
   LineGraphProps,
   LineGraphSeries,
@@ -91,6 +96,7 @@ export const panGraph = (
   />
 );
 export const dotGraph = <LineGraph {...props} SelectionDot={CustomDot} />;
+export const styledDotGraph = <LineGraph {...props} SelectionDot={StyledDot} />;
 export const dotlessGraph = <LineGraph {...props} SelectionDot={null} />;
 export const sharedValueCallback = (
   <LineGraph
@@ -99,6 +105,19 @@ export const sharedValueCallback = (
     onPointSelected={(point: { value: { value: number } }) => point}
   />
 );
+
+// A wrapper restyles the built-in dot.
+export function StyledDot(dotProps: SelectionDotProps): React.ReactElement {
+  return (
+    <SelectionDot
+      {...dotProps}
+      radius={8}
+      haloRadius={16}
+      haloOpacity={0.2}
+      dotShadowColor="transparent"
+    />
+  );
+}
 
 // A custom dot gets plain values and draws around (0, 0).
 export function CustomDot({
