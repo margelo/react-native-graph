@@ -88,6 +88,7 @@ export const panGraph = (
     indicatorPulsating
     enableFadeInMask
     selectionDotShadowColor="#4484B2"
+    unselectedLineOpacity={0.5}
   />
 );
 export const dotGraph = <LineGraph {...props} SelectionDot={CustomDot} />;

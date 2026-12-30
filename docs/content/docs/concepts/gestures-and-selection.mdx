@@ -18,7 +18,7 @@ With the pan gesture, the user presses the graph and drags a finger along it to 
 2. `onPointSelected` runs with a `GraphPoint` each time the finger reaches a different point.
 3. `onGestureEnd` runs once when the finger lifts, or when another gesture takes over, such as a parent scroll view.
 
-A touch that never starts the gesture runs none of them. While the user scrubs, the line to the right of the finger is dimmed, and the indicator hides.
+A touch that never starts the gesture runs none of them. While the user scrubs, the line to the right of the finger is dimmed to 20% opacity, and the indicator hides. `unselectedLineOpacity` changes how much the line dims, and `1` keeps it in full color.
 
 When the gesture ends, the selection dot disappears and the line returns to its full color. With `persistSelectedDot`, both stay at the last selected point until the next gesture. When the data, the range or the size changes, the dot moves with its point. Once that point is no longer in the graph, the dot disappears and the line returns to its full color.
 

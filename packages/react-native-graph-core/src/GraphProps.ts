@@ -152,6 +152,13 @@ export interface AnimatedGraphProps {
    */
   selectionDotShadowColor?: string;
   /**
+   * Opacity of the line after the selected point while the selection dot shows,
+   * from 0 to 1. Set it to 1 to keep the whole line in full color.
+   *
+   * @default 0.2
+   */
+  unselectedLineOpacity?: number;
+  /**
    * Horizontal padding applied to graph, so the pan gesture dot doesn't get cut off horizontally
    *
    * @default `10` with `enableIndicator`, otherwise `0`

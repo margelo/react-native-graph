@@ -53,7 +53,7 @@ import type { PathCommand } from './core/PathCommand';
 import { getColorWithAlpha } from './utils/getColorWithAlpha';
 import { usePanGesture } from './hooks/usePanGesture';
 import { getGradientColors } from './utils/getGradientColors';
-import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
+import { DEFAULT_UNSELECTED_LINE_OPACITY, getLineMask } from './core/LineMask';
 import { getYForX } from './core/GetYForX';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { getSelectionPosition } from './core/utils/getSelectionPosition';
@@ -121,6 +121,7 @@ export function AnimatedLineGraph({
   panGestureHorizontalSlop,
   SelectionDot = DefaultSelectionDot,
   selectionDotShadowColor,
+  unselectedLineOpacity = DEFAULT_UNSELECTED_LINE_OPACITY,
   enableIndicator = false,
   indicatorPulsating = false,
   horizontalPadding = enableIndicator
@@ -353,24 +354,23 @@ export function AnimatedLineGraph({
     () => getGradientColors(lineColors),
     [lineColors]
   );
+  const lineMask = useMemo(
+    () => getLineMask(enableFadeInMask ?? false, unselectedLineOpacity),
+    [enableFadeInMask, unselectedLineOpacity]
+  );
   const gradientColors = useMemo(() => {
+    const dimmedColor = getColorWithAlpha(color, unselectedLineOpacity);
     if (enableFadeInMask) {
       return [
         getColorWithAlpha(color, 0),
         getColorWithAlpha(color, 1),
         getColorWithAlpha(color, 1),
-        getColorWithAlpha(color, 0.2),
-        getColorWithAlpha(color, 0.2),
+        dimmedColor,
+        dimmedColor,
       ];
     }
-    return [
-      color,
-      color,
-      color,
-      getColorWithAlpha(color, 0.2),
-      getColorWithAlpha(color, 0.2),
-    ];
-  }, [color, enableFadeInMask]);
+    return [color, color, color, dimmedColor, dimmedColor];
+  }, [color, enableFadeInMask, unselectedLineOpacity]);
 
   const path = useDerivedValue(
     () => interpolatePath(paths.value, interpolateProgress.value, straightLine),
@@ -670,9 +670,7 @@ export function AnimatedLineGraph({
                             <LinearGradient
                               start={vec(0, 0)}
                               end={vec(width, 0)}
-                              colors={
-                                enableFadeInMask ? FADE_IN_LINE_MASK : LINE_MASK
-                              }
+                              colors={lineMask}
                               positions={positions}
                             />
                           </Blend>
