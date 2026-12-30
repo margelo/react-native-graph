@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { ViewProps } from 'react-native';
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Color } from 'react-native-tgfx';
 import type { GraphPoint, GraphRange } from './core/CreateGraphPath';
@@ -91,6 +91,13 @@ export interface AnimatedLineGraphProps
    * The element that gets rendered below the Graph (usually the "min" point/value of the Graph)
    */
   BottomAxisLabel?: () => React.ReactElement | null;
+
+  /**
+   * Style of the rows around `TopAxisLabel` and `BottomAxisLabel`
+   *
+   * @default A `height` of 17, with a margin of 20 to the graph's edge
+   */
+  axisLabelStyle?: StyleProp<ViewStyle>;
 }
 
 /** Props of `MultiLineGraph`. It also takes the props of a React Native `View`. */

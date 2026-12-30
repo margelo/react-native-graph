@@ -156,6 +156,7 @@ function App() {
 | `indicatorPulsating`      | `boolean`                                  | `false`                                            | `animated={true}` | Pulses the indicator while the graph is idle. Requires `enableIndicator`.                                                              |
 | `TopAxisLabel`            | `() => ReactElement \| null`               | `undefined`. Nothing is rendered.                  | `animated={true}` | Renders a label above the graph.                                                                                                       |
 | `BottomAxisLabel`         | `() => ReactElement \| null`               | `undefined`. Nothing is rendered.                  | `animated={true}` | Renders a label below the graph.                                                                                                       |
+| `axisLabelStyle`          | `StyleProp<ViewStyle>`                     | `height: 17`, and a margin of `20` to the graph's edge | `animated={true}` | Styles the rows around `TopAxisLabel` and `BottomAxisLabel`.                                                                           |
 
 ### Data types
 
