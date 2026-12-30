@@ -1,4 +1,5 @@
 export * from './SelectionDot';
+export * from './Indicator';
 export * from './LineGraph';
 export * from './MultiLineGraph';
 export { getYForValue } from './core/CreateGraphPath';
@@ -9,6 +10,8 @@ export type {
   GraphGridLines,
   GraphPoint,
   GraphRange,
+  IndicatorProps,
+  IndicatorStyleProps,
   LineGraphProps,
   LineGraphSeries,
   MultiLineGraphProps,

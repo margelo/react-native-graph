@@ -1,6 +1,6 @@
 ---
 title: Show an indicator at the last point
-description: Mark the latest value with an indicator, let it pulse, and give it the padding it needs.
+description: Mark the latest value with an indicator, let it pulse, restyle or replace it, and give it the padding it needs.
 ---
 
 `enableIndicator` draws a dot at the last point of the line, so the latest price stands out. With `indicatorPulsating`, a ring pulses out from it while the user isn't scrubbing.
@@ -42,6 +42,76 @@ The indicator is a dot in the line color with a white ring. `indicatorPulsating`
 
 While the user scrubs with the [pan gesture](/docs/guides/pan-gesture), the indicator shrinks away and the pulse stops. Both return when the finger lifts. With `persistSelectedDot`, they stay hidden until the selection clears.
 
+## Restyle the indicator
+
+To change the indicator's look, wrap the built-in `Indicator` in your own component and pass that to the graph. This one is smaller and has a dark border:
+
+```tsx
+import {
+  Indicator,
+  LineGraph,
+  type IndicatorProps,
+} from 'react-native-graph'
+
+function DarkIndicator(props: IndicatorProps) {
+  return <Indicator {...props} radius={5} borderColor="#111827" />
+}
+
+<LineGraph
+  style={{ height: 200 }}
+  points={points}
+  animated={true}
+  color="#4484B2"
+  enableIndicator={true}
+  Indicator={DarkIndicator}
+/>
+```
+
+| Prop | What it changes | Default |
+| --- | --- | --- |
+| `radius` | The radius of the dot, without its border | `7` |
+| `borderColor` | The color of the border | `'#ffffff'` |
+| `borderWidth` | The width of the border | `2.1` |
+| `shadowColor` | The color of the shadow. `'transparent'` removes it. | `'rgba(0,0,0,0.2)'` |
+| `pulseColor` | The color of the pulse ring | The graph's `color` at 40% opacity |
+
+Define the component outside of your render function. A component created during a render is new each time, so its animations start over.
+
+## Draw your own indicator
+
+Pass a component that draws its own elements instead. It renders inside the graph's canvas, so use `@shopify/react-native-skia` elements for `react-native-graph` and `react-native-tgfx` elements for `react-native-graph-tgfx`:
+
+```tsx
+import { useDerivedValue } from 'react-native-reanimated'
+import { Circle } from '@shopify/react-native-skia'
+import type { IndicatorProps } from 'react-native-graph'
+
+function RingIndicator({ isActive, color, circleX, circleY }: IndicatorProps) {
+  const opacity = useDerivedValue(() => (isActive.value ? 1 : 0))
+
+  return (
+    <Circle
+      cx={circleX}
+      cy={circleY}
+      r={6}
+      color={color}
+      opacity={opacity}
+      style="stroke"
+      strokeWidth={2}
+    />
+  )
+}
+```
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `isActive` | `SharedValue<boolean>` | Whether to show the indicator. `false` while the selection dot shows. |
+| `isPulsating` | `boolean` | The graph's `indicatorPulsating` |
+| `color` | `string` | The graph's `color` |
+| `lineThickness` | `number` | The graph's line width |
+| `circleX` | `SharedValue<number>` | The x-coordinate of the last point in the canvas, in dp |
+| `circleY` | `SharedValue<number>` | The y-coordinate of the last point in the canvas, in dp |
+
 ## Give the indicator room
 
 The indicator's white ring has a radius of about 9 dp, and it sits on the last point. The graph leaves room for it only on the sides:
@@ -49,6 +119,8 @@ The indicator's white ring has a radius of about 9 dp, and it sits on the last p
 - `horizontalPadding` defaults to `10` when `enableIndicator` is on, so the ring fits at the right edge. If you set `horizontalPadding` yourself, keep it at `10` or more.
 - The pulse grows to a radius of about 29 dp, so it is cut off at the right edge. More `horizontalPadding` shows more of it. The example app uses `15`.
 - `verticalPadding` defaults to the line width, `3` dp. When the last point is the highest or lowest value, the ring is cut off at the top or bottom. Set `verticalPadding` to `10` or more to avoid this.
+
+These sizes are for the default indicator. The graph doesn't measure yours, so set the padding to at least its radius.
 
 Padding shrinks the area the line draws in. It doesn't add space around the graph.
 

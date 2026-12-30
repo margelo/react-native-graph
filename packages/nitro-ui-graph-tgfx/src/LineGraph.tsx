@@ -4,8 +4,6 @@ import { View, useViewSize } from 'nitro-ui-renderer';
 import {
   Blend,
   Canvas,
-  Circle,
-  DropShadow,
   Group,
   LinearGradient,
   Path,
@@ -27,12 +25,7 @@ import {
   DEFAULT_GRID_LINE_COLOR,
   DEFAULT_GRID_LINE_THICKNESS,
 } from './core/GridLines';
-import {
-  INDICATOR_BORDER_MULTIPLIER,
-  INDICATOR_PULSE_BLUR_RADIUS_BIG,
-  INDICATOR_PULSE_BLUR_RADIUS_SMALL,
-  INDICATOR_RADIUS,
-} from './core/Indicator';
+import { INDICATOR_PADDING } from './core/Indicator';
 import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
 import { createPathMorph } from './core/MorphPaths';
 import type { MorphFrame, PathMorph } from './core/MorphPaths';
@@ -47,9 +40,10 @@ import { toSvgPath } from './core/ToSvgPath';
 import { getClosestPointIndex } from './core/utils/getClosestPointIndex';
 import { getPersistedPointX } from './core/utils/getPersistedPointX';
 import { getSelectionPosition } from './core/utils/getSelectionPosition';
-import { getPulseProgress, runFrames, springRadius } from './animation';
 import { getGradientFill } from './getGradientFill';
 import { FILL_VIEW } from './fillView';
+import { Indicator as DefaultIndicator } from './Indicator';
+import type { IndicatorProps } from './Indicator';
 import { SelectionDot as DefaultSelectionDot } from './SelectionDot';
 import type { SelectionDotProps } from './SelectionDot';
 import { usePanGesture } from './usePanGesture';
@@ -88,6 +82,12 @@ export interface LineGraphProps
    * The dot that marks the selected point while the user scrubs the graph, or `null` for none.
    */
   SelectionDot?: React.ComponentType<SelectionDotProps> | null;
+  /**
+   * The indicator at the last point, which shows with `enableIndicator`.
+   *
+   * @default The built-in `Indicator`
+   */
+  Indicator?: React.ComponentType<IndicatorProps>;
 }
 
 const PAN_GESTURE_DELAY = 300;
@@ -120,11 +120,9 @@ export function LineGraph({
   selectionDotShadowColor,
   enableIndicator = false,
   indicatorPulsating = false,
+  Indicator = DefaultIndicator,
   horizontalPadding = enableIndicator
-    ? Math.max(
-        lineThickness,
-        Math.ceil(INDICATOR_RADIUS * INDICATOR_BORDER_MULTIPLIER)
-      )
+    ? Math.max(lineThickness, INDICATOR_PADDING)
     : lineThickness,
   verticalPadding = lineThickness,
   // The graph has a transparent background, which Android's default 'layer' composite doesn't show.
@@ -225,7 +223,6 @@ export function LineGraph({
   const indicatorY = enableIndicator
     ? getYForX(lineCommands, indicatorX) || 0
     : 0;
-  const shouldPulsate = enableIndicator && indicatorPulsating && canDrawGraph;
 
   const lineNode = useNode();
   const fillNode = useNode();
@@ -234,11 +231,8 @@ export function LineGraph({
   const lineMaskNode = useNode();
   const fadingLineMaskNode = useNode();
   const dotNode = useNode();
-  const indicatorNode = useNode();
-  const indicatorBorderNode = useNode();
-  const pulseNode = useNode();
 
-  // Values the gesture, the morph and the animations write to the nodes between renders. Each
+  // Values the gesture and the morph write to the nodes between renders. Each
   // render draws them too, because the next React commit overrides the nodes' written values.
   const [scrub] = useState(() => ({
     /** The line drawn now, which the dot sits on, also while it morphs. */
@@ -254,13 +248,9 @@ export function LineGraph({
     /** The point last reported to onPointSelected, and the one a persisted dot shows. */
     selectedPoint: undefined as GraphPoint | undefined,
     persistedPoint: undefined as GraphPoint | undefined,
-    indicatorRadius: INDICATOR_RADIUS,
-    pulse: 0,
   }));
   const [isDotVisible, setIsDotVisible] = useState(false);
   const morph = useRef<PathMorph | null>(null);
-  const stopIndicator = useRef<(() => void) | undefined>(undefined);
-  const stopPulse = useRef<(() => void) | undefined>(undefined);
   const hasDot = canDrawGraph && SelectionDot != null;
   const hasIndicator = canDrawGraph && enableIndicator;
 
@@ -278,41 +268,6 @@ export function LineGraph({
     const positions = getLinePositions(scrub.pathEnd);
     lineMaskNode.set({ positions });
     if (animated) fadingLineMaskNode.set({ positions });
-  };
-
-  const springIndicator = (target: number): void => {
-    stopIndicator.current?.();
-    if (!hasIndicator) {
-      scrub.indicatorRadius = target;
-      return;
-    }
-    stopIndicator.current = springRadius(
-      new AnimationFrameScheduler(),
-      scrub.indicatorRadius,
-      target,
-      (radius) => {
-        scrub.indicatorRadius = radius;
-        indicatorNode.set({ r: radius });
-        indicatorBorderNode.set({ r: radius * INDICATOR_BORDER_MULTIPLIER });
-      }
-    );
-  };
-
-  const stopPulsating = (): void => {
-    stopPulse.current?.();
-    stopPulse.current = undefined;
-    scrub.pulse = 0;
-    // The selection dot replaces the indicator, so the ring hides too.
-    if (shouldPulsate) pulseNode.set(getPulse(undefined));
-  };
-
-  const startPulsating = (): void => {
-    if (!shouldPulsate || stopPulse.current != null) return;
-    stopPulse.current = runFrames(new AnimationFrameScheduler(), (elapsed) => {
-      scrub.pulse = getPulseProgress(elapsed);
-      pulseNode.set(getPulse(scrub.pulse));
-      return true;
-    });
   };
 
   const selectPoint = (fingerX: number): void => {
@@ -336,8 +291,6 @@ export function LineGraph({
     scrub.persistedX = null;
     drawSelection();
     setIsDotVisible(false);
-    springIndicator(INDICATOR_RADIUS);
-    startPulsating();
   };
 
   const updatePersistedSelection = (): void => {
@@ -372,8 +325,6 @@ export function LineGraph({
         scrub.fingerX = x;
         scrub.persistedPoint = undefined;
         scrub.persistedX = null;
-        springIndicator(0);
-        stopPulsating();
         onGestureStart?.();
         selectPoint(x);
         drawSelection();
@@ -401,7 +352,7 @@ export function LineGraph({
     }
   );
 
-  // The morph and the frame loops call the latest render's functions.
+  // The morph calls the latest render's functions.
   const latest = useRef({
     drawSelection,
     updatePersistedSelection,
@@ -457,26 +408,8 @@ export function LineGraph({
     scrub.persistedPoint = undefined;
     scrub.persistedX = null;
     scrub.pathEnd = 1;
-    stopIndicator.current?.();
-    scrub.indicatorRadius = INDICATOR_RADIUS;
     setIsDotVisible(false);
   }, [scrub, canDrawGraph]);
-
-  useLayoutEffect(() => {
-    // The gesture and a persisted dot stop the pulse, and resetSelection restarts it.
-    if (!scrub.isActive && scrub.persistedPoint == null) startPulsating();
-    return stopPulsating;
-    // The pulse restarts only when it turns on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrub, shouldPulsate]);
-
-  useLayoutEffect(
-    () => () => {
-      stopIndicator.current?.();
-      stopPulse.current?.();
-    },
-    []
-  );
 
   const lineGradientEnd = { x: canvas.width, y: 0 };
   const linePositions = getLinePositions(scrub.pathEnd);
@@ -514,7 +447,6 @@ export function LineGraph({
       />
     ),
   };
-  const indicatorRadius = scrub.indicatorRadius;
 
   return (
     <View
@@ -573,31 +505,12 @@ export function LineGraph({
           </Group>
         )}
         {hasIndicator && (
-          <Group>
-            {shouldPulsate && (
-              <Circle
-                ref={pulseNode}
-                cx={indicatorX}
-                cy={indicatorY}
-                color={color}
-                {...getPulse(isDotVisible ? undefined : scrub.pulse)}
-              />
-            )}
-            <Circle
-              ref={indicatorBorderNode}
-              cx={indicatorX}
-              cy={indicatorY}
-              r={indicatorRadius * INDICATOR_BORDER_MULTIPLIER}
-              color="#ffffff"
-            >
-              <DropShadow dx={2} dy={2} color="rgba(0,0,0,0.2)" blur={4} />
-            </Circle>
-            <Circle
-              ref={indicatorNode}
-              cx={indicatorX}
-              cy={indicatorY}
-              r={indicatorRadius}
+          <Group transform={getDotTransform({ x: indicatorX, y: indicatorY })}>
+            <Indicator
+              isActive={!isDotVisible}
+              isPulsating={indicatorPulsating}
               color={color}
+              lineThickness={lineThickness}
             />
           </Group>
         )}
@@ -612,22 +525,6 @@ function getDotTransform({ x, y }: Point) {
 
 function getLinePositions(pathEnd: number): number[] {
   return [0, Math.min(FADE_IN_END, pathEnd), pathEnd, pathEnd, 1];
-}
-
-/** The pulse ring at `progress`, or hidden while the selection dot shows. */
-function getPulse(progress: number | undefined): {
-  r: number;
-  opacity: number;
-} {
-  if (progress == null) return { r: 0, opacity: 0 };
-  return {
-    r:
-      INDICATOR_PULSE_BLUR_RADIUS_SMALL +
-      (INDICATOR_PULSE_BLUR_RADIUS_BIG - INDICATOR_PULSE_BLUR_RADIUS_SMALL) *
-        progress,
-    // Drawn at 40% of the line color's alpha, as the Skia graph does.
-    opacity: 0.4 * (1 - progress),
-  };
 }
 
 // A crossfade draws the path it replaces on a second node that fades out.

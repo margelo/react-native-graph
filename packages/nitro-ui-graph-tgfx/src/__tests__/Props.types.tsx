@@ -1,8 +1,9 @@
 // Type-level checks: compile with the NitroUI example's TypeScript setup.
 import React from 'react';
 import { Circle } from 'nitro-ui-tgfx';
-import { getYForValue, LineGraph, MultiLineGraph } from '../index';
+import { getYForValue, Indicator, LineGraph, MultiLineGraph } from '../index';
 import type {
+  IndicatorProps,
   LineGraphProps,
   LineGraphSeries,
   SelectionDotProps,
@@ -92,6 +93,9 @@ export const panGraph = (
 );
 export const dotGraph = <LineGraph {...props} SelectionDot={CustomDot} />;
 export const dotlessGraph = <LineGraph {...props} SelectionDot={null} />;
+export const indicatorGraph = (
+  <LineGraph {...props} enableIndicator Indicator={StyledIndicator} />
+);
 export const sharedValueCallback = (
   <LineGraph
     {...props}
@@ -114,6 +118,22 @@ export function CustomDot({
       r={lineThickness * 2}
       color={shadowColor ?? color}
       visible={isActive}
+    />
+  );
+}
+
+// A wrapper restyles the built-in indicator.
+export function StyledIndicator(
+  indicatorProps: IndicatorProps
+): React.ReactElement {
+  return (
+    <Indicator
+      {...indicatorProps}
+      radius={4}
+      borderColor="#000000"
+      borderWidth={1}
+      shadowColor="transparent"
+      pulseColor="#4484B2"
     />
   );
 }
