@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.2](https://github.com/margelo/graph/compare/v2.0.1...v2.0.2) (2026-12-30)
+
+
+### ✨ Features
+
+* draw straight segments on animated graphs ([#251](https://github.com/margelo/graph/issues/251)) ([76a3cba](https://github.com/margelo/graph/commit/76a3cba644f106a72a36ae82a2473aa4d414bef2))
+
+
+### 🏗️ Project configuration and build flow
+
+* name the private packages after margelo/graph and link the NitroUI packages ([#250](https://github.com/margelo/graph/issues/250)) ([4302803](https://github.com/margelo/graph/commit/43028034374890d4ffab6ef6a238de1ff3b1c154))
+
+
+### 📚 Documentation
+
+* cover NitroUI in the repository README ([#253](https://github.com/margelo/graph/issues/253)) ([4e4dfb5](https://github.com/margelo/graph/commit/4e4dfb5b21ab871449258c3303d459b801e71217))
+
 ## [2.0.1](https://github.com/margelo/graph/compare/v2.0.0...v2.0.1) (2026-12-28)
 
 

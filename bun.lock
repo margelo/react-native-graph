@@ -97,9 +97,9 @@
     },
     "packages/nitro-ui-graph": {
       "name": "nitro-ui-graph",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "dependencies": {
-        "nitro-ui-graph-tgfx": "2.0.1",
+        "nitro-ui-graph-tgfx": "2.0.2",
       },
       "peerDependencies": {
         "nitro-ui-core": ">=0.8.0",
@@ -109,7 +109,7 @@
     },
     "packages/nitro-ui-graph-tgfx": {
       "name": "nitro-ui-graph-tgfx",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "peerDependencies": {
         "nitro-ui-core": ">=0.8.0",
         "nitro-ui-renderer": ">=0.8.0",
@@ -119,9 +119,9 @@
     },
     "packages/react-native-graph": {
       "name": "react-native-graph",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "dependencies": {
-        "react-native-graph-skia": "2.0.1",
+        "react-native-graph-skia": "2.0.2",
       },
     },
     "packages/react-native-graph-core": {
@@ -129,7 +129,7 @@
     },
     "packages/react-native-graph-skia": {
       "name": "react-native-graph-skia",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "peerDependencies": {
         "@shopify/react-native-skia": ">=0.1.233",
         "react": "*",
@@ -140,7 +140,7 @@
     },
     "packages/react-native-graph-tgfx": {
       "name": "react-native-graph-tgfx",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "peerDependencies": {
         "react": "*",
         "react-native": "*",
