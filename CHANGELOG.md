@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/margelo/graph/compare/v1.6.2...v1.6.3) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* select the point again when a gesture starts at the same position ([#254](https://github.com/margelo/graph/issues/254)) ([d0a061d](https://github.com/margelo/graph/commit/d0a061ddb08a105743c224bc45b4675fd5cf816c))
+
 ## [1.6.2](https://github.com/margelo/graph/compare/v1.6.1...v1.6.2) (2026-12-28)
 
 
