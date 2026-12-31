@@ -66,6 +66,18 @@ export interface LineGraphProps
   /** Height of the graph in points. Without it, `layout` and the parent size the graph. */
   height?: number;
   /**
+   * Horizontal padding applied to graph, so the pan gesture dot doesn't get cut off horizontally
+   *
+   * @default `lineThickness`. With `enableIndicator`, `10` or `lineThickness`, whichever is larger
+   */
+  horizontalPadding?: number;
+  /**
+   * Starts the pan gesture on a drag that is more horizontal than vertical, so a parent vertical
+   * scroll view can scroll. NitroUI decides how far the finger moves before a drag starts, so any
+   * number works the same. Replaces `panGestureDelay` when set.
+   */
+  panGestureHorizontalSlop?: number;
+  /**
    * Morph the line and the gradient fill to new points with a spring. Paths that can't morph,
    * such as ones with another point count, crossfade instead.
    *

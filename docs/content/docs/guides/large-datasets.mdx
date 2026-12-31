@@ -7,17 +7,7 @@ description: Choose how many points the graph draws, and keep lists of small gra
 
 You can pass thousands of points. By default, the graph draws at most one point for every 2 dp of its width (dp is the unit layout sizes use), so a graph 360 dp wide draws about 180 points, whether you pass 500 or 50,000.
 
-A short spike can disappear between two drawn points. If every spike has to show, turn this off with `checkExactPoints={false}`:
-
-```tsx
-<LineGraph
-  points={minutePrices}
-  color="#4484B2"
-  checkExactPoints={false}
-/>
-```
-
-The graph then draws every point, which costs more with a long list. [Paths and sampling](/docs/concepts/paths-and-sampling) explains the details.
+A short spike can disappear between two drawn points. If every spike has to show, set `checkExactPoints={false}`, which costs more with a long list. [What `checkExactPoints` does](/docs/concepts/paths-and-sampling#what-checkexactpoints-does) explains the details.
 
 ## Many graphs in a list
 

@@ -69,7 +69,6 @@ This graph always spans one trading session, from 13:30 to 20:00 UTC. Until the 
       return (
         <LineGraph
           points={points}
-          width={360}
           height={200}
           color="#4484B2"
           range={TRADING_SESSION}
@@ -82,7 +81,7 @@ This graph always spans one trading session, from 13:30 to 20:00 UTC. Until the 
 
 ## Fix a value scale
 
-A portfolio's share of stocks is always between 0 and 100 percent. A fixed `y` range keeps a small move small instead of stretching it to the full height:
+A portfolio's share of stocks is always between 0 and 100 percent. A fixed `y` range keeps a small move small instead of stretching it to the full height. It also keeps the scale the same when you switch to other data:
 
 ```tsx
 const PERCENT: GraphRange = { y: { min: 0, max: 100 } }

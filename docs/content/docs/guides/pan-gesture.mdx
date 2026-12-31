@@ -5,80 +5,109 @@ description: Let users press and drag across the graph to read each point, updat
 
 With the pan gesture, the user presses the graph and drags across it. A selection dot follows the finger along the line, the line to the right of the finger dims, and your callbacks receive the point closest to the finger.
 
-<GraphVideo
-  src="/img/pan.mp4"
-  label="Scrubbing through a price graph"
-  width={1206}
-  height={1180}
-/>
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    <GraphVideo
+      src="/img/pan.mp4"
+      label="Scrubbing through a price graph"
+      width={1206}
+      height={1180}
+    />
+  </Tab>
+  <Tab value="NitroUI">
+    <GraphVideo
+      src="/img/nitro-ui.mp4"
+      label="Scrubbing through a price graph in a NitroUI app"
+      width={1206}
+      height={1180}
+    />
+  </Tab>
+</Tabs>
 
 ## Before you start
 
-- Set `animated={true}` and `enablePanGesture={true}`. The static graph has no pan gesture.
-- Wrap your app in `GestureHandlerRootView` from `react-native-gesture-handler`, as the example app does in `App.tsx`. The gesture gets no touches without it.
+- Set `enablePanGesture`.
+- On React Native, also set `animated`, because the static graph has no pan gesture there. Then [wrap your app in `GestureHandlerRootView`](/docs/react-native#wrap-your-app-in-gesturehandlerrootview). The gesture gets no touches without it.
 - By default, the user holds the graph for 300 milliseconds before scrubbing starts. A quick drag doesn't scrub.
 
 ## Update a price label while scrubbing
 
-The graph calls three props:
+Keep the point from `onPointSelected` in state, and clear it in `onGestureEnd`. The label then shows the selected price while the user scrubs, and the latest price otherwise:
 
-| Prop | When it runs | Argument |
-| --- | --- | --- |
-| `onGestureStart` | Scrubbing starts | None |
-| `onPointSelected` | The point closest to the finger changes | The `GraphPoint` from your `points` array |
-| `onGestureEnd` | The finger lifts, or another gesture cancels the scrub | None |
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    ```tsx
+    import { useState } from 'react'
+    import { Text, View } from 'react-native'
+    import * as Haptics from 'expo-haptics'
+    import { LineGraph, type GraphPoint } from 'react-native-graph'
 
-You can set React state in all three. This example shows the selected price and date above the graph and plays a light haptic tap when scrubbing starts, as the example app does with `expo-haptics`:
+    export function PriceChart({ points }: { points: GraphPoint[] }) {
+      const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
+      const shownPoint = selectedPoint ?? points[points.length - 1]
 
-```tsx
-import { useCallback, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import * as Haptics from 'expo-haptics'
-import { LineGraph, type GraphPoint } from 'react-native-graph'
+      return (
+        <View>
+          <Text style={{ fontSize: 32 }}>
+            {`$${shownPoint?.value.toFixed(2) ?? ''}`}
+          </Text>
+          <LineGraph
+            style={{ height: 200 }}
+            points={points}
+            color="#4484B2"
+            animated
+            enablePanGesture
+            onGestureStart={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+            }}
+            onPointSelected={setSelectedPoint}
+            onGestureEnd={() => setSelectedPoint(undefined)}
+          />
+        </View>
+      )
+    }
+    ```
 
-const priceHistory: GraphPoint[] = [
-  { date: new Date('2026-08-24T00:00:00Z'), value: 3.41 },
-  { date: new Date('2026-08-25T00:00:00Z'), value: 3.47 },
-  { date: new Date('2026-08-26T00:00:00Z'), value: 3.39 },
-  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
-  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
-]
-const latestPoint = priceHistory[priceHistory.length - 1]!
+    `onGestureStart` plays a light haptic tap with `expo-haptics`, as the example app does. Outside Expo, use any haptics library there.
+  </Tab>
+  <Tab value="NitroUI">
+    ```tsx
+    import { useState } from 'react'
+    import { Text, View } from 'nitro-ui-renderer'
+    import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
 
-export function PriceChart() {
-  const [selectedPoint, setSelectedPoint] = useState(latestPoint)
+    export function PriceChart({ points }: { points: GraphPoint[] }) {
+      const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
+      const shownPoint = selectedPoint ?? points[points.length - 1]
 
-  const onGestureStart = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-  }, [])
-  const onGestureEnd = useCallback(() => setSelectedPoint(latestPoint), [])
+      return (
+        <View>
+          <Text fontSize={32}>{`$${shownPoint?.value.toFixed(2) ?? ''}`}</Text>
+          <LineGraph
+            points={points}
+            height={200}
+            color="#4484B2"
+            animated
+            enablePanGesture
+            onPointSelected={setSelectedPoint}
+            onGestureEnd={() => setSelectedPoint(undefined)}
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
 
-  return (
-    <View>
-      <Text style={styles.price}>${selectedPoint.value.toFixed(2)}</Text>
-      <Text style={styles.date}>{selectedPoint.date.toLocaleDateString()}</Text>
-      <LineGraph
-        style={styles.graph}
-        points={priceHistory}
-        animated={true}
-        color="#4484B2"
-        enablePanGesture={true}
-        onGestureStart={onGestureStart}
-        onPointSelected={setSelectedPoint}
-        onGestureEnd={onGestureEnd}
-      />
-    </View>
-  )
-}
-
-const styles = StyleSheet.create({
-  price: { fontSize: 32, fontWeight: '700' },
-  date: { fontSize: 14, color: '#6b7280' },
-  graph: { height: 200 },
-})
-```
-
-Outside Expo, use any haptics library in `onGestureStart`.
+See [What happens during a gesture](/docs/concepts/gestures-and-selection#what-happens-during-a-gesture) for when each callback runs. The shorter examples below leave out the size of the graph.
 
 ## Keep the last point selected
 
@@ -86,50 +115,50 @@ By default, the selection dot disappears when the finger lifts. Set `persistSele
 
 ```tsx
 <LineGraph
-  style={{ height: 200 }}
-  points={priceHistory}
-  animated={true}
+  points={points}
   color="#4484B2"
-  enablePanGesture={true}
-  persistSelectedDot={true}
+  animated
+  enablePanGesture
+  persistSelectedDot
   onPointSelected={setSelectedPoint}
 />
 ```
 
 The [indicator](/docs/guides/indicator) stays hidden while the dot shows. When the data changes, the dot moves with its point. It disappears once that point is no longer in the graph.
 
+If `points` can change while the dot stays, show the point in `points` with the date of `selectedPoint`, because `selectedPoint` keeps its old value.
+
 ## Change when scrubbing starts
 
-- `panGestureDelay` is the hold time in milliseconds before scrubbing starts. It defaults to `300`. Set it to `0` to start immediately.
-- `panGestureHorizontalSlop` starts scrubbing as soon as the finger moves this many dp sideways, without a hold. When it is set, the graph ignores `panGestureDelay`.
+| Prop | When scrubbing starts | Default |
+| --- | --- | --- |
+| `panGestureDelay` | After the user holds the finger on the graph for this many milliseconds. `0` starts it at once. | `300` |
+| `panGestureHorizontalSlop` | As soon as the finger drags sideways, without a hold. On React Native, the number is the distance in dp. NitroUI uses its own drag distance, so any number works the same. | Not set |
+
+If you set `panGestureHorizontalSlop`, the graph ignores `panGestureDelay`.
 
 ## Put the graph in a vertical scroll view
 
-Set `panGestureHorizontalSlop`. When the finger moves that many dp vertically before it moves sideways, the pan gesture fails and the parent `ScrollView` scrolls. The example app uses `8`:
+With `panGestureDelay`, a quick swipe over the graph scrolls the page, and the user has to hold still to scrub. Set `panGestureHorizontalSlop` instead, so a sideways drag scrubs at once and a vertical drag scrolls the page:
 
 ```tsx
-<ScrollView>
-  <PriceHeader />
-  <LineGraph
-    style={{ height: 200 }}
-    points={priceHistory}
-    animated={true}
-    color="#4484B2"
-    enablePanGesture={true}
-    panGestureHorizontalSlop={8}
-    onPointSelected={setSelectedPoint}
-  />
-  <TransactionList />
-</ScrollView>
+<LineGraph
+  points={points}
+  color="#4484B2"
+  animated
+  enablePanGesture
+  panGestureHorizontalSlop={8}
+  onPointSelected={setSelectedPoint}
+/>
 ```
 
 ## Keep the dot inside the graph
 
-Without the indicator, `horizontalPadding` defaults to `0`, so half of the selection dot is cut off at the first and last points. Set `horizontalPadding` to at least the dot's radius, which is 5 dp for the default dot. To change or hide the dot, see [Customize the selection dot](/docs/guides/selection-dot).
+By default, the edge of the graph cuts off part of the selection dot at the first and last points. Set `horizontalPadding` to at least the dot's radius, which is 5 dp for the default dot. See [Padding](/docs/concepts/layout-and-sizing#padding) for the defaults. To change or hide the dot, see [Customize the selection dot](/docs/guides/selection-dot).
 
 ## Troubleshooting
 
-- **Nothing happens on touch.** Check that `animated` and `enablePanGesture` are both `true`, that `GestureHandlerRootView` wraps the app, and that you hold for `panGestureDelay` before dragging.
+- **Nothing happens on touch.** Check that `enablePanGesture` is set, and that you hold for `panGestureDelay` before dragging. On React Native, also check that `animated` is set and that `GestureHandlerRootView` wraps the app.
 - **The scroll view doesn't scroll, or the graph doesn't scrub inside it.** Set `panGestureHorizontalSlop`.
 - **The selection dot is cut off at the edges.** Raise `horizontalPadding`.
 

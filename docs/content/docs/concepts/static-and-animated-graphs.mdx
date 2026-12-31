@@ -1,6 +1,6 @@
 ---
 title: Static and animated graphs
-description: What the animated prop changes, when to use each graph, and when the line animates.
+description: What the animated prop changes, when to use each graph, and which props need it.
 ---
 
 `animated` picks one of two graphs. The static graph is the default. The animated graph moves the line to its new shape when your data changes.
@@ -21,7 +21,7 @@ description: What the animated prop changes, when to use each graph, and when th
 />
 ```
 
-This example leaves out the size. React Native takes it from `style`, and NitroUI needs `width` and `height`. See [Layout and sizing](/docs/concepts/layout-and-sizing).
+This example leaves out the size. See [Layout and sizing](/docs/concepts/layout-and-sizing).
 
 <GraphVideo
   src="/img/change.mp4"
@@ -38,7 +38,7 @@ This example leaves out the size. React Native takes it from `style`, and NitroU
   persist
 >
   <Tab value="React Native">
-    These props work only with `animated={true}`:
+    These props work only with `animated`. The static graph ignores them, and TypeScript flags them only when you write `animated={false}`:
 
     | Prop | What it adds |
     | --- | --- |
@@ -55,26 +55,4 @@ This example leaves out the size. React Native takes it from `style`, and NitroU
   </Tab>
 </Tabs>
 
-## When the line animates
-
-The animated graph animates when `points`, `range`, `curve`, its size or its padding changes. What you see depends on how many points the old and the new line draw:
-
-- **The same number.** The line morphs from one shape to the other.
-- **A different number.** The old line fades out while the new one fades in.
-
-With two or more points, a change of `curve` fades, because a smooth line can't morph into straight segments.
-
-To keep the morph for live data, drop the oldest point for each new one. With many points, [sampling](/docs/concepts/paths-and-sampling) can still make two equally long lists draw a different number of points. See [Animate data changes](/docs/guides/animate-data-changes).
-
-When new points arrive during an animation, the next one starts from the shape on screen. The speed is fixed.
-
-## Keep `points` and `range` stable
-
-The graph compares `points` and `range` by identity. A new array or object with the same content restarts the animation, so don't build them inline on every render. Keep them in state, in a constant or in `useMemo`:
-
-```tsx
-const range = useMemo(
-  () => ({ y: { min: 0, max: 5 } }),
-  [],
-)
-```
+See [Animate data changes](/docs/guides/animate-data-changes) for when the line morphs, when it crossfades, and how to keep live data smooth.

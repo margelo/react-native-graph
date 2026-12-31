@@ -45,10 +45,10 @@ export default function HomePage() {
         aria-label="Explore graph"
       >
         <Link
-          href="/docs/react-native/first-graph"
+          href="/docs/first-graph"
           className="home-link"
         >
-          <span className="home-link-number">React Native</span>
+          <span className="home-link-number">React Native and NitroUI</span>
           <span className="home-link-title">
             Draw your first graph <ArrowIcon />
           </span>
@@ -77,11 +77,11 @@ export default function HomePage() {
             Set up NitroUI <ArrowIcon />
           </span>
           <span className="home-link-description">
-            Install nitro-ui-graph and draw a static or animated line graph.
+            Install nitro-ui-graph in a NitroUI app, and run the example app.
           </span>
         </Link>
         <Link
-          href="/docs/renderers"
+          href="/docs/react-native#choose-skia-or-tgfx"
           className="home-link"
         >
           <span className="home-link-number">React Native</span>

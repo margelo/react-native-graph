@@ -1,6 +1,6 @@
 ---
 title: Points and ranges
-description: How the graph places your points, infers its range, and what a custom range changes.
+description: How the graph places your points, and how it infers its range from them.
 ---
 
 The graph draws one line through a list of points. A point's date sets its horizontal position and its value sets its vertical position. The range is the span of dates and values that the graph shows. The graph takes it from your points unless you set `range`.
@@ -53,32 +53,4 @@ The line is smoothed between the points, so it can stay below a peak's value. [P
 
 Without `range`, the date range runs from the first point to the last, and the value range from the lowest value to the highest. Your data fills the graph. When a new point is higher than the others, the whole line rescales to fit it.
 
-## Set a custom range
-
-![A graph whose date range runs past its last point, which leaves the right side empty](/img/range.png)
-
-`range` fixes one axis or both. If you set one axis, the graph infers the other from your points:
-
-```tsx
-<LineGraph
-  points={priceHistory}
-  color="#4484B2"
-  range={{
-    x: {
-      min: new Date('2026-08-01T00:00:00Z'),
-      max: new Date('2026-08-31T00:00:00Z'),
-    },
-  }}
-/>
-```
-
-This graph shows all of August, so the line covers only the days with data.
-
-A fixed `y` range keeps the scale steady between data sets, for example from 0 to the highest price you expect. Small changes then look small instead of filling the whole height.
-
-### Points outside the range
-
-- Points outside the `x` range aren't drawn and can't be selected.
-- Points outside the `y` range are still drawn, but the edge of the graph cuts the line off. Pick a `y` range that holds all your values.
-
-For complete examples, see [Set a custom range](/docs/guides/custom-range).
+To show a fixed time frame or value scale instead, set `range`. See [Set a custom range](/docs/guides/custom-range).

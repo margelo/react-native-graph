@@ -13,15 +13,7 @@ The line starts at the first point and ends at the last. Between them, it rounds
 - Peaks and dips draw flatter than their values. A single spike between two equal neighbors reaches about two thirds of its height.
 - A label with the highest value can sit above the line's highest spot.
 
-If the line has to pass through every value, set `curve="linear"`. The graph then connects the points with straight segments. This works on static and animated graphs:
-
-```tsx
-<LineGraph
-  points={priceHistory}
-  color="#4484B2"
-  curve="linear"
-/>
-```
+If the line has to pass through every value, set `curve="linear"`. The graph then connects the points with [straight segments](/docs/guides/line-style#draw-straight-segments).
 
 ## What `checkExactPoints` does
 
@@ -40,8 +32,6 @@ A short spike can disappear, though, when its neighbors sit within 2 dp of it. T
 - Reduce the data yourself before you pass it, for example to the lowest and highest price of each hour. The graph samples the reduced list too, so keep its points at least 2 dp apart.
 
 `curve="linear"` always draws every point.
-
-See [Draw large datasets and many graphs](/docs/guides/large-datasets) for long lists and lists of graphs.
 
 ## Irregular timestamps
 
