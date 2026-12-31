@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.3](https://github.com/margelo/graph/compare/v2.0.2...v2.0.3) (2026-12-31)
+
+
+### 📚 Documentation
+
+* merge the React Native and NitroUI pages that repeat each other ([#264](https://github.com/margelo/graph/issues/264)) ([f2d3ce0](https://github.com/margelo/graph/commit/f2d3ce0f44288e5af2c00767e7b8693510797841))
+* record new graph media and add a link preview ([#255](https://github.com/margelo/graph/issues/255)) ([f4d91bf](https://github.com/margelo/graph/commit/f4d91bfdbc723568120324e4856ac8e80cf2117a))
+
 ## [2.0.2](https://github.com/margelo/graph/compare/v2.0.1...v2.0.2) (2026-12-30)
 
 
