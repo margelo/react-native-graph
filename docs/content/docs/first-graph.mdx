@@ -1,0 +1,274 @@
+---
+title: Draw your first graph
+description: Draw a price history as a line graph, animate new points, and let the user scrub through them.
+---
+
+This page builds a screen that shows a week of prices as a line graph. You start with a static graph, then animate it when a new day arrives, then let the user scrub through the prices with the pan gesture.
+
+Before you start, install the graph [on React Native](/docs/react-native) or [on NitroUI](/docs/nitro-ui). When you pick your platform in one example, every example on the site switches to it.
+
+The React Native examples import from `react-native-graph`, the Skia package. If you installed TGFX, import from `react-native-graph-tgfx` instead. Everything else stays the same.
+
+## Build the points
+
+The graph takes an array of points. Each point has a `date`, which sets its horizontal position, and a numeric `value`, which sets its vertical position. Order the points from oldest to newest.
+
+Save this as `prices.ts`:
+
+```ts
+export const PRICE_HISTORY = [
+  { date: new Date('2026-08-27T00:00:00Z'), value: 3.44 },
+  { date: new Date('2026-08-28T00:00:00Z'), value: 3.51 },
+  { date: new Date('2026-08-29T00:00:00Z'), value: 3.49 },
+  { date: new Date('2026-08-30T00:00:00Z'), value: 3.58 },
+  { date: new Date('2026-08-31T00:00:00Z'), value: 3.62 },
+  { date: new Date('2026-09-01T00:00:00Z'), value: 3.55 },
+  { date: new Date('2026-09-02T00:00:00Z'), value: 3.67 },
+]
+```
+
+The graph doesn't fetch data. Build the array from your API, state or local storage. The x-axis only takes dates, so categories such as product names don't work as points.
+
+## Draw a static graph
+
+Save this as `PriceScreen.tsx`, and render it in your app:
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    ```tsx
+    import { View } from 'react-native'
+    import { LineGraph } from 'react-native-graph'
+    import { PRICE_HISTORY } from './prices'
+
+    export function PriceScreen() {
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <LineGraph
+            style={{ height: 200 }}
+            points={PRICE_HISTORY}
+            color="#4484B2"
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+  <Tab value="NitroUI">
+    ```tsx
+    import { View } from 'nitro-ui-renderer'
+    import { LineGraph } from 'nitro-ui-graph'
+    import { PRICE_HISTORY } from './prices'
+
+    export function PriceScreen() {
+      return (
+        <View layout={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <LineGraph
+            layout={{ height: 200 }}
+            points={PRICE_HISTORY}
+            color="#4484B2"
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
+
+The graph draws a smooth line for the seven prices. It is as wide as its parent. The first date sits at the left edge, the last date at the right edge, the lowest price at the bottom and the highest price at the top. `color` sets the line color and `lineThickness` its width, `3` by default.
+
+Without `animated`, the graph is static and redraws without animation when `points` change. A static graph costs the least to draw, so use it for many small graphs in a list.
+
+## Animate new points
+
+Turn on `animated`, and the line animates to its new shape whenever `points` change. The next version of `PriceScreen` moves the week forward by one day every two seconds. Add the function that does this to `prices.ts`:
+
+```ts
+const DAY = 24 * 60 * 60 * 1000
+
+/** Drops the oldest price and adds one for the next day. */
+export function moveToNextDay(prices: typeof PRICE_HISTORY) {
+  const last = prices[prices.length - 1]
+  if (last == null) return prices
+  const nextDay = {
+    date: new Date(last.date.getTime() + DAY),
+    value: last.value + (Math.random() - 0.5) * 0.2,
+  }
+  return [...prices.slice(1), nextDay]
+}
+```
+
+Then keep the points in state and call the function from a timer:
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    ```tsx
+    import { useEffect, useState } from 'react'
+    import { View } from 'react-native'
+    import { LineGraph } from 'react-native-graph'
+    import { PRICE_HISTORY, moveToNextDay } from './prices'
+
+    export function PriceScreen() {
+      const [points, setPoints] = useState(PRICE_HISTORY)
+
+      useEffect(() => {
+        const interval = setInterval(() => setPoints(moveToNextDay), 2000)
+        return () => clearInterval(interval)
+      }, [])
+
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <LineGraph
+            style={{ height: 200 }}
+            points={points}
+            color="#4484B2"
+            animated
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+  <Tab value="NitroUI">
+    ```tsx
+    import { useEffect, useState } from 'react'
+    import { View } from 'nitro-ui-renderer'
+    import { LineGraph } from 'nitro-ui-graph'
+    import { PRICE_HISTORY, moveToNextDay } from './prices'
+
+    export function PriceScreen() {
+      const [points, setPoints] = useState(PRICE_HISTORY)
+
+      useEffect(() => {
+        const interval = setInterval(() => setPoints(moveToNextDay), 2000)
+        return () => clearInterval(interval)
+      }, [])
+
+      return (
+        <View layout={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <LineGraph
+            layout={{ height: 200 }}
+            points={points}
+            color="#4484B2"
+            animated
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<GraphVideo
+  src="/img/change.mp4"
+  label="A line graph morphing to new points"
+  width={1206}
+  height={1180}
+/>
+
+Every two seconds, the line morphs to the new week. This works because the example always shows seven points. When the number of points changes, the graph crossfades to the new line instead. See [Animate data changes](/docs/guides/animate-data-changes).
+
+On React Native, `animated` also turns on the props that only an animated graph has, such as the pan gesture in the next step. See [Static and animated graphs](/docs/concepts/static-and-animated-graphs#props-that-need-one-of-them).
+
+## Let the user scrub through prices
+
+Add `enablePanGesture`, and the user can press the graph and drag along it. `onPointSelected` receives the point closest to the finger each time it changes. `onGestureEnd` runs when the user lifts the finger. This version shows the fixed week again, so the prices don't move while the user reads them:
+
+<Tabs
+  items={['React Native', 'NitroUI']}
+  groupId="platform"
+  persist
+>
+  <Tab value="React Native">
+    ```tsx
+    import { useState } from 'react'
+    import { Text, View } from 'react-native'
+    import { LineGraph, type GraphPoint } from 'react-native-graph'
+    import { PRICE_HISTORY } from './prices'
+
+    export function PriceScreen() {
+      const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
+      const shownPoint = selectedPoint ?? PRICE_HISTORY[PRICE_HISTORY.length - 1]
+
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <Text style={{ fontSize: 32 }}>{shownPoint?.value.toFixed(2) ?? ''}</Text>
+          <Text>{shownPoint?.date.toDateString() ?? ''}</Text>
+          <LineGraph
+            style={{ height: 200 }}
+            points={PRICE_HISTORY}
+            color="#4484B2"
+            animated
+            enablePanGesture
+            onPointSelected={setSelectedPoint}
+            onGestureEnd={() => setSelectedPoint(undefined)}
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+  <Tab value="NitroUI">
+    ```tsx
+    import { useState } from 'react'
+    import { Text, View } from 'nitro-ui-renderer'
+    import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
+    import { PRICE_HISTORY } from './prices'
+
+    export function PriceScreen() {
+      const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
+      const shownPoint = selectedPoint ?? PRICE_HISTORY[PRICE_HISTORY.length - 1]
+
+      return (
+        <View layout={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <Text fontSize={32}>{shownPoint?.value.toFixed(2) ?? ''}</Text>
+          <Text>{shownPoint?.date.toDateString() ?? ''}</Text>
+          <LineGraph
+            layout={{ height: 200 }}
+            points={PRICE_HISTORY}
+            color="#4484B2"
+            animated
+            enablePanGesture
+            onPointSelected={setSelectedPoint}
+            onGestureEnd={() => setSelectedPoint(undefined)}
+          />
+        </View>
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<GraphVideo
+  src="/img/pan.mp4"
+  label="A finger scrubbing through a line graph"
+  width={1206}
+  height={1180}
+/>
+
+The heading shows the latest price. When the user holds a finger on the graph for 300 milliseconds, the gesture starts and a selection dot appears on the line. While the finger moves, the dot follows it and the heading shows the price under it. When the finger lifts, the dot disappears and the heading returns to the latest price.
+
+[Scrub through points with the pan gesture](/docs/guides/pan-gesture) shows how to keep the last point selected, change how the gesture starts, and put the graph in a scroll view.
+
+## If the graph doesn't show
+
+**Nothing draws.** The graph has no height. See [Layout and sizing](/docs/concepts/layout-and-sizing) for the ways to give it one.
+
+**The line doubles back, or points are missing.** The points aren't ordered from oldest to newest. [Sort them](/docs/concepts/points-and-ranges#order-points-from-oldest-to-newest) before you pass them.
+
+**On React Native, the app throws `react-native-graph: "<color>" is not a valid color!`.** React Native can't parse the string you passed as `color`. Use a format React Native accepts, such as `'#4484B2'`, `'rgb(68, 132, 178)'` or `'red'`.
+
+## Next steps
+
+- [Animate data changes](/docs/guides/animate-data-changes) covers time-frame switches and the morph.
+- [Fill the area under the line](/docs/guides/gradient-fill) adds `gradientFillColors`.
+- [Customize the selection dot](/docs/guides/selection-dot) replaces the built-in dot.
+- [Set a custom range](/docs/guides/custom-range) fixes the x-axis or the y-axis.
+- [Points and ranges](/docs/concepts/points-and-ranges) explains how the graph places points.

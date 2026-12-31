@@ -3,12 +3,7 @@ title: Use the graph with Expo
 description: Run the Skia graph in Expo Go, build a development build for TGFX, and export the Skia graph for the web.
 ---
 
-In an Expo app, `react-native-graph` draws with Skia and runs in Expo Go. `react-native-graph-tgfx` draws with TGFX and needs a development build.
-
-| Renderer | Expo Go | Development build | Web |
-| --- | --- | --- | --- |
-| Skia, `react-native-graph` | Yes, on Expo SDK 57 | Yes | Yes |
-| TGFX, `react-native-graph-tgfx` | No | Yes | No |
+In an Expo app, `react-native-graph` draws with Skia. It runs in Expo Go on Expo SDK 57, in development builds and on the web. `react-native-graph-tgfx` draws with TGFX. It needs a development build and doesn't run on the web. To pick one, see [Choose Skia or TGFX](/docs/react-native#choose-skia-or-tgfx).
 
 ## Draw with Skia in Expo Go
 
@@ -18,9 +13,9 @@ Install the graph with the versions of Skia, Reanimated, Worklets and Gesture Ha
 npx expo install react-native-graph @shopify/react-native-skia react-native-gesture-handler react-native-reanimated react-native-worklets
 ```
 
-Leave out `react-native-worklets` on an Expo SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. The graph supports `@shopify/react-native-skia` 0.1.233 to 2.14, Gesture Handler 2.5.0 or later and Reanimated 3 or 4, as [Supported platforms](/docs/supported-platforms#react-native-graph) lists.
+Leave out `react-native-worklets` on an Expo SDK that ships Reanimated 3. Expo's Babel preset adds the Reanimated or Worklets plugin for you. [Install with Skia](/docs/react-native#install-with-skia) lists the versions the graph supports.
 
-Wrap your app in `GestureHandlerRootView` if you use the [pan gesture](/docs/guides/pan-gesture). Then start the app with `npx expo start` and open it in Expo Go. See [Draw your first graph](/docs/react-native/first-graph) for a complete component.
+[Wrap your app in `GestureHandlerRootView`](/docs/react-native#wrap-your-app-in-gesturehandlerrootview) if you use the [pan gesture](/docs/guides/pan-gesture). Then start the app with `npx expo start` and open it in Expo Go. See [Draw your first graph](/docs/first-graph) for a complete component.
 
 ## Draw with TGFX in a development build
 
@@ -50,7 +45,7 @@ export { LineGraph } from 'react-native-graph-tgfx'
 export { LineGraph } from 'react-native-graph'
 ```
 
-Import `LineGraph` from `./Graph` in your screens. Metro picks `Graph.web.ts` for the web build. A custom selection dot needs the same split, because it draws with the renderer's elements. See [Customize the selection dot](/docs/guides/selection-dot).
+Import `LineGraph` from `./Graph` in your screens. Metro picks `Graph.web.ts` for the web build. A custom selection dot needs the same split, because it draws with the renderer's elements. See [Customize the selection dot](/docs/guides/selection-dot#draw-your-own-dot).
 
 The web build needs `react-dom`, `react-native-web` and `@expo/metro-runtime`.
 
@@ -73,7 +68,7 @@ npx setup-skia-web public
 npx expo export --platform web
 ```
 
-See the [React Native Skia web setup](https://wcandillon.github.io/react-native-skia/docs/getting-started/web) for the details.
+See the [React Native Skia web setup](https://wcandillon.github.io/react-native-skia/docs/getting-started/web) for the details and for apps without Expo.
 
 ## Run the example app
 

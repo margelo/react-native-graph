@@ -55,34 +55,12 @@ With `curve="linear"`, the graph draws every point, so `checkExactPoints` has no
 
 ![A line that fades in from the left](/img/fade.png)
 
-<Tabs
-  items={['React Native', 'NitroUI']}
-  groupId="platform"
-  persist
->
-  <Tab value="React Native">
-    Set it on `LineGraph`, or on a line of a [`MultiLineGraph`](/docs/guides/multiple-lines):
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  enableFadeInMask
+/>
+```
 
-    ```tsx
-    <LineGraph
-      style={{ height: 200 }}
-      points={priceHistory}
-      color="#4484B2"
-      enableFadeInMask
-    />
-    ```
-  </Tab>
-  <Tab value="NitroUI">
-    Set it on a line of a [`MultiLineGraph`](/docs/guides/multiple-lines). `LineGraph` doesn't take it.
-
-    ```tsx
-    <MultiLineGraph
-      width={360}
-      height={200}
-      series={[
-        { points: priceHistory, color: '#4484B2', enableFadeInMask: true },
-      ]}
-    />
-    ```
-  </Tab>
-</Tabs>
+On a [`MultiLineGraph`](/docs/guides/multiple-lines), set `enableFadeInMask` on each line that should fade in.

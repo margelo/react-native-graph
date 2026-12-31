@@ -40,7 +40,7 @@ description: Compare data on one shared scale with MultiLineGraph.
     export function ForecastGraph({ actual, forecast }: ForecastGraphProps) {
       return (
         <MultiLineGraph
-          height={200}
+          layout={{ height: 200 }}
           series={[
             { points: actual, color: '#4484B2' },
             { points: forecast, color: '#DA8051', lineThickness: 2 },

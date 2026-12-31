@@ -14,29 +14,24 @@ description: Mark the latest value with an indicator, let it pulse, and give it 
 
 ## Before you start
 
-- The indicator needs `animated={true}`.
+- On React Native, the indicator needs `animated`. On NitroUI, it works on static graphs too.
 - The indicator sits at the last point inside the range, not at the right edge of the graph. With a custom `range` that ends after your data, it marks the latest point in the middle of the graph.
 
 ## Add a pulsing indicator
 
 ```tsx
-import { LineGraph, type GraphPoint } from 'react-native-graph'
-
-export function LivePriceGraph({ points }: { points: GraphPoint[] }) {
-  return (
-    <LineGraph
-      style={{ height: 200 }}
-      points={points}
-      animated={true}
-      color="#4484B2"
-      enableIndicator={true}
-      indicatorPulsating={true}
-      horizontalPadding={15}
-      verticalPadding={10}
-    />
-  )
-}
+<LineGraph
+  points={points}
+  color="#4484B2"
+  animated
+  enableIndicator
+  indicatorPulsating
+  horizontalPadding={15}
+  verticalPadding={10}
+/>
 ```
+
+This example leaves out the size of the graph. See [Layout and sizing](/docs/concepts/layout-and-sizing).
 
 The indicator is a dot in the line color with a white ring. `indicatorPulsating` has no effect without `enableIndicator`.
 
@@ -54,5 +49,5 @@ Padding shrinks the area the line draws in. It doesn't add space around the grap
 
 ## Troubleshooting
 
-- **No indicator shows.** Set `animated={true}` and `enableIndicator={true}`. The indicator appears once the graph has drawn its first line.
+- **No indicator shows.** Set `enableIndicator`, and `animated` on React Native. The indicator appears once the graph has drawn its first line.
 - **The indicator is cut off.** Raise `horizontalPadding` for the sides, or `verticalPadding` for the top and bottom.

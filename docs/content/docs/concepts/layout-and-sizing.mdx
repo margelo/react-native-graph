@@ -5,44 +5,51 @@ description: How the graph gets its size, and what padding and axis labels take 
 
 ## The size of the graph
 
+Give the graph a height. A graph without a height has no room, so it draws nothing. The width follows the parent, as with any view. When the size changes, for example after a rotation, the graph redraws the line for the new size.
+
+`LineGraph` and `MultiLineGraph` take their size the same way, from `style` on React Native and from `layout` on NitroUI. This graph is as wide as its parent, minus the margins:
+
 <Tabs
   items={['React Native', 'NitroUI']}
   groupId="platform"
   persist
 >
   <Tab value="React Native">
-    The graph fills the view you style, so give it a height. A view without a height has no room, so the graph draws nothing. The width follows the parent, as with any view.
-
-    A fixed height, `flex` inside a parent with a height, and `aspectRatio` all work:
-
     ```tsx
     <LineGraph
-      style={{ width: '100%', aspectRatio: 1.4 }}
+      style={{ height: 240, marginHorizontal: 16 }}
       points={priceHistory}
       color="#4484B2"
     />
     ```
-
-    When the size changes, for example after a rotation, the graph redraws the line for the new size.
   </Tab>
   <Tab value="NitroUI">
-    The graph fills the space its layout gives it, so give it a height. A graph without a height has no room, so it draws nothing. The width follows the parent, as with any view.
-
     ```tsx
     <LineGraph
+      layout={{ height: 240, marginHorizontal: 16 }}
       points={priceHistory}
-      height={300}
       color="#4484B2"
     />
     ```
-
-    When the size changes, for example after a rotation, the graph redraws the line for the new size. See [Size the graph on NitroUI](/docs/guides/nitro-ui-sizing).
   </Tab>
 </Tabs>
 
+These values work in both `style` and `layout`:
+
+| You set | The size of the graph |
+| --- | --- |
+| `width` and `height` | Exactly that size |
+| `flex: 1` | The space left in a parent that has a height |
+| `width: '100%'` and `aspectRatio: 1.4` | The parent's width, with a height that follows it |
+| `minWidth`, `maxWidth`, `minHeight` or `maxHeight` | Limited by them |
+
+A row doesn't stretch its children sideways, so a graph in a row has no width. Add `flex: 1` to it.
+
+On NitroUI, you can also pass numbers to the `width` and `height` props of the graph. `layout` applies over them.
+
 ## Padding
 
-Padding is space between the edges of the graph and the line. It takes that space from the graph's size and doesn't make the graph larger.
+Padding is space between the edges of the graph and the line. It takes that space from the graph's size and doesn't make the graph larger. `MultiLineGraph` always pads by its thickest line.
 
 <Tabs
   items={['React Native', 'NitroUI']}
@@ -59,20 +66,6 @@ Padding is space between the edges of the graph and the line. It takes that spac
     | `horizontalPadding` | `0`, or `10` with `enableIndicator` |
     | `verticalPadding` | `lineThickness` |
 
-    Without horizontal padding, the line starts and ends at the edges, and half of the selection dot is cut off there. The built-in dot has a radius of 5 dp, so a padding of 8 keeps it whole:
-
-    ```tsx
-    <LineGraph
-      style={{ height: 200 }}
-      points={priceHistory}
-      color="#4484B2"
-      animated
-      enablePanGesture
-      horizontalPadding={8}
-      verticalPadding={8}
-    />
-    ```
-
     `TopAxisLabel` and `BottomAxisLabel` each take 37 dp of the graph's height for your label. See [Add axis labels](/docs/guides/axis-labels).
   </Tab>
   <Tab value="NitroUI">
@@ -80,9 +73,20 @@ Padding is space between the edges of the graph and the line. It takes that spac
 
     | Prop | Default |
     | --- | --- |
-    | `horizontalPadding` | `lineThickness`, or `10` with `enableIndicator` |
+    | `horizontalPadding` | `lineThickness`. With `enableIndicator`, `10` or `lineThickness`, whichever is larger. |
     | `verticalPadding` | `lineThickness` |
-
-    The built-in selection dot has a radius of 5 points, so a padding of 8 keeps it whole at the edges. `MultiLineGraph` always pads by its thickest line.
   </Tab>
 </Tabs>
+
+With the default padding, the edge of the graph cuts off part of the selection dot at the first and last points. The built-in dot has a radius of 5 dp, so a padding of 8 keeps it whole:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  animated
+  enablePanGesture
+  horizontalPadding={8}
+  verticalPadding={8}
+/>
+```
