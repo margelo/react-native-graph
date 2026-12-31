@@ -7,7 +7,7 @@ description: How the graph gets its size, and what padding and axis labels take 
 
 Give the graph a height. A graph without a height has no room, so it draws nothing. The width follows the parent, as with any view. When the size changes, for example after a rotation, the graph redraws the line for the new size.
 
-`LineGraph` and `MultiLineGraph` take their size the same way:
+`LineGraph` and `MultiLineGraph` take their size the same way, from `style` on React Native and from `layout` on NitroUI. This graph is as wide as its parent, minus the margins:
 
 <Tabs
   items={['React Native', 'NitroUI']}
@@ -15,38 +15,37 @@ Give the graph a height. A graph without a height has no room, so it draws nothi
   persist
 >
   <Tab value="React Native">
-    The graph fills the view you style. A fixed height, `flex` inside a parent with a height, and `aspectRatio` all work:
-
     ```tsx
     <LineGraph
-      style={{ width: '100%', aspectRatio: 1.4 }}
+      style={{ height: 240, marginHorizontal: 16 }}
       points={priceHistory}
       color="#4484B2"
     />
     ```
   </Tab>
   <Tab value="NitroUI">
-    The graph takes `width` and `height` as numbers in layout points, and a NitroUI `layout`. `layout` applies over the two props. This graph is as wide as its parent, minus the margins:
-
     ```tsx
     <LineGraph
+      layout={{ height: 240, marginHorizontal: 16 }}
       points={priceHistory}
-      height={240}
       color="#4484B2"
-      layout={{ marginHorizontal: 16 }}
     />
     ```
-
-    | You set | The size of the graph |
-    | --- | --- |
-    | `width` and `height` | Exactly that size |
-    | `layout={{ flex: 1 }}` | The space left in a parent that has a height |
-    | `layout={{ width: '100%', aspectRatio: 1.4 }}` | The parent's width, with a height that follows it |
-    | `minWidth`, `maxWidth`, `minHeight` or `maxHeight` in `layout` | Limited by them |
-
-    A row doesn't stretch its children sideways, so a graph in a row has no width. Add `flex: 1` to its `layout`.
   </Tab>
 </Tabs>
+
+These values work in both `style` and `layout`:
+
+| You set | The size of the graph |
+| --- | --- |
+| `width` and `height` | Exactly that size |
+| `flex: 1` | The space left in a parent that has a height |
+| `width: '100%'` and `aspectRatio: 1.4` | The parent's width, with a height that follows it |
+| `minWidth`, `maxWidth`, `minHeight` or `maxHeight` | Limited by them |
+
+A row doesn't stretch its children sideways, so a graph in a row has no width. Add `flex: 1` to it.
+
+On NitroUI, you can also pass numbers to the `width` and `height` props of the graph. `layout` applies over them.
 
 ## Padding
 
@@ -67,20 +66,6 @@ Padding is space between the edges of the graph and the line. It takes that spac
     | `horizontalPadding` | `0`, or `10` with `enableIndicator` |
     | `verticalPadding` | `lineThickness` |
 
-    Without horizontal padding, the line starts and ends at the edges, and half of the selection dot is cut off there. The built-in dot has a radius of 5 dp, so a padding of 8 keeps it whole:
-
-    ```tsx
-    <LineGraph
-      style={{ height: 200 }}
-      points={priceHistory}
-      color="#4484B2"
-      animated
-      enablePanGesture
-      horizontalPadding={8}
-      verticalPadding={8}
-    />
-    ```
-
     `TopAxisLabel` and `BottomAxisLabel` each take 37 dp of the graph's height for your label. See [Add axis labels](/docs/guides/axis-labels).
   </Tab>
   <Tab value="NitroUI">
@@ -90,7 +75,18 @@ Padding is space between the edges of the graph and the line. It takes that spac
     | --- | --- |
     | `horizontalPadding` | `lineThickness`. With `enableIndicator`, `10` or `lineThickness`, whichever is larger. |
     | `verticalPadding` | `lineThickness` |
-
-    The built-in selection dot has a radius of 5 points, so a padding of 8 keeps it whole at the edges.
   </Tab>
 </Tabs>
+
+With the default padding, the edge of the graph cuts off part of the selection dot at the first and last points. The built-in dot has a radius of 5 dp, so a padding of 8 keeps it whole:
+
+```tsx
+<LineGraph
+  points={priceHistory}
+  color="#4484B2"
+  animated
+  enablePanGesture
+  horizontalPadding={8}
+  verticalPadding={8}
+/>
+```

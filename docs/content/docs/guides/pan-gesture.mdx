@@ -47,7 +47,6 @@ Keep the point from `onPointSelected` in state, and clear it in `onGestureEnd`. 
     ```tsx
     import { useState } from 'react'
     import { Text, View } from 'react-native'
-    import * as Haptics from 'expo-haptics'
     import { LineGraph, type GraphPoint } from 'react-native-graph'
 
     export function PriceChart({ points }: { points: GraphPoint[] }) {
@@ -56,18 +55,13 @@ Keep the point from `onPointSelected` in state, and clear it in `onGestureEnd`. 
 
       return (
         <View>
-          <Text style={{ fontSize: 32 }}>
-            {`$${shownPoint?.value.toFixed(2) ?? ''}`}
-          </Text>
+          <Text style={{ fontSize: 32 }}>{shownPoint?.value.toFixed(2) ?? ''}</Text>
           <LineGraph
             style={{ height: 200 }}
             points={points}
             color="#4484B2"
             animated
             enablePanGesture
-            onGestureStart={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-            }}
             onPointSelected={setSelectedPoint}
             onGestureEnd={() => setSelectedPoint(undefined)}
           />
@@ -75,8 +69,6 @@ Keep the point from `onPointSelected` in state, and clear it in `onGestureEnd`. 
       )
     }
     ```
-
-    `onGestureStart` plays a light haptic tap with `expo-haptics`, as the example app does. Outside Expo, use any haptics library there.
   </Tab>
   <Tab value="NitroUI">
     ```tsx
@@ -90,10 +82,10 @@ Keep the point from `onPointSelected` in state, and clear it in `onGestureEnd`. 
 
       return (
         <View>
-          <Text fontSize={32}>{`$${shownPoint?.value.toFixed(2) ?? ''}`}</Text>
+          <Text fontSize={32}>{shownPoint?.value.toFixed(2) ?? ''}</Text>
           <LineGraph
+            layout={{ height: 200 }}
             points={points}
-            height={200}
             color="#4484B2"
             animated
             enablePanGesture
@@ -106,6 +98,8 @@ Keep the point from `onPointSelected` in state, and clear it in `onGestureEnd`. 
     ```
   </Tab>
 </Tabs>
+
+To play a haptic tap when scrubbing starts, do it in `onGestureStart`. On React Native, you can use a library such as `expo-haptics`.
 
 See [What happens during a gesture](/docs/concepts/gestures-and-selection#what-happens-during-a-gesture) for when each callback runs. The shorter examples below leave out the size of the graph.
 

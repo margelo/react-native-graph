@@ -22,21 +22,15 @@ For rows of small graphs, such as a sparkline next to each asset, use the static
     ```tsx
     const AssetRow = memo(function AssetRow({ asset }: { asset: Asset }) {
       return (
-        <View style={styles.row}>
-          <Text style={styles.name}>{asset.name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
+          <Text style={{ flex: 1 }}>{asset.name}</Text>
           <LineGraph
-            style={styles.sparkline}
+            style={{ width: 80, height: 32 }}
             points={asset.priceHistory}
             color="#4484B2"
           />
         </View>
       )
-    })
-
-    const styles = StyleSheet.create({
-      row: { flexDirection: 'row', alignItems: 'center', padding: 16 },
-      name: { flex: 1, fontSize: 16 },
-      sparkline: { width: 80, height: 32 },
     })
     ```
   </Tab>
@@ -47,9 +41,8 @@ For rows of small graphs, such as a sparkline next to each asset, use the static
         <View layout={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
           <Text layout={{ flex: 1 }}>{asset.name}</Text>
           <LineGraph
+            layout={{ width: 80, height: 32 }}
             points={asset.priceHistory}
-            width={80}
-            height={32}
             color="#4484B2"
           />
         </View>

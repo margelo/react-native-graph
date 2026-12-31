@@ -40,42 +40,35 @@ Save this as `PriceScreen.tsx`, and render it in your app:
 >
   <Tab value="React Native">
     ```tsx
-    import { StyleSheet, View } from 'react-native'
+    import { View } from 'react-native'
     import { LineGraph } from 'react-native-graph'
     import { PRICE_HISTORY } from './prices'
 
     export function PriceScreen() {
       return (
-        <View style={styles.screen}>
+        <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
           <LineGraph
-            style={styles.graph}
+            style={{ height: 200 }}
             points={PRICE_HISTORY}
             color="#4484B2"
           />
         </View>
       )
     }
-
-    const styles = StyleSheet.create({
-      screen: { flex: 1, justifyContent: 'center', padding: 16 },
-      graph: { height: 200 },
-    })
     ```
   </Tab>
   <Tab value="NitroUI">
     ```tsx
-    import { View, useSafeAreaInsets } from 'nitro-ui-renderer'
+    import { View } from 'nitro-ui-renderer'
     import { LineGraph } from 'nitro-ui-graph'
     import { PRICE_HISTORY } from './prices'
 
     export function PriceScreen() {
-      const insets = useSafeAreaInsets()
-
       return (
-        <View layout={{ flex: 1, paddingTop: insets.top + 16 }}>
+        <View layout={{ flex: 1, justifyContent: 'center', padding: 16 }}>
           <LineGraph
+            layout={{ height: 200 }}
             points={PRICE_HISTORY}
-            height={200}
             color="#4484B2"
           />
         </View>
@@ -91,7 +84,7 @@ Without `animated`, the graph is static and redraws without animation when `poin
 
 ## Animate new points
 
-Turn on `animated`, and the line animates to its new shape whenever `points` change. The next version of `PriceScreen` has a button that moves the week forward by one day. Add the function that does this to `prices.ts`:
+Turn on `animated`, and the line animates to its new shape whenever `points` change. The next version of `PriceScreen` moves the week forward by one day every two seconds. Add the function that does this to `prices.ts`:
 
 ```ts
 const DAY = 24 * 60 * 60 * 1000
@@ -108,7 +101,7 @@ export function moveToNextDay(prices: typeof PRICE_HISTORY) {
 }
 ```
 
-Then keep the points in state and add the button:
+Then keep the points in state and call the function from a timer:
 
 <Tabs
   items={['React Native', 'NitroUI']}
@@ -117,73 +110,55 @@ Then keep the points in state and add the button:
 >
   <Tab value="React Native">
     ```tsx
-    import { useState } from 'react'
-    import { Button, StyleSheet, View } from 'react-native'
+    import { useEffect, useState } from 'react'
+    import { View } from 'react-native'
     import { LineGraph } from 'react-native-graph'
     import { PRICE_HISTORY, moveToNextDay } from './prices'
 
     export function PriceScreen() {
       const [points, setPoints] = useState(PRICE_HISTORY)
 
+      useEffect(() => {
+        const interval = setInterval(() => setPoints(moveToNextDay), 2000)
+        return () => clearInterval(interval)
+      }, [])
+
       return (
-        <View style={styles.screen}>
+        <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
           <LineGraph
-            style={styles.graph}
+            style={{ height: 200 }}
             points={points}
             color="#4484B2"
             animated
-          />
-          <Button
-            title="Next day"
-            onPress={() => setPoints(moveToNextDay)}
           />
         </View>
       )
     }
-
-    const styles = StyleSheet.create({
-      screen: { flex: 1, justifyContent: 'center', padding: 16 },
-      graph: { height: 200 },
-    })
     ```
   </Tab>
   <Tab value="NitroUI">
     ```tsx
-    import { useMemo, useState } from 'react'
-    import {
-      TapGestureRecognizer,
-      Text,
-      View,
-      useSafeAreaInsets,
-    } from 'nitro-ui-renderer'
+    import { useEffect, useState } from 'react'
+    import { View } from 'nitro-ui-renderer'
     import { LineGraph } from 'nitro-ui-graph'
     import { PRICE_HISTORY, moveToNextDay } from './prices'
 
     export function PriceScreen() {
-      const insets = useSafeAreaInsets()
       const [points, setPoints] = useState(PRICE_HISTORY)
 
-      const nextDayGestures = useMemo(() => {
-        const tap = new TapGestureRecognizer()
-        tap.onTap = () => setPoints(moveToNextDay)
-        return [tap]
+      useEffect(() => {
+        const interval = setInterval(() => setPoints(moveToNextDay), 2000)
+        return () => clearInterval(interval)
       }, [])
 
       return (
-        <View layout={{ flex: 1, paddingTop: insets.top + 16 }}>
+        <View layout={{ flex: 1, justifyContent: 'center', padding: 16 }}>
           <LineGraph
+            layout={{ height: 200 }}
             points={points}
-            height={200}
             color="#4484B2"
             animated
           />
-          <Text
-            color="#4484B2"
-            layout={{ margin: 16 }}
-            gestureRecognizers={nextDayGestures}
-          >
-            Next day
-          </Text>
         </View>
       )
     }
@@ -198,13 +173,13 @@ Then keep the points in state and add the button:
   height={1180}
 />
 
-Each tap on **Next day** morphs the line to the new week. This works because the example always shows seven points. When the number of points changes, the graph crossfades to the new line instead. See [Animate data changes](/docs/guides/animate-data-changes).
+Every two seconds, the line morphs to the new week. This works because the example always shows seven points. When the number of points changes, the graph crossfades to the new line instead. See [Animate data changes](/docs/guides/animate-data-changes).
 
 On React Native, `animated` also turns on the props that only an animated graph has, such as the pan gesture in the next step. See [Static and animated graphs](/docs/concepts/static-and-animated-graphs#props-that-need-one-of-them).
 
 ## Let the user scrub through prices
 
-Add `enablePanGesture`, and the user can press the graph and drag along it. `onPointSelected` receives the point closest to the finger each time it changes. `onGestureEnd` runs when the user lifts the finger. This is the complete screen:
+Add `enablePanGesture`, and the user can press the graph and drag along it. `onPointSelected` receives the point closest to the finger each time it changes. `onGestureEnd` runs when the user lifts the finger. This version shows the fixed week again, so the prices don't move while the user reads them:
 
 <Tabs
   items={['React Native', 'NitroUI']}
@@ -214,100 +189,56 @@ Add `enablePanGesture`, and the user can press the graph and drag along it. `onP
   <Tab value="React Native">
     ```tsx
     import { useState } from 'react'
-    import { Button, StyleSheet, Text, View } from 'react-native'
+    import { Text, View } from 'react-native'
     import { LineGraph, type GraphPoint } from 'react-native-graph'
-    import { PRICE_HISTORY, moveToNextDay } from './prices'
+    import { PRICE_HISTORY } from './prices'
 
     export function PriceScreen() {
-      const [points, setPoints] = useState(PRICE_HISTORY)
       const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
-      const shownPoint = selectedPoint ?? points[points.length - 1]
+      const shownPoint = selectedPoint ?? PRICE_HISTORY[PRICE_HISTORY.length - 1]
 
       return (
-        <View style={styles.screen}>
-          <Text style={styles.price}>{shownPoint?.value.toFixed(2)}</Text>
-          <Text style={styles.date}>{shownPoint?.date.toDateString()}</Text>
+        <View style={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <Text style={{ fontSize: 32 }}>{shownPoint?.value.toFixed(2) ?? ''}</Text>
+          <Text>{shownPoint?.date.toDateString() ?? ''}</Text>
           <LineGraph
-            style={styles.graph}
-            points={points}
+            style={{ height: 200 }}
+            points={PRICE_HISTORY}
             color="#4484B2"
             animated
             enablePanGesture
             onPointSelected={setSelectedPoint}
             onGestureEnd={() => setSelectedPoint(undefined)}
-          />
-          <Button
-            title="Next day"
-            onPress={() => setPoints(moveToNextDay)}
           />
         </View>
       )
     }
-
-    const styles = StyleSheet.create({
-      screen: { flex: 1, justifyContent: 'center', padding: 16 },
-      price: { fontSize: 32, fontWeight: '700' },
-      date: { fontSize: 15, color: '#6b7280' },
-      graph: { height: 200, marginVertical: 16 },
-    })
     ```
   </Tab>
   <Tab value="NitroUI">
     ```tsx
-    import { useMemo, useState } from 'react'
-    import {
-      TapGestureRecognizer,
-      Text,
-      View,
-      useSafeAreaInsets,
-    } from 'nitro-ui-renderer'
+    import { useState } from 'react'
+    import { Text, View } from 'nitro-ui-renderer'
     import { LineGraph, type GraphPoint } from 'nitro-ui-graph'
-    import { PRICE_HISTORY, moveToNextDay } from './prices'
+    import { PRICE_HISTORY } from './prices'
 
     export function PriceScreen() {
-      const insets = useSafeAreaInsets()
-      const [points, setPoints] = useState(PRICE_HISTORY)
       const [selectedPoint, setSelectedPoint] = useState<GraphPoint>()
-      const shownPoint = selectedPoint ?? points[points.length - 1]
-
-      const nextDayGestures = useMemo(() => {
-        const tap = new TapGestureRecognizer()
-        tap.onTap = () => setPoints(moveToNextDay)
-        return [tap]
-      }, [])
+      const shownPoint = selectedPoint ?? PRICE_HISTORY[PRICE_HISTORY.length - 1]
 
       return (
-        <View layout={{ flex: 1, paddingTop: insets.top + 16 }}>
-          <Text
-            fontSize={32}
-            fontWeight="bold"
-            layout={{ marginHorizontal: 16 }}
-          >
-            {shownPoint?.value.toFixed(2) ?? ''}
-          </Text>
-          <Text
-            fontSize={15}
-            color="#6b7280"
-            layout={{ marginHorizontal: 16 }}
-          >
-            {shownPoint?.date.toDateString() ?? ''}
-          </Text>
+        <View layout={{ flex: 1, justifyContent: 'center', padding: 16 }}>
+          <Text fontSize={32}>{shownPoint?.value.toFixed(2) ?? ''}</Text>
+          <Text>{shownPoint?.date.toDateString() ?? ''}</Text>
           <LineGraph
-            points={points}
-            height={200}
+            layout={{ height: 200 }}
+            points={PRICE_HISTORY}
             color="#4484B2"
             animated
             enablePanGesture
             onPointSelected={setSelectedPoint}
             onGestureEnd={() => setSelectedPoint(undefined)}
           />
-          <Text
-            color="#4484B2"
-            layout={{ margin: 16 }}
-            gestureRecognizers={nextDayGestures}
-          >
-            Next day
-          </Text>
         </View>
       )
     }

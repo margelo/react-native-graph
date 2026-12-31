@@ -56,7 +56,11 @@ This graph always spans one trading session, from 13:30 to 20:00 UTC. Until the 
   </Tab>
   <Tab value="NitroUI">
     ```tsx
-    import { LineGraph, type GraphPoint, type GraphRange } from 'nitro-ui-graph'
+    import {
+      LineGraph,
+      type GraphPoint,
+      type GraphRange,
+    } from 'nitro-ui-graph'
 
     const TRADING_SESSION: GraphRange = {
       x: {
@@ -68,8 +72,8 @@ This graph always spans one trading session, from 13:30 to 20:00 UTC. Until the 
     export function IntradayGraph({ points }: { points: GraphPoint[] }) {
       return (
         <LineGraph
+          layout={{ height: 200 }}
           points={points}
-          height={200}
           color="#4484B2"
           range={TRADING_SESSION}
         />

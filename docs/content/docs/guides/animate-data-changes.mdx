@@ -64,8 +64,8 @@ Pass the new array to `points`. This graph shows this week's or last week's pric
     }: WeeklyPriceGraphProps) {
       return (
         <LineGraph
+          layout={{ height: 200 }}
           points={showLastWeek ? lastWeek : thisWeek}
-          height={200}
           color="#4484B2"
           animated
         />

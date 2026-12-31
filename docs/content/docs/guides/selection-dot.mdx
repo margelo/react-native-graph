@@ -39,7 +39,7 @@ These examples leave out the size of the graph. See [Layout and sizing](/docs/co
 
 ## Draw your own dot
 
-The dot renders inside the graph's canvas, so a custom dot can't be a view. Draw it with elements of the graphics library that draws the graph. How the dot gets its position depends on the platform:
+The dot renders inside the graph's canvas, so a custom dot can't be a view. Draw it with elements of the graphics library that draws the graph. This flat dot has no halo and no shadow. How it gets its position depends on the platform:
 
 <Tabs
   items={['React Native', 'NitroUI']}
@@ -47,16 +47,10 @@ The dot renders inside the graph's canvas, so a custom dot can't be a view. Draw
   persist
 >
   <Tab value="React Native">
-    The graph passes the position to your dot as Reanimated shared values. This dot from the example app drops the halo and the shadow for a flat look. It springs its radius between `0` and `5` when `isActive` changes:
+    The graph passes the position to your dot as Reanimated shared values:
 
     ```tsx
-    import { useCallback } from 'react'
-    import {
-      runOnJS,
-      useAnimatedReaction,
-      useSharedValue,
-      withSpring,
-    } from 'react-native-reanimated'
+    import { useDerivedValue } from 'react-native-reanimated'
     import { Circle } from '@shopify/react-native-skia'
     import type { SelectionDotProps } from 'react-native-graph'
 
@@ -66,31 +60,13 @@ The dot renders inside the graph's canvas, so a custom dot can't be a view. Draw
       circleX,
       circleY,
     }: SelectionDotProps) {
-      const radius = useSharedValue(0)
-
-      const setIsActive = useCallback(
-        (active: boolean) => {
-          radius.value = withSpring(active ? 5 : 0, {
-            mass: 1,
-            stiffness: 1000,
-            damping: 50,
-            velocity: 0,
-          })
-        },
-        [radius],
-      )
-
-      useAnimatedReaction(
-        () => isActive.value,
-        (active) => {
-          runOnJS(setIsActive)(active)
-        },
-        [isActive, setIsActive],
-      )
+      const radius = useDerivedValue(() => (isActive.value ? 5 : 0))
 
       return <Circle cx={circleX} cy={circleY} r={radius} color={color} />
     }
     ```
+
+    To animate the radius, return `withSpring(isActive.value ? 5 : 0)` from `useDerivedValue` instead.
 
     For `react-native-graph-tgfx`, only the imports change:
 
