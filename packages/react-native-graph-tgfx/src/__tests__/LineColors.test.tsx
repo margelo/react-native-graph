@@ -130,6 +130,26 @@ describe('AnimatedLineGraph', () => {
     }
   );
 
+  it.each([
+    [LINE_COLORS, 'rgba(0, 0, 0, 0.6)'],
+    [undefined, 'rgba(68, 132, 178, 0.6)'],
+  ])(
+    'dims the line after the selected point to unselectedLineOpacity (lineColors: %s)',
+    (lineColors, dimmed) => {
+      const renderer = render(
+        <AnimatedLineGraph
+          points={POINTS}
+          color="#4484B2"
+          lineColors={lineColors}
+          unselectedLineOpacity={0.6}
+        />
+      );
+
+      const stops = getLineGradients(renderer).pop();
+      expect(stops?.colors.slice(3)).toEqual([dimmed, dimmed]);
+    }
+  );
+
   it('keeps the single-color stroke without lineColors', () => {
     const renderer = render(<AnimatedLineGraph points={POINTS} color="red" />);
 

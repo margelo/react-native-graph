@@ -33,7 +33,7 @@ import {
   INDICATOR_PULSE_BLUR_RADIUS_SMALL,
   INDICATOR_RADIUS,
 } from './core/Indicator';
-import { FADE_IN_LINE_MASK, LINE_MASK } from './core/LineMask';
+import { DEFAULT_UNSELECTED_LINE_OPACITY, getLineMask } from './core/LineMask';
 import { createPathMorph } from './core/MorphPaths';
 import type { MorphFrame, PathMorph } from './core/MorphPaths';
 import type { PathCommand, Point } from './core/PathCommand';
@@ -130,6 +130,7 @@ export function LineGraph({
   onGestureEnd,
   SelectionDot = DefaultSelectionDot,
   selectionDotShadowColor,
+  unselectedLineOpacity = DEFAULT_UNSELECTED_LINE_OPACITY,
   enableIndicator = false,
   indicatorPulsating = false,
   horizontalPadding = enableIndicator
@@ -492,7 +493,7 @@ export function LineGraph({
 
   const lineGradientEnd = { x: canvas.width, y: 0 };
   const linePositions = getLinePositions(scrub.pathEnd);
-  const lineMask = enableFadeInMask ? FADE_IN_LINE_MASK : LINE_MASK;
+  const lineMask = getLineMask(enableFadeInMask, unselectedLineOpacity);
   const lineProps = {
     style: 'stroke',
     strokeWidth: lineThickness,
