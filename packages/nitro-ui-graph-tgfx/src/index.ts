@@ -13,5 +13,6 @@ export type {
 export type {
   GraphCurve,
   GraphGridLines,
+  GraphTickMarkStyle,
   LineGraphSeries,
 } from './core/GraphProps';

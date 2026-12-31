@@ -42,6 +42,13 @@ export const gridGraph = (
 export const tickGraph = (
   <LineGraph {...props} tickMarks={[new Date('2026-01-02T00:00:00.000Z')]} />
 );
+export const styledTickGraph = (
+  <LineGraph
+    {...props}
+    tickMarks={[new Date('2026-01-02T00:00:00.000Z')]}
+    tickMarkStyle={{ color: '#888888', length: 10, thickness: 2, opacity: 1 }}
+  />
+);
 export const multicolorGraph = (
   <LineGraph {...props} lineColors={['#e7716a', '#6a7ee7']} />
 );

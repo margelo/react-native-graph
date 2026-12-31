@@ -60,4 +60,8 @@ it('draws each tick up from the bottom edge', () => {
     [PathVerb.Line, 40, 100],
   ]);
   expect(createTickMarksPath([], 100)).toEqual([]);
+  expect(createTickMarksPath([10], 100, 12)).toEqual([
+    [PathVerb.Move, 10, 88],
+    [PathVerb.Line, 10, 100],
+  ]);
 });

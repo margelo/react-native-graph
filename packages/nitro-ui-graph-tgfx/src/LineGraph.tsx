@@ -120,6 +120,7 @@ export function LineGraph({
   curve = 'bezier',
   gridLines,
   tickMarks,
+  tickMarkStyle,
   enableFadeInMask = false,
   enablePanGesture = false,
   panGestureDelay = PAN_GESTURE_DELAY,
@@ -216,9 +217,16 @@ export function LineGraph({
       horizontalPadding,
     });
     return xs.length > 0
-      ? toSvgPath(createTickMarksPath(xs, canvas.height))
+      ? toSvgPath(createTickMarksPath(xs, canvas.height, tickMarkStyle?.length))
       : undefined;
-  }, [tickMarks, pathRange.x, canvas.width, canvas.height, horizontalPadding]);
+  }, [
+    tickMarks,
+    tickMarkStyle?.length,
+    pathRange.x,
+    canvas.width,
+    canvas.height,
+    horizontalPadding,
+  ]);
   const fillPaint = getGradientFill(gradientFillColors);
   const linePaint = getGradientFill(lineColors);
   let strokeColors = [color, color];
@@ -568,10 +576,10 @@ export function LineGraph({
         {tickPath != null && (
           <Path
             path={tickPath}
-            color={color}
-            opacity={TICK_MARK_OPACITY}
+            color={tickMarkStyle?.color ?? color}
+            opacity={tickMarkStyle?.opacity ?? TICK_MARK_OPACITY}
             style="stroke"
-            strokeWidth={TICK_MARK_THICKNESS}
+            strokeWidth={tickMarkStyle?.thickness ?? TICK_MARK_THICKNESS}
           />
         )}
         {hasDot && (

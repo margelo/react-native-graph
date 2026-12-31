@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Path } from 'react-native-tgfx';
 import type { GraphXRange } from './core/CreateGraphPath';
+import type { GraphTickMarkStyle } from './core/GraphProps';
 import {
   createTickMarksPath,
   getTickMarkXs,
@@ -9,7 +10,7 @@ import {
 } from './core/TickMarks';
 import { toSvgPath } from './core/ToSvgPath';
 
-interface TickMarksProps {
+interface TickMarksProps extends GraphTickMarkStyle {
   dates: readonly Date[];
   xRange: GraphXRange;
   canvasWidth: number;
@@ -25,14 +26,18 @@ export function TickMarks({
   canvasHeight,
   horizontalPadding,
   color,
+  length,
+  thickness = TICK_MARK_THICKNESS,
+  opacity = TICK_MARK_OPACITY,
 }: TickMarksProps): React.ReactElement | null {
   const commands = useMemo(
     () =>
       createTickMarksPath(
         getTickMarkXs({ dates, xRange, canvasWidth, horizontalPadding }),
-        canvasHeight
+        canvasHeight,
+        length
       ),
-    [canvasHeight, canvasWidth, dates, horizontalPadding, xRange]
+    [canvasHeight, canvasWidth, dates, horizontalPadding, length, xRange]
   );
   const path = useMemo(() => toSvgPath(commands), [commands]);
 
@@ -42,9 +47,9 @@ export function TickMarks({
     <Path
       path={path}
       style="stroke"
-      strokeWidth={TICK_MARK_THICKNESS}
+      strokeWidth={thickness}
       color={color}
-      opacity={TICK_MARK_OPACITY}
+      opacity={opacity}
     />
   );
 }

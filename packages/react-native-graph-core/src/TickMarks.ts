@@ -42,12 +42,13 @@ export function getTickMarkXs({
 /** One path with a short tick up from the bottom edge at each x. */
 export function createTickMarksPath(
   xs: readonly number[],
-  canvasHeight: number
+  canvasHeight: number,
+  length = TICK_MARK_LENGTH
 ): PathCommand[] {
   const path: PathCommand[] = [];
   for (const x of xs) {
     path.push(
-      [PathVerb.Move, x, canvasHeight - TICK_MARK_LENGTH],
+      [PathVerb.Move, x, canvasHeight - length],
       [PathVerb.Line, x, canvasHeight]
     );
   }

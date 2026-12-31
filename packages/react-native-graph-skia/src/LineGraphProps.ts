@@ -8,6 +8,7 @@ import type {
   GraphCurve,
   GraphGridLines,
   GraphProps,
+  GraphTickMarkStyle,
   LineGraphSeries,
   MultiGraphProps,
 } from './core/GraphProps';
@@ -17,6 +18,7 @@ export type {
   GraphGridLines,
   GraphPoint,
   GraphRange,
+  GraphTickMarkStyle,
   LineGraphSeries,
 };
 

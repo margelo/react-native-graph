@@ -133,6 +133,7 @@ export function AnimatedLineGraph({
   curve = 'bezier',
   gridLines,
   tickMarks,
+  tickMarkStyle,
   persistSelectedDot = false,
   ...props
 }: AnimatedLineGraphProps): React.ReactElement {
@@ -714,12 +715,13 @@ export function AnimatedLineGraph({
 
               {tickMarks != null && (
                 <TickMarks
+                  {...tickMarkStyle}
                   dates={tickMarks}
                   xRange={pathRange.x}
                   canvasWidth={width}
                   canvasHeight={height}
                   horizontalPadding={horizontalPadding}
-                  color={color}
+                  color={tickMarkStyle?.color ?? color}
                 />
               )}
 

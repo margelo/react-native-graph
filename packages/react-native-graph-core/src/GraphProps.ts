@@ -48,6 +48,38 @@ export interface GraphProps {
    * Dates outside the x range are skipped.
    */
   tickMarks?: Date[];
+  /**
+   * Look of the `tickMarks`
+   */
+  tickMarkStyle?: GraphTickMarkStyle;
+}
+
+/** Look of the tick marks along the bottom edge of a graph. */
+export interface GraphTickMarkStyle {
+  /**
+   * Color of every tick mark
+   *
+   * @default The graph's `color`
+   */
+  color?: string;
+  /**
+   * Length of every tick mark, measured up from the bottom edge
+   *
+   * @default 6
+   */
+  length?: number;
+  /**
+   * Width of every tick mark
+   *
+   * @default 1
+   */
+  thickness?: number;
+  /**
+   * Opacity of every tick mark, from 0 to 1
+   *
+   * @default 0.5
+   */
+  opacity?: number;
 }
 
 /** Grid lines behind the graph line. */
